@@ -27,25 +27,35 @@
 | Storage | Micron 2400 `MTFDKBA512QFM`, 512GB NVMe, GPT | `PCI\VEN_1344&DEV_5413` controller; NVMeFix likely needed | Verified |
 | Ethernet | Intel Ethernet Connection (16) **I219-V** | `VEN_8086&DEV_1A1F`; was Disconnected at inventory — cable needed for install | Verified |
 | Wi-Fi | Intel Wi-Fi 6 **AX201** 160MHz | `VEN_8086&DEV_51F0`; no native macOS driver (itlwm/AirportItlwm only) | Verified |
-| Bluetooth | Intel AX201 Bluetooth (USB, part of card) | Needs IntelBluetoothFirmware + patcher/fixup kexts | Verified (as AX201 companion) |
+| Bluetooth | Intel AX201 Bluetooth (USB, part of card) | `USB\VID_8087&PID_0026`, internal Port_#0010; needs IntelBluetoothFirmware + patcher/fixup kexts | Verified (as AX201 companion) |
 | Audio codec | Realtek **ALC256** | `FUNC_01&VEN_10EC&DEV_0256&SUBSYS_104315C3` → AppleALC layout TBD | Verified |
 | Audio bus | Intel Smart Sound Technology (`DEV_51C8`, `DEV_AE50/AE20/AE30`) | Dortania: Intel SST internal mic usually unsupported | Verified |
-| USB controllers | Intel USB 3.20 xHCI (`DEV_461E`) + Intel USB 3.10 xHCI (`DEV_51ED`) | Physical port count/layout Unknown — needed for USB mapping | Verified (controllers) |
-| Webcam | USB camera device present | `USB\VID_13D3&PID_5463` (Azurewave) | Verified |
+| USB controllers | Intel USB 3.20 xHCI (`DEV_461E`) + Intel USB 3.10 xHCI (`DEV_51ED`) | No Thunderbolt/USB4 device in full PCI PnP list (2026-12-14) → **no Thunderbolt**, despite a ⚡ icon by one USB-C (charging/PD mark, not TB). Physical layout (user visual check 2026-12-14): **Left:** 1× USB-A (no SS mark). **Right:** 2× USB-C (one ⚡, one SS), 1× USB-A SS, 1× HDMI, 1× RJ45. Per ASUS series spec (Reported) SS = USB 3.2 Gen1; left USB-A without SS likely USB 2.0 (inferred, not speed-tested). Final per-port mapping in macOS later | Verified (controllers, no TB, physical layout); Reported (speeds) |
+| Webcam | USB camera device present | `USB\VID_13D3&PID_5463` (Azurewave), internal Port_#0007 | Verified |
+| Fingerprint reader | FocalTech Fingerprint reader (internal USB) | `USB\VID_2808&PID_A959`; present on this unit, expected unsupported on macOS | Verified 2026-12-14 |
 | Battery | ASUS battery `X421-35`, Status OK | Capacity unknown; charge % is transient, not recorded as fact | Verified (name/status) |
-| BIOS | AMI `B1402CBA.317`, released 2026-04-27 | Verify vs latest on ASUS support before flashing; log changes in future `bios.md` | Verified |
+| BIOS | AMI `B1402CBA.317`, released 2026-04-27 | Confirmed 2026-12-14 vs ASUS support: 317 is latest listed (2026/09/16); log changes in future `bios.md` | Verified |
 
 ## Unknowns (check before/during EFI build — do not guess)
 
-- [ ] Physical USB-A/USB-C ports: count, speed, Thunderbolt or not, which side
+- [x] Physical USB ports **on this unit** (visual check 2026-12-14): Left 1× USB-A; Right 2× USB-C (⚡ + SS), 1× HDMI, 1× RJ45, 1× USB-A SS. No Thunderbolt (Verified — no TB controller enumerated). Speeds per ASUS spec Reported (SS = 3.2 Gen1, left A likely 2.0); final mapping in macOS later
 - [ ] Display panel model + EDID, eDP vs MIPI — decides framebuffer/boot args
 - [ ] Trackpad type: I2C-HID / SMBus / PS2 (affects VoodooI2C vs VoodooPS2)
-- [ ] Fingerprint reader / Windows Hello camera present? (expected unsupported)
+- [x] Fingerprint reader: **present** — FocalTech `VID_2808&PID_A959` internal USB (2026-12-14); expected unsupported on macOS
 - [ ] Sleep mode offered by firmware (S0ix/S3) — affects sleep behaviour
 - [ ] Second NVMe/M.2 slot? Free RAM slot? (for install-drive planning)
-- [ ] Card reader / other internal USB devices (fingerprint, camera hub…) for USB map
+- [x] Internal USB devices enumerated 2026-12-14: webcam (Port_#0007), fingerprint (Port_#0002), Bluetooth (Port_#0010) — no card reader device present in USB tree
 
 ## log
 
 - 2026-12-14 — Created from Windows inventory (commands listed at top).
   Serial number observed during inventory but intentionally not recorded.
+- 2026-12-14 — USB re-checked: 2× xHCI controllers OK, no Thunderbolt/USB4
+  enumerated → no Thunderbolt. Internal USB tree: webcam, FocalTech
+  fingerprint reader, Intel Bluetooth — no card reader. ASUS B1402 series
+  spec port counts recorded as Reported ("up to" variants); this unit's
+  physical port count/side still needs a visual check.
+- 2026-12-14 — Physical ports visually confirmed by user: Left 1× USB-A;
+  Right 2× USB-C (⚡ icon + SS icon), 1× HDMI, 1× RJ45, 1× USB-A SS.
+  Full PCI rescanned: still no Thunderbolt controller, so ⚡ ≠ Thunderbolt
+  on this unit (charging/PD mark). Speeds remain Reported until mapping.

@@ -23,11 +23,12 @@
 
 - [ ] Time/patience; this is experimental — not a daily-driver guarantee
 - [x] Hardware known → see [hardware.md](hardware.md)
-- [ ] Back up Windows + save BitLocker recovery key (outside this repo!)
+- [ ] Back up Windows (BitLocker recovery key N/A — see BitLocker line below)
 - [ ] USB stick: 16GB if creating installer on macOS; smaller OK from
       Windows (online installer only — needs Internet in macOS setup)
 - [ ] Ethernet cable for I219-V (was disconnected at inventory)
-- [ ] BIOS: confirm B1402CBA.317 is latest on ASUS support; record settings in future `bios.md`
+- [x] BIOS: B1402CBA.317 confirmed latest on ASUS support 2026-12-14 (ASUS lists 317, 2026/09/16, above 316 — see log); record settings in future `bios.md`
+- [x] BitLocker: **OFF on C:** — verified 2026-12-14 via elevated `manage-bde -status C:` (Conversion Status: Fully Decrypted, 0.0% encrypted, Protection Off, no key protectors). No recovery key to save; re-check if Windows ever enables Device Encryption.
 
 ## Experimental community path (Reported, NOT locally verified)
 
@@ -53,3 +54,8 @@
 
 - 2026-12-14 — Created. Dortania prerequisites + hardware-limits pages read;
   GPU support checked; no EFI downloaded or built yet.
+- 2026-12-14 — BIOS .317 confirmed latest on ASUS support page (317 dated
+  2026/09/16 vs 316, 2026/06/23); installed BIOS matches. BitLocker status
+  checked non-elevated: access denied, still Unknown — needs admin run.
+- 2026-12-14 — BitLocker verified OFF on C: via elevated `manage-bde -status`
+  (Fully Decrypted, Protection Off, no key protectors). Supersedes Unknown above.
