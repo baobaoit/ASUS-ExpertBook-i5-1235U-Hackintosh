@@ -48,7 +48,7 @@ Planned topics (create a file only when work starts on them — see rule 3):
 ## Current snapshot (details in hardware.md)
 
 - CPU: i5-1235U Alder Lake-U (2P + 8E, 10C/12T) · RAM 16GB DDR4-3200
-- GPU: Intel UHD Graphics `8086:4628` @ 1920×1080/60Hz
+- GPU: Intel UHD Graphics `8086:4628` · Panel: Innolux N140HGA-EA1 eDP (CMN1468) 1920×1080/60Hz
 - Storage: Micron 2400 512GB NVMe (GPT)
 - Ethernet: Intel I219-V · Wi-Fi/BT: Intel AX201 · Audio: Realtek ALC256
 - BIOS: B1402CBA.317 (2026-04-27, AMI)

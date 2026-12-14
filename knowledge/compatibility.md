@@ -41,6 +41,48 @@
   sleep usually broken. Copying someone else's EFI wholesale is against
   Dortania/r/Hackintosh practice — build/adapt, and generate your own SMBIOS.
 
+### Framebuffer decision (panel now known — 2026-12-14)
+
+Panel is **Innolux N140HGA-EA1, eDP** (Verified EDID in hardware.md;
+eDP 2-lane connector Reported from panel spec and the same-model repo
+above, which lists this exact panel as its internal eDP display).
+Consequences, conditional on the experimental path in Decision #1/#2
+still being chosen:
+
+- **Use the WhateverXe Alder Lake-U eDP backend for `4628`, automatic
+  selection.** Upstream WhateverXe lists `4628` (Alder Lake-H/P/U) as an
+  implemented backend selected by physical PCI ID — no `device-id` or
+  `AAPL,ig-platform-id` spoof normally needed, and obsolete Ice Lake /
+  other-GPU spoofs must be removed if a borrowed config carries them
+  ([device-selection.md](https://github.com/b00t0x/WhateverXe/blob/main/docs/device-selection.md)).
+  The same-model repo's `config.plist` likewise has **no** device-id /
+  ig-platform-id for `Pci(0x2,0x0)` (Reported).
+- **Not MIPI-DSI.** WhateverXe's experimental MIPI path is limited to
+  specific tested GPD/Chuwi panels; an Alder Lake-U laptop panel like
+  this one is eDP. Do not add `-wex-no-edp` (panel-absent case) or
+  `-wex-tgl-edp-keep` (Tiger Lake case) ([WhateverXe README](https://github.com/b00t0x/WhateverXe)).
+- **Core boot-args (upstream):** `-allow3d -disablegfxfirmware`.
+  DVMT: prefer BIOS DVMT Pre-Allocated **96 MB** if this BIOS exposes it
+  (Unknown — check when `bios.md` is created). Fallback if DVMT is fixed
+  at 60 MB: also `-igfxdvmt` + `framebuffer-patch-enable = 01000000` and
+  `framebuffer-stolenmem = 0000C003` at `PciRoot(0x0)/Pci(0x2,0x0)` —
+  upstream-documented, and exactly the pair in the same-model repo's
+  config (Reported; not yet verified needed on *this* unit).
+- **Brightness:** internal eDP brightness needs `SSDT-PNLF` (upstream;
+  same-model repo uses `SSDT-PNLF.aml` + `PNLF→XNLF` rename, Reported).
+- **Fork-specific, not basic framebuffer:** the same-model repo's
+  `-wex-d13-dc9-pwroff` / `-wex-s0-csb-resync` etc. belong to its patched
+  WhateverXe fork for S0ix sleep on "Display 13" — treat as Reported
+  sleep-work, not a requirement just to light the panel.
+- **Display-name override caution:** macOS may show this panel as
+  "Unknown". The same-model repo ships an override for
+  `DisplayVendorID-dae` / `DisplayProductID-14e5`, but this unit's EDID
+  product is `0x1468` — do **not** copy that override blindly; confirm
+  the product ID macOS actually reports on this unit first.
+- If the vanilla/VESA path is chosen instead, the panel changes
+  nothing: `4628` stays unaccelerated, GOP/VESA gives native
+  1920×1080, and older-laptop Intel framebuffer patches don't apply.
+
 ## Decisions pending
 
 | # | Decision | Options | Status |
@@ -59,3 +101,10 @@
   checked non-elevated: access denied, still Unknown — needs admin run.
 - 2026-12-14 — BitLocker verified OFF on C: via elevated `manage-bde -status`
   (Fully Decrypted, Protection Off, no key protectors). Supersedes Unknown above.
+- 2026-12-14 — Panel verified Innolux N140HGA-EA1 eDP (see hardware.md log
+  for EDID evidence). Framebuffer decision recorded above under
+  "Experimental community path": WhateverXe Alder Lake-U `4628` eDP
+  backend, automatic selection, no device-id/ig-platform-id spoof;
+  DVMT 96 MB preferred / 60 MB stolenmem fallback still to confirm
+  against this unit's BIOS. Overall path/target decisions below remain
+  undecided.
