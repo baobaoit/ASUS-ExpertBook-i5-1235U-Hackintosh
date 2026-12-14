@@ -33,6 +33,7 @@
 | USB controllers | Intel USB 3.20 xHCI (`DEV_461E`) + Intel USB 3.10 xHCI (`DEV_51ED`) | No Thunderbolt/USB4 device in full PCI PnP list (2026-12-14) → **no Thunderbolt**, despite a ⚡ icon by one USB-C (charging/PD mark, not TB). Physical layout (user visual check 2026-12-14): **Left:** 1× USB-A (no SS mark). **Right:** 2× USB-C (one ⚡, one SS), 1× USB-A SS, 1× HDMI, 1× RJ45. Per ASUS series spec (Reported) SS = USB 3.2 Gen1; left USB-A without SS likely USB 2.0 (inferred, not speed-tested). Final per-port mapping in macOS later | Verified (controllers, no TB, physical layout); Reported (speeds) |
 | Webcam | USB camera device present | `USB\VID_13D3&PID_5463` (Azurewave), internal Port_#0007 | Verified |
 | Fingerprint reader | FocalTech Fingerprint reader (internal USB) | `USB\VID_2808&PID_A959`; present on this unit, expected unsupported on macOS | Verified 2026-12-14 |
+| Trackpad | ASUS Precision Touchpad, **I2C-HID** (not PS/2, not SMBus) | `ACPI\ASUF1300` "I2C HID Device" (`VEN_ASUF&DEV_1300`, compatible `PNP0C50`, service `hidi2c` / `hidi2c.inf`), parent Intel Serial IO I2C host controller `51C5` (`PCI\VEN_8086&DEV_51C5`); touchpad collection `HID\ASUF1300&COL02` (service `AsusPTPDrv`, `oem27.inf` v16.0.0.44). No `PNP0F13` PS/2 mouse, Synaptics, or ELAN touchpad present. Implies VoodooI2C for the touchpad; the separate PS/2 *keyboard* (`ACPI\MSFT0001`) is a different device | Verified 2026-12-14 |
 | Battery | ASUS battery `X421-35`, Status OK | Capacity unknown; charge % is transient, not recorded as fact | Verified (name/status) |
 | BIOS | AMI `B1402CBA.317`, released 2026-04-27 | Confirmed 2026-12-14 vs ASUS support: 317 is latest listed (2026/09/16); log changes in future `bios.md` | Verified |
 
@@ -40,7 +41,7 @@
 
 - [x] Physical USB ports **on this unit** (visual check 2026-12-14): Left 1× USB-A; Right 2× USB-C (⚡ + SS), 1× HDMI, 1× RJ45, 1× USB-A SS. No Thunderbolt (Verified — no TB controller enumerated). Speeds per ASUS spec Reported (SS = 3.2 Gen1, left A likely 2.0); final mapping in macOS later
 - [ ] Display panel model + EDID, eDP vs MIPI — decides framebuffer/boot args
-- [ ] Trackpad type: I2C-HID / SMBus / PS2 (affects VoodooI2C vs VoodooPS2)
+- [x] Trackpad type: **I2C-HID** — `ACPI\ASUF1300` under Intel Serial IO I2C `51C5`, driver `hidi2c` (2026-12-14; see Components table). Not PS/2/SMBus; separate PS/2 keyboard is `ACPI\MSFT0001`
 - [x] Fingerprint reader: **present** — FocalTech `VID_2808&PID_A959` internal USB (2026-12-14); expected unsupported on macOS
 - [ ] Sleep mode offered by firmware (S0ix/S3) — affects sleep behaviour
 - [ ] Second NVMe/M.2 slot? Free RAM slot? (for install-drive planning)
@@ -59,3 +60,9 @@
   Right 2× USB-C (⚡ icon + SS icon), 1× HDMI, 1× RJ45, 1× USB-A SS.
   Full PCI rescanned: still no Thunderbolt controller, so ⚡ ≠ Thunderbolt
   on this unit (charging/PD mark). Speeds remain Reported until mapping.
+- 2026-12-14 — Trackpad verified I2C-HID via `Get-PnpDevice -PresentOnly`
+  (Mouse/HIDClass + all ACPI), `Win32_PnPSignedDriver`, and
+  `Get-PnpDeviceProperty` (Parent/HardwareIds/Service): `ACPI\ASUF1300`
+  "I2C HID Device" (`hidi2c.inf`, compatible `PNP0C50`) under Serial IO I2C
+  `51C5`; collection `HID\ASUF1300&COL02` = ASUS Precision Touchpad.
+  No PS/2 mouse (`PNP0F13`) / Synaptics / ELAN device present.
