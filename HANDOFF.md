@@ -2,13 +2,13 @@
 
 - Date: 2026-12-15
 - Machine: ASUS ExpertBook B1402CBA (Intel i5-1235U Alder Lake-U, UHD `4628`)
-- Branch: `rework/efi-config` (pushed; HEAD `271c68e` at handoff time)
+- Branch: `rework/efi-config` (pushed; HEAD `e88a3a3` at last update)
 - Read first: `AGENTS.md`, then `knowledge/hardware.md`,
   `knowledge/compatibility.md`, `knowledge/acpi-ssdts.md` (contains the
   per-SSDT/patch purpose tables), `knowledge/bios.md`,
   `knowledge/usb-mapping.md`.
 
-## Status: SSDT phase DONE, config.plist phase NOT started
+## Status: SSDT phase DONE; EFI skeleton DONE, config.plist editing NOT started
 
 - Firmware ACPI dumped via SSDTTime (`SSDTTime/Results/OEM/`, git-ignored).
 - **9 SSDTs built + verified** (local-only in `SSDTTime/Results/`, git-ignored
@@ -24,8 +24,29 @@
   (`5F4F5349→584F5349`). Merge these into the real `config.plist`.
 - Skipped SSDTTime items: FixHPET, PMC, PCI Bridge, IMEI (n/a);
   FixDMAR deferred to the VT-d/`DisableIoMapper` decision below.
-- Nothing is tested in macOS yet. No `EFI/`, `config.plist`, kexts, or
-  OpenCore binaries exist in the repo yet.
+- Nothing is tested in macOS yet. `EFI/` skeleton + unedited
+  `config.plist` now exist in the repo (below), but no kexts or `.aml`
+  files are in it yet, and drivers/tools are still unfiltered.
+- **2026-12-15 downloads (local-only, git-ignored, at repo root):**
+  OpenCore **1.0.8 DEBUG** (`OpenCore-1.0.8-DEBUG.zip` +
+  `OpenCore-1.0.8-DEBUG/`, extracted flat then grouped into that folder;
+  `ocvalidate.exe` verified exit 0 on `Sample.plist`) and
+  **ProperTree** `master` source (`ProperTree-master.zip` +
+  `ProperTree-master/` — upstream publishes no release assets; verified
+  `ProperTree.py` parses under Python 3.15, launch via
+  `ProperTree-master\ProperTree.bat`). `.gitignore` entries added in
+  `d1427c3`.
+- **2026-12-15 EFI skeleton committed (`e88a3a3`):** `EFI/` copied from
+  `OpenCore-1.0.8-DEBUG\X64\EFI\` (source untouched), plus
+  `EFI\OC\config.plist` = byte-identical copy of same-version
+  `Docs\Sample.plist` (SHA256 `A58CA93E…96A58`). 52 drivers + 15 tools
+  still present **unfiltered** — user will filter them later following
+  the OC guide; only entries enabled in `config.plist` load.
+  `.contentFlavour` (`OpenCore`) / `.contentVisibility` (`Disabled`)
+  kept at stock defaults in `BOOT/` and `OC/` — inert under the
+  Builtin text picker, relevant when OpenCanopy returns. Empty
+  `ACPI/`/`Kexts/`/`Resources/` dirs exist on disk but are not
+  git-tracked.
 
 ## Decision made: use OpenCore DEBUG build for installation
 
@@ -47,11 +68,13 @@
 
 ## Next steps (in order)
 
-1. **Create the EFI skeleton + `config.plist`** (Dortania "Creating your
-   config.plist"): `EFI/OC/{ACPI,Drivers,Kexts,Tools,Resources}`, copy the
-   9 `.aml` files into `ACPI/`, copy release `Docs/Sample.plist` →
-   `EFI/OC/config.plist`. Create `knowledge/opencore-efi.md` (from
-   `templates/note.md`) + one AGENTS.md index row when this work starts.
+1. ~~**Create the EFI skeleton + `config.plist`**~~ **PARTLY DONE
+   2026-12-15 (`e88a3a3`):** skeleton copied from DEBUG `X64\EFI\` and
+   same-version `Docs/Sample.plist` → `EFI/OC/config.plist`. **Remaining
+   when resuming:** copy the 9 `.aml` files into `EFI/OC/ACPI/`, filter
+   `Drivers/`/`Tools/` per the OC guide, create
+   `knowledge/opencore-efi.md` (from `templates/note.md`) + one AGENTS.md
+   index row. (Dortania "Creating your config.plist".)
 2. **Settle pending decisions first** (`knowledge/compatibility.md` #1/#2):
    experimental Tahoe + WhateverXe path (Reported, same-model repo
    `kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh`) vs vanilla/VESA.
@@ -96,3 +119,15 @@
   dated entries, mark claims Verified/Reported/Unknown (`AGENTS.md` rules).
 - `SSDTTime/` (dump + generated SSDTs) stays git-ignored/local.
 - Commit style: `docs: …` / `chore: …`, as in recent history.
+
+## Progress log
+
+- 2026-12-15 — Downloaded + extracted OpenCore 1.0.8 DEBUG and
+  ProperTree master at repo root (git-ignored); `ocvalidate` exit 0 on
+  `Sample.plist`, ProperTree parses under Python 3.15. Committed
+  `.gitignore` in `d1427c3`, pushed.
+- 2026-12-15 — Created `EFI/` skeleton from DEBUG `X64\EFI\` +
+  same-version `Sample.plist` as `EFI/OC/config.plist` (hash-verified
+  identical); committed `e88a3a3`, pushed. Drivers/tools unfiltered by
+  design (to filter per OC guide); nothing edited in config yet,
+  nothing booted.
