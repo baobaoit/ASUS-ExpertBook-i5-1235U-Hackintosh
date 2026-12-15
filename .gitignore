@@ -8,3 +8,9 @@
 
 # Local tools (cloned, not part of this repo)
 SSDTTime/
+
+# Downloaded tools (local only, not part of this repo)
+OpenCore-*-DEBUG.zip
+OpenCore-*-DEBUG/
+ProperTree-master.zip
+ProperTree-master/
