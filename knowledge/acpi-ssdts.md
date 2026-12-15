@@ -23,6 +23,46 @@ anywhere, Intel's firmware `IgfxSsdt` defines the GFX0 children.
 | DMAR | Present (136 bytes, `INTEL EDK2`) — consistent with VT-d enabled in BIOS | Verified 2026-12-15 — dump file header |
 | Decompile caveat | All-tables `iasl -da` fails: `_SB.UBTC` `AE_ALREADY_EXISTS` (SSDT9 `UsbCTabl` vs another table). DSDT decompiles cleanly alone (`iasl -d`, 243 unresolved externals expected vs firmware SSDTs) | Verified 2026-12-15 — iasl 20251212 |
 
+## Built SSDTs & OC patches — purpose
+
+Firmware ACPI describes hardware **for Windows**; macOS expects some
+Apple-style devices/properties that are missing, or finds
+Windows-oriented ones in the way. OpenCore fixes this at boot, in
+memory only (firmware tables on disk are never modified):
+
+- **`ACPI→Add`** — OpenCore injects extra SSDT tables before macOS
+  loads the ACPI namespace. Each SSDT adds/overrides one small piece;
+  most gate on `_OSI("Darwin")` in `_STA` (active only under macOS).
+- **`ACPI→Patch`** — byte-level Find/Replace (`Count=0` = all
+  occurrences) applied to the *firmware* tables at boot, used to
+  disable/redirect a firmware object so an injected SSDT can replace
+  it. Each SSDT/patch is individually reversible (`Enabled=false`)
+  for debugging after first boot.
+- An SSDT only changes the hardware *description* — actual drivers
+  still come from kexts (VirtualSMC, WhateverXe, …).
+
+Presence/content of the 9 SSDTs + 2 patches below is **Verified**
+2026-12-15 (build log at the bottom); the purpose rationale is
+generic ACPI/OpenCore mechanism (**Reported**); effect in macOS is
+untested until first boot.
+
+| SSDT (menu, bytes) | Problem it solves | What it does | If omitted |
+|---|---|---|---|
+| `SSDT-PNLF` (0, 105) | No `PNLF` backlight device exists (only `DD1F` display outputs) | Adds `PNLF` (`APP0002`/`backlight`, `_UID 19`) that Apple's backlight driver + WhateverGreen/Xe bind to; UID 19 = Coffee Lake+ PWMMax `0xFFFF` | No brightness slider/keys; brightness uncontrollable |
+| `SSDT-EC` (3, 125) | macOS EC driver expects a fake EC; real `EC0` is for Windows/firmware methods | Adds Darwin-only fake `EC` (`ACID0001`) under LPCB; **leaves real EC0 untouched** (its methods remain callable for battery later) | Installer may hang at EC init; VirtualSMC EC services missing |
+| `SSDT-USBX` (4, 216) | No `USBX` device with USB power properties (required for Skylake+ SMBIOS) | Adds `\_SB.USBX` `_DSM` returning sleep/wake power supply + port current limits | USB power/wake limits wrong; charging/sleep USB issues |
+| `SSDT-RTCAWAC` (7, 78) | PCH offers AWAC *or* legacy RTC selected by the `STAS` byte; firmware defaults to AWAC (Windows mode), which macOS handles badly | Root `_INI` sets `STAS=1` on Darwin only → AWAC `_STA` off, RTC `_STA` on | Clock/time problems, possible hangs on wake |
+| `SSDT-USB-Reset` (8, 110) | Firmware `XHCI.RHUB` (+ Windows HSxx port children) confuses macOS XHCI driver, which creates its own root hub | Sets `XHCI.RHUB._STA = 0` on Darwin only | USB ports may fail to enumerate/map correctly |
+| `SSDT-XOSI` (A, 287) (+ patch below) | Firmware branches on `_OSI("Windows 2015")` etc. and sets an `OSYS` version variable used throughout; macOS `_OSI` only answers true for "Darwin", so those branches fall back to legacy paths | Provides `XOSI()`: on Darwin returns true for Windows strings up to 2015; otherwise delegates to real `_OSI` | Firmware silently takes old/legacy ACPI paths; some features may not enable |
+| `SSDT-SBUS-MCHC` (C, 232) | SMBus controller exists at `00:1f.4`, but the child devices Apple's SMBus driver looks for do not | Adds `PC00.MCHC` (only if absent) + `SBUS.BUS0` (`_CID "smbus"`), Darwin-only | AppleSMBus won't attach (mostly harmless; some sensors) |
+| `SSDT-PLUG-ALT` (5, 4120) | CPU objects are `Device(PR00…PR63, ACPI0007)`, but macOS CPU PM expects legacy `Processor` objects | Redefines 64 Darwin-only `Processor(C000…C03F)` objects mirroring PR `_UID`s + `plugin-type=1` on first; P/E topology via CpuTopologyRebuild.kext | No native CPU power management (turbo/idle broken, heat/power) |
+| `SSDT-ALS0` (F, 132) | No ambient-light-sensor device at all | Fakes `ALS0` (`ACPI0008`, `_CID "smc-als"`, fixed illuminance) so macOS offers automatic brightness | No auto-brightness option (cosmetic) |
+
+| OC patch (`ACPI→Patch`) | Why it is needed |
+|---|---|
+| `PNLF→XNLF` | Firmware already has a root field `\PNLF` (SystemMemory, `PNVA`); SSDT-PNLF's `Device(PNLF)` in the same root namespace would fail to load (`AE_ALREADY_EXISTS`). Rename changes the firmware field and all its references to inert `XNLF`, freeing `PNLF` for the injected device. |
+| `_OSI→XOSI` (`5F4F5349→584F5349`) | Redirects every `_OSI(...)` call in firmware tables to the injected `XOSI()` from SSDT-XOSI; the injected SSDT itself still uses real `_OSI("Darwin")` internally. |
+
 ## Unknowns
 
 - [x] FakeEC decision — built SSDTTime menu 3 (FakeEC Laptop →
@@ -60,6 +100,11 @@ anywhere, Intel's firmware `IgfxSsdt` defines the GFX0 children.
 
 ## log
 
+- 2026-12-15 — Recorded "Built SSDTs & OC patches — purpose" section
+  above: mechanism (ACPI Add vs Patch, Darwin-only `_STA`),
+  per-SSDT problem/fix/omission-symptom table, and the 2 rename
+  patches explained. Presence Verified; rationale Reported;
+  macOS effect still untested.
 - 2026-12-15 — `SSDT-ALS0` generated (menu F) and verified:
   132-byte AML (`CORP/ALS0`), `\_SB.ALS0` `_HID ACPI0008`,
   `_CID smc-als`, `_ALI 0x012C`, single `_ALR` entry, Darwin-only
