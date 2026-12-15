@@ -5,3 +5,6 @@
 .Trashes/
 .fseventsd/
 .TemporaryItems/
+
+# Local tools (cloned, not part of this repo)
+SSDTTime/
