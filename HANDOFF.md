@@ -141,10 +141,11 @@
    skeleton copied from DEBUG `X64\EFI\` and same-version
    `Docs/Sample.plist` → `EFI/OC/config.plist`; the 9 `.aml` files are
    copied into `EFI/OC/ACPI/` and merged (9 Adds + 2 Patches, enabled)
-   into `config.plist` via PatchMerge, ocvalidate-clean. **Remaining
-   when resuming:** create `knowledge/opencore-efi.md`
-   (from `templates/note.md`) + one AGENTS.md index row. (Dortania
-   "Creating your config.plist".)
+   into `config.plist` via PatchMerge, ocvalidate-clean. Drivers +
+   Tools filtering DONE 2026-12-16 (see status bullets);
+   `knowledge/opencore-efi.md` created + indexed in `AGENTS.md`
+   2026-12-16. **Step 1 complete** — remaining `config.plist` section
+   editing is Step 4. (Dortania "Creating your config.plist".)
 2. ~~**Settle pending decisions first** (`knowledge/compatibility.md` #1/#2)~~
    **DECIDED 2026-12-16:** experimental Tahoe 26 + WhateverXe path
    (Reported, same-model repo
@@ -238,3 +239,11 @@
   config Tools entries (2) exactly match files on disk. Supersedes
   the remainder above: only `knowledge/opencore-efi.md` remains open
   in Step 1. Nothing booted yet.
+- 2026-12-16 — `knowledge/opencore-efi.md` created (from
+  `templates/note.md`) + one `AGENTS.md` index row (planned-topic
+  line removed). Records EFI layout (1.0.8 DEBUG), ACPI merge,
+  filtered Drivers (5 enabled) and Tools (2 kept disabled), planned
+  Misc > Debug values (marked NOT yet set), and Unknowns for the
+  remaining config sections. Facts re-verified on disk same day.
+  Step 1 now complete; next is Step 3 (kexts) / Step 4 (config
+  sections). Nothing booted yet.
