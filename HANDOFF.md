@@ -8,7 +8,7 @@
   per-SSDT/patch purpose tables), `knowledge/bios.md`,
   `knowledge/usb-mapping.md`.
 
-## Status: SSDT phase DONE; EFI skeleton DONE; ACPI merge into config.plist DONE; Drivers filtered DONE, remaining config.plist editing NOT started
+## Status: SSDT phase DONE; EFI skeleton DONE; ACPI merge into config.plist DONE; Drivers filtered DONE; Tools filtered DONE, remaining config.plist editing NOT started
 
 - Firmware ACPI dumped via SSDTTime (`SSDTTime/Results/OEM/`, git-ignored).
 - **9 SSDTs built + verified** (local-only in `SSDTTime/Results/`, git-ignored
@@ -30,7 +30,8 @@
   Adds/Patches are merged + enabled in `EFI/OC/config.plist` (see
   2026-12-16 bullet below), but no kexts are in it yet, the rest of
   `config.plist` is still Sample defaults, Drivers are filtered
-  (2026-12-16, see bullet below), and Tools are still unfiltered.
+  (2026-12-16, see bullet below), and Tools are filtered too
+  (2026-12-16, see bullet below).
 - **2026-12-15 downloads (local-only, git-ignored, at repo root):**
   OpenCore **1.0.8 DEBUG** (`OpenCore-1.0.8-DEBUG.zip` +
   `OpenCore-1.0.8-DEBUG/`, extracted flat then grouped into that folder;
@@ -100,6 +101,20 @@
   `ExFatDxe` disabled Sample entry (file never present) so folder ↔
   config match exactly. ocvalidate 1.0.8 exit 0 after every step and
   at the final state. Tools (15) still unfiltered — next pass.
+- **2026-12-16 Tools filtered:** per Dortania universal base-files
+  keep-list (only `OpenShell.efi`; laptop pages don't change the Tools
+  list — latest laptop page is Ice Lake, Alder Lake uncovered).
+  **Kept disabled (2 files = 2 config entries, both `Enabled=false`):**
+  `OpenShell.efi` (Dortania keep; enable temporarily only for
+  debugging) and `ResetSystem.efi` (Sample "Shutdown" entry; handy
+  picker power-off). **Removed 13 files:** `BootKicker`, `ChipTune`,
+  `CleanNvram` (dup of `ResetNvramEntry` driver), `ControlMsrE2`,
+  `CsrUtil`, `FontTester`, `GopStop`, `KeyTester`, `ListPartitions`,
+  `MmapDump`, `OpenControl`, `RtcRw`, `TpmInfo` — all remain in the
+  local `OpenCore-1.0.8-DEBUG/` folder if ever needed. Also removed
+  the dangling `memtest86/BOOTX64.efi` Sample entry (file never
+  present) so folder ↔ config match exactly (2 ↔ 2). ocvalidate
+  1.0.8 exit 0 at the final state.
 
 ## Decision made: use OpenCore DEBUG build for installation
 
@@ -127,8 +142,7 @@
    `Docs/Sample.plist` → `EFI/OC/config.plist`; the 9 `.aml` files are
    copied into `EFI/OC/ACPI/` and merged (9 Adds + 2 Patches, enabled)
    into `config.plist` via PatchMerge, ocvalidate-clean. **Remaining
-   when resuming:** filter `Tools/` per the OC guide (Drivers DONE
-   2026-12-16, see status bullet), create `knowledge/opencore-efi.md`
+   when resuming:** create `knowledge/opencore-efi.md`
    (from `templates/note.md`) + one AGENTS.md index row. (Dortania
    "Creating your config.plist".)
 2. ~~**Settle pending decisions first** (`knowledge/compatibility.md` #1/#2)~~
@@ -215,3 +229,12 @@
   Drivers entries (5 enabled) exactly match files on disk. Supersedes
   the Step-1 remainder above: Tools filtering and
   `knowledge/opencore-efi.md` remain open. Nothing booted yet.
+- 2026-12-16 — Tools filtering DONE (proposal presented one-by-one,
+  accepted by user): `EFI/OC/Tools/` reduced 15 → 2 files
+  (`OpenShell.efi`, `ResetSystem.efi`, kept disabled per Sample);
+  13 tool files removed (listed in the status bullet; copies remain
+  in the git-ignored `OpenCore-1.0.8-DEBUG/` tree) and the dangling
+  `memtest86` config entry removed. `ocvalidate` 1.0.8 exit 0;
+  config Tools entries (2) exactly match files on disk. Supersedes
+  the remainder above: only `knowledge/opencore-efi.md` remains open
+  in Step 1. Nothing booted yet.
