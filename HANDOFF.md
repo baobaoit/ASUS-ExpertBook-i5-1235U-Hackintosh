@@ -1,14 +1,14 @@
 # Handoff — continue building the OpenCore EFI
 
-- Date: 2026-12-15
+- Date: 2026-12-16
 - Machine: ASUS ExpertBook B1402CBA (Intel i5-1235U Alder Lake-U, UHD `4628`)
-- Branch: `rework/efi-config` (pushed; HEAD `e88a3a3` at last update)
+- Branch: `rework/efi-config` (pushed; HEAD `3ef3b30` at last update)
 - Read first: `AGENTS.md`, then `knowledge/hardware.md`,
   `knowledge/compatibility.md`, `knowledge/acpi-ssdts.md` (contains the
   per-SSDT/patch purpose tables), `knowledge/bios.md`,
   `knowledge/usb-mapping.md`.
 
-## Status: SSDT phase DONE; EFI skeleton DONE, config.plist editing NOT started
+## Status: SSDT phase DONE; EFI skeleton DONE; ACPI merge into config.plist DONE; Drivers filtered DONE, remaining config.plist editing NOT started
 
 - Firmware ACPI dumped via SSDTTime (`SSDTTime/Results/OEM/`, git-ignored).
 - **9 SSDTs built + verified** (local-only in `SSDTTime/Results/`, git-ignored
@@ -21,12 +21,16 @@
   `SSDT-PLUG-ALT` (menu 5 ALT, 4120 B), `SSDT-ALS0` (menu F, 132 B).
 - `SSDTTime/Results/patches_OC.plist` final state: **9 Adds** (all above,
   Enabled) + **2 Patches** (Enabled): `PNLF→XNLF`, `_OSI→XOSI`
-  (`5F4F5349→584F5349`). Merge these into the real `config.plist`.
+  (`5F4F5349→584F5349`). Merged into the real `config.plist`
+  2026-12-16 (see bullet below).
 - Skipped SSDTTime items: FixHPET, PMC, PCI Bridge, IMEI (n/a);
   FixDMAR deferred to the VT-d/`DisableIoMapper` decision below.
-- Nothing is tested in macOS yet. `EFI/` skeleton + unedited
-  `config.plist` now exist in the repo (below), but no kexts or `.aml`
-  files are in it yet, and drivers/tools are still unfiltered.
+- Nothing is tested in macOS yet. `EFI/` skeleton exists in the repo
+  (below); the 9 `.aml` files are now in `EFI/OC/ACPI/` and the ACPI
+  Adds/Patches are merged + enabled in `EFI/OC/config.plist` (see
+  2026-12-16 bullet below), but no kexts are in it yet, the rest of
+  `config.plist` is still Sample defaults, Drivers are filtered
+  (2026-12-16, see bullet below), and Tools are still unfiltered.
 - **2026-12-15 downloads (local-only, git-ignored, at repo root):**
   OpenCore **1.0.8 DEBUG** (`OpenCore-1.0.8-DEBUG.zip` +
   `OpenCore-1.0.8-DEBUG/`, extracted flat then grouped into that folder;
@@ -47,6 +51,55 @@
   Builtin text picker, relevant when OpenCanopy returns. Empty
   `ACPI/`/`Kexts/`/`Resources/` dirs exist on disk but are not
   git-tracked.
+- **2026-12-16 ACPI merge committed (`3ef3b30`, pushed):** the 9 `.aml`
+  files were copied `SSDTTime/Results/` → `EFI/OC/ACPI/` (SHA256 of
+  every copy matches its source), then PatchMerge was run in
+  non-overwrite mode (`SSDTTime\PatchMerge.bat`, target =
+  `EFI/OC/config.plist`, Results folder auto-detected) →
+  `SSDTTime/Results/config.plist`. Semantic plist diff vs. the original
+  `EFI/OC/config.plist` (deep compare, not text): **only ACPI changed**
+  — Booter/Kernel/Misc/NVRAM/PlatformInfo/UEFI and ACPI Quirks
+  (`NormalizeHeaders = false`) are identical. `ACPI/Add` 16 entries /
+  0 enabled → 21 / **9 enabled** (4 Sample placeholders sharing paths —
+  `SSDT-ALS0`, `SSDT-EC`, `SSDT-PNLF`, `SSDT-SBUS-MCHC` — replaced;
+  5 appended; 12 Sample entries remain disabled), `ACPI/Patch` 3 / 0 →
+  5 / **2 enabled** (`PNLF→XNLF`, `_OSI→XOSI`), `ACPI/Delete` unchanged
+  (2 / 0). The enabled entries are exactly equal (incl. order) to the
+  `patches_OC.plist` entries. The merged output was then promoted to
+  `EFI/OC/config.plist` (SHA256 `700F3891…D754BCB`; a temporary `.bak`
+  was removed — the Sample original is recoverable via git). ocvalidate
+  1.0.8 exit 0 ("No issues found") on the Results output, the original,
+  and the promoted config. Note: PatchMerge's `plist.dump` rewriting
+  makes the git diff noisy (359 insertions / 109 deletions) despite the
+  semantic ACPI-only change.
+- **2026-12-16 Drivers filtered:** all 52 Sample drivers walked
+  one-by-one per the Dortania universal/laptop lists (Ice Lake page is
+  the latest Dortania covers; Alder Lake adapts it). Rule set by user:
+  mandatory drivers applied per guide by the agent, every other driver
+  kept/removed only by user decision. **Kept + enabled (5 files =
+  5 config entries, `ConnectDrivers=true`, all `LoadEarly=false`):**
+  `OpenRuntime` (mandatory, verified), `HfsPlus` (mandatory; file was
+  missing though Sample enables it — downloaded from
+  acidanthera/OcBinaryData per Dortania link, 37,892 B, SHA256
+  `A55B5FFF…36C31D8F`), `Ps2KeyboardDxe` (user-enabled: needed last
+  time for the internal PS/2 keyboard `MSFT0001` in the Builtin picker),
+  `ResetNvramEntry` + `FirmwareSettingsEntry` (user-enabled picker
+  entries despite Sample `Enabled=false` defaults). **Removed 48
+  original drivers** (files + entries): `OpenCanopy` (deferred for
+  DEBUG per decision below), `OpenHfsPlus` (replaced by `HfsPlus`;
+  Tahoe same-model/community evidence still prefers the proprietary
+  driver), `Ps2Mouse`/`UsbMouse` (no graphical picker; the trackpad
+  is I2C-HID driven by VoodooI2C in macOS — Verified in
+  `hardware.md`), `XhciDxe`/`OpenUsbKbDxe`, `AudioDxe`,
+  `ToggleSipEntry`, `CrScreenshotDxe`, the legacy/storage set
+  (`BiosVideo`, `NvmExpressDxe`, `RamDiskDxe`, `OpenNtfsDxe`,
+  `Ext4Dxe`, `OpenPartitionDxe`, `OpenLinuxBoot`, `OpenLegacyBoot`,
+  `OpenVariableRuntimeDxe`, `RngDxe`, `DpcDxe`, `HiiDatabase`), the
+  entire network-boot stack (20, batch-removed per user), and the
+  VirtIO group (7, batch-removed per user). Also removed the orphan
+  `ExFatDxe` disabled Sample entry (file never present) so folder ↔
+  config match exactly. ocvalidate 1.0.8 exit 0 after every step and
+  at the final state. Tools (15) still unfiltered — next pass.
 
 ## Decision made: use OpenCore DEBUG build for installation
 
@@ -69,15 +122,19 @@
 ## Next steps (in order)
 
 1. ~~**Create the EFI skeleton + `config.plist`**~~ **PARTLY DONE
-   2026-12-15 (`e88a3a3`):** skeleton copied from DEBUG `X64\EFI\` and
-   same-version `Docs/Sample.plist` → `EFI/OC/config.plist`. **Remaining
-   when resuming:** copy the 9 `.aml` files into `EFI/OC/ACPI/`, filter
-   `Drivers/`/`Tools/` per the OC guide, create
-   `knowledge/opencore-efi.md` (from `templates/note.md`) + one AGENTS.md
-   index row. (Dortania "Creating your config.plist".)
-2. **Settle pending decisions first** (`knowledge/compatibility.md` #1/#2):
-   experimental Tahoe + WhateverXe path (Reported, same-model repo
-   `kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh`) vs vanilla/VESA.
+   2026-12-15 (`e88a3a3`); ACPI merge DONE 2026-12-16 (`3ef3b30`):**
+   skeleton copied from DEBUG `X64\EFI\` and same-version
+   `Docs/Sample.plist` → `EFI/OC/config.plist`; the 9 `.aml` files are
+   copied into `EFI/OC/ACPI/` and merged (9 Adds + 2 Patches, enabled)
+   into `config.plist` via PatchMerge, ocvalidate-clean. **Remaining
+   when resuming:** filter `Tools/` per the OC guide (Drivers DONE
+   2026-12-16, see status bullet), create `knowledge/opencore-efi.md`
+   (from `templates/note.md`) + one AGENTS.md index row. (Dortania
+   "Creating your config.plist".)
+2. ~~**Settle pending decisions first** (`knowledge/compatibility.md` #1/#2)~~
+   **DECIDED 2026-12-16:** experimental Tahoe 26 + WhateverXe path
+   (Reported, same-model repo
+   `kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh`), not vanilla/VESA.
    This drives SMBIOS, boot-args (`-allow3d -disablegfxfirmware` core for
    WhateverXe; DVMT 60 MB fallback `-igfxdvmt` +
    `framebuffer-stolenmem=0000C003` if needed — BIOS exposes no DVMT/CFG
@@ -96,8 +153,8 @@
    drivers HfsPlus + OpenRuntime (no OpenCanopy per above). USB map
    (USBToolBox/UTBMap) only after mapping in macOS — see
    `knowledge/usb-mapping.md` (Windows plug tests done, macOS map pending).
-4. **Build `config.plist` sections** in guide order: ACPI (merge the 9
-   Adds + 2 Patches above; decide DMAR: `DisableIoMapper` quirk vs
+4. **Build `config.plist` sections** in guide order: ACPI (9 Adds +
+   2 Patches already merged 2026-12-16; decide DMAR: `DisableIoMapper` quirk vs
    FixDMAR — VT-d Reported enabled, no CFG Lock toggle; also
    `SecureBootModel` vs BIOS Secure Boot Reported enabled — decide, do
    not guess), Kernel (kexts in load order + quirks), Booter, Misc
@@ -131,3 +188,30 @@
   identical); committed `e88a3a3`, pushed. Drivers/tools unfiltered by
   design (to filter per OC guide); nothing edited in config yet,
   nothing booted.
+- 2026-12-16 — Copied the 9 SSDTs `SSDTTime/Results/` →
+  `EFI/OC/ACPI/` (SHA256-verified per file). Ran PatchMerge
+  (non-overwrite) merging `patches_OC.plist` (9 Adds + 2 Patches) into
+  a copy of the Sample config; deep plist diff confirmed an ACPI-only
+  change (Add 16/0 → 21/9 enabled, Patch 3/0 → 5/2 enabled, Delete and
+  all other sections identical). ocvalidate 1.0.8 exit 0 on the merged
+  output. Promoted it to `EFI/OC/config.plist` (SHA256
+  `700F3891…D754BCB`), re-validated exit 0, removed the temporary
+  `.bak` (original recoverable via git). Committed `3ef3b30`
+  (`chore: merge 9 SSDTs and ACPI patches into config.plist`), pushed;
+  working tree clean. Still nothing booted; Drivers/Tools filtering,
+  `knowledge/opencore-efi.md`, and Decisions #1/#2 remain open.
+- 2026-12-16 — Decisions #1/#2 decided by user: Tahoe 26 + WhateverXe
+  (experimental Alder Lake build, not vanilla/VESA); recorded in
+  `knowledge/compatibility.md`. Decisions #3 (install media) and #4
+  (disk plan) remain open. Next: finish Step 1 remainder (filter
+  Drivers/Tools, `knowledge/opencore-efi.md`), then Step 3 (Tahoe-matched
+  kexts) and Step 4 (`config.plist`: `-allow3d -disablegfxfirmware`,
+  `ProvideCurrentCpuInfo`, SMBIOS).
+- 2026-12-16 — Drivers filtering DONE (one-by-one walkthrough, 52/52):
+  `EFI/OC/Drivers/` reduced to the 5 enabled drivers listed in the
+  status bullet; 48 Sample drivers and the orphan `ExFatDxe` entry
+  removed; `HfsPlus.efi` added from OcBinaryData (SHA256
+  `A55B5FFF…36C31D8F`). Final `ocvalidate` 1.0.8 exit 0, config
+  Drivers entries (5 enabled) exactly match files on disk. Supersedes
+  the Step-1 remainder above: Tools filtering and
+  `knowledge/opencore-efi.md` remain open. Nothing booted yet.

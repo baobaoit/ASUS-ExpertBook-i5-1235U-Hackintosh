@@ -1,6 +1,6 @@
 # Compatibility & decisions
 
-- Last updated: 2026-12-14
+- Last updated: 2026-12-16
 - Sources checked 2026-12-14: Dortania OpenCore Install Guide
   ([Prerequisites](https://dortania.github.io/OpenCore-Install-Guide/prerequisites.html),
   [Hardware Limitations](https://dortania.github.io/OpenCore-Install-Guide/macos-limits.html))
@@ -46,8 +46,8 @@
 Panel is **Innolux N140HGA-EA1, eDP** (Verified EDID in hardware.md;
 eDP 2-lane connector Reported from panel spec and the same-model repo
 above, which lists this exact panel as its internal eDP display).
-Consequences, conditional on the experimental path in Decision #1/#2
-still being chosen:
+Consequences, for the experimental path chosen in Decision #1/#2
+(2026-12-16):
 
 - **Use the WhateverXe Alder Lake-U eDP backend for `4628`, automatic
   selection.** Upstream WhateverXe lists `4628` (Alder Lake-H/P/U) as an
@@ -87,8 +87,8 @@ still being chosen:
 
 | # | Decision | Options | Status |
 |---|---|---|---|
-| 1 | Path | Experimental Alder Lake build vs inventory-only vs stop | **Undecided** |
-| 2 | Target macOS | Tahoe 26 (WhateverXe builds) vs Sequoia/Sonoma (VESA likely) | **Undecided** |
+| 1 | Path | Experimental Alder Lake build vs inventory-only vs stop | **Decided 2026-12-16 — experimental Alder Lake build** |
+| 2 | Target macOS | Tahoe 26 (WhateverXe builds) vs Sequoia/Sonoma (VESA likely) | **Decided 2026-12-16 — Tahoe 26 + WhateverXe** |
 | 3 | Install media | Windows online installer vs macOS-made offline installer | **Undecided** |
 | 4 | Disk plan | Separate SSD vs shrink Windows on Micron 2400 | **Undecided** |
 
@@ -108,3 +108,11 @@ still being chosen:
   DVMT 96 MB preferred / 60 MB stolenmem fallback still to confirm
   against this unit's BIOS. Overall path/target decisions below remain
   undecided.
+- 2026-12-16 — Decisions #1/#2 decided by user: experimental Alder Lake
+  build on Tahoe 26 with WhateverXe (not vanilla/VESA). Consequences:
+  target Tahoe 26 kexts/builds, core boot-args `-allow3d
+  -disablegfxfirmware`, `ProvideCurrentCpuInfo` for Alder Lake hybrid
+  topology, no `device-id`/`AAPL,ig-platform-id` spoof for `4628`.
+  DVMT 60 MB stolenmem fallback (`-igfxdvmt` +
+  `framebuffer-stolenmem=0000C003`) only if needed on this unit.
+  Decisions #3 (install media) and #4 (disk plan) remain undecided.
