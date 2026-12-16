@@ -115,6 +115,11 @@ boot-args; the log lands as `opencore-*.txt` on the EFI partition.
 - [ ] DMAR decision: `DisableIoMapper` quirk vs. FixDMAR (VT-d Reported enabled)
 - [ ] RELEASE swap timing after a stable install
 - [ ] Everything is untested in macOS — nothing has booted yet
+- [ ] Existing installer USB (user-reported 2026-12-16, not in this
+  repo): macOS version/creation method unknown, and whether it
+  carries an OpenCore EFI of its own or only installer media —
+  confirm before the first-boot test; this repo's `EFI/` is the
+  config under construction
 
 ## log
 
@@ -129,3 +134,6 @@ boot-args; the log lands as `opencore-*.txt` on the EFI partition.
 - 2026-12-16 — Created from `templates/note.md`. Current-state facts
   re-verified on disk the same day (EFI directory listing, `config.plist`
   Misc > Boot read); `ocvalidate` 1.0.8 exit 0 on the final config.
+- 2026-12-16 — User reported an installer USB already exists
+  (method not recorded; see Unknowns). Scope confirmed: build this
+  OpenCore EFI only; install-media creation is out of scope.

@@ -136,6 +136,12 @@
 
 ## Next steps (in order)
 
+> Scope note 2026-12-16: an installer USB already exists
+> (user-reported; creation method not recorded). Focus is building
+> the OpenCore EFI only — Steps 3–4 below, then the Step 5 first-boot
+> test using that USB. Install-media creation is done/out of scope;
+> the disk plan stays undecided until the actual install step.
+
 1. ~~**Create the EFI skeleton + `config.plist`**~~ **PARTLY DONE
    2026-12-15 (`e88a3a3`); ACPI merge DONE 2026-12-16 (`3ef3b30`):**
    skeleton copied from DEBUG `X64\EFI\` and same-version
@@ -176,7 +182,8 @@
    (Debug values above), NVRAM (boot-args), PlatformInfo (generate your
    own SMBIOS serials with GenSMBIOS — **never commit serial/MLB/ROM/UUID**),
    UEFI (drivers). Validate with `ocvalidate` (same version as binaries).
-5. **First boot + test checklist**, logging each attempt in
+5. **First boot + test checklist** (using the existing installer
+   USB), logging each attempt in
    `knowledge/install-log.md`: installer reaches GUI? brightness slider/
    keys (PNLF), EC attach (no hang), RTC clock advancing (RTCAWAC),
    all USB ports incl. TXHC USB-C (USB-Reset covers XHCI.RHUB only),
@@ -247,3 +254,9 @@
   remaining config sections. Facts re-verified on disk same day.
   Step 1 now complete; next is Step 3 (kexts) / Step 4 (config
   sections). Nothing booted yet.
+- 2026-12-16 — User reported an installer USB already exists:
+  install-media creation removed from remaining work (Decision #3 in
+  `knowledge/compatibility.md` superseded; method not recorded).
+  Scope narrowed to building the OpenCore EFI only (Steps 3–4, then
+  Step 5 first-boot test on the existing USB). Disk plan (#4) still
+  undecided, deferred to the install step. Nothing booted yet.

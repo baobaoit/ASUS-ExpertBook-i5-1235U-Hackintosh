@@ -24,7 +24,9 @@
 - [ ] Time/patience; this is experimental — not a daily-driver guarantee
 - [x] Hardware known → see [hardware.md](hardware.md)
 - [ ] Back up Windows (BitLocker recovery key N/A — see BitLocker line below)
-- [ ] USB stick: 16GB if creating installer on macOS; smaller OK from
+- [x] USB stick: installer USB already prepared (user-reported
+      2026-12-16; creation method/size not recorded). Original sizing
+      guidance: 16GB if creating installer on macOS; smaller OK from
       Windows (online installer only — needs Internet in macOS setup)
 - [ ] Ethernet cable for I219-V (was disconnected at inventory)
 - [x] BIOS: B1402CBA.317 confirmed latest on ASUS support 2026-12-14 (ASUS lists 317, 2026/09/16, above 316 — see log); record settings in future `bios.md`
@@ -89,7 +91,7 @@ Consequences, for the experimental path chosen in Decision #1/#2
 |---|---|---|---|
 | 1 | Path | Experimental Alder Lake build vs inventory-only vs stop | **Decided 2026-12-16 — experimental Alder Lake build** |
 | 2 | Target macOS | Tahoe 26 (WhateverXe builds) vs Sequoia/Sonoma (VESA likely) | **Decided 2026-12-16 — Tahoe 26 + WhateverXe** |
-| 3 | Install media | Windows online installer vs macOS-made offline installer | **Undecided** |
+| 3 | Install media | Windows online installer vs macOS-made offline installer | **Installer USB already exists (user-reported 2026-12-16); creation method not recorded** |
 | 4 | Disk plan | Separate SSD vs shrink Windows on Micron 2400 | **Undecided** |
 
 ## log
@@ -116,3 +118,9 @@ Consequences, for the experimental path chosen in Decision #1/#2
   DVMT 60 MB stolenmem fallback (`-igfxdvmt` +
   `framebuffer-stolenmem=0000C003`) only if needed on this unit.
   Decisions #3 (install media) and #4 (disk plan) remain undecided.
+- 2026-12-16 — User reported an installer USB already exists, so
+  Decision #3 is superseded (creation method/size not recorded) and
+  the USB-stick prerequisite is satisfied. Current focus is building
+  the OpenCore EFI only (kexts + remaining config sections); the
+  disk plan (#4) stays undecided and is deferred to the actual
+  install step.
