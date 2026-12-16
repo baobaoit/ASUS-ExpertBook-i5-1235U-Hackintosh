@@ -14,7 +14,7 @@ Read this file first, then open only the linked topic file you need.
 | Compatibility & decisions | [knowledge/compatibility.md](knowledge/compatibility.md) | Dortania checked; Tahoe 26 + WhateverXe decided 2026-12-16 | 2026-12-16 |
 | BIOS settings | [knowledge/bios.md](knowledge/bios.md) | User-reported settings; version Verified | 2026-12-15 |
 | USB mapping | [knowledge/usb-mapping.md](knowledge/usb-mapping.md) | Windows plug tests done (4/4); USB-C SS + macOS map pending | 2026-12-15 |
-| ACPI SSDTs | [knowledge/acpi-ssdts.md](knowledge/acpi-ssdts.md) | DSDT dumped & verified 2026-12-15; no custom SSDT built yet | 2026-12-15 |
+| ACPI SSDTs | [knowledge/acpi-ssdts.md](knowledge/acpi-ssdts.md) | DSDT dumped & verified 2026-12-15; 9 SSDTs built & merged into config.plist 2026-12-16, untested in macOS | 2026-12-16 |
 | OpenCore EFI & config.plist | [knowledge/opencore-efi.md](knowledge/opencore-efi.md) | In progress — skeleton/ACPI/Drivers/Tools done 2026-12-16; rest Sample defaults, unbooted | 2026-12-16 |
 
 Planned topics (create a file only when work starts on them — see rule 3):
