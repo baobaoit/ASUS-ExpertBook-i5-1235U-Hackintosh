@@ -15,10 +15,9 @@ Read this file first, then open only the linked topic file you need.
 | BIOS settings | [knowledge/bios.md](knowledge/bios.md) | User-reported settings; version Verified | 2026-12-15 |
 | USB mapping | [knowledge/usb-mapping.md](knowledge/usb-mapping.md) | Windows plug tests done (4/4); USB-C SS + macOS map pending | 2026-12-15 |
 | ACPI SSDTs | [knowledge/acpi-ssdts.md](knowledge/acpi-ssdts.md) | DSDT dumped & verified 2026-12-15; no custom SSDT built yet | 2026-12-15 |
+| OpenCore EFI & config.plist | [knowledge/opencore-efi.md](knowledge/opencore-efi.md) | In progress — skeleton/ACPI/Drivers/Tools done 2026-12-16; rest Sample defaults, unbooted | 2026-12-16 |
 
 Planned topics (create a file only when work starts on them — see rule 3):
-
-- `knowledge/opencore-efi.md` — EFI layout, OpenCore version, `config.plist` decisions
 - `knowledge/kexts.md` — kext list, versions, load order, MinKernel/MaxKernel
 - `knowledge/install-log.md` — dated install attempts, what booted/failed
 - `knowledge/troubleshooting.md` — symptom → cause → fix log
