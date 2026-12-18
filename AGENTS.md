@@ -11,14 +11,14 @@ Read this file first, then open only the linked topic file you need.
 | Topic | File | Status | Last updated |
 |---|---|---|---|
 | Verified hardware inventory | [knowledge/hardware.md](knowledge/hardware.md) | Verified (Windows inventory) | 2026-12-14 |
-| Compatibility & decisions | [knowledge/compatibility.md](knowledge/compatibility.md) | Dortania checked; Tahoe 26 + WhateverXe decided 2026-12-16 | 2026-12-16 |
-| BIOS settings | [knowledge/bios.md](knowledge/bios.md) | User-reported settings; version Verified | 2026-12-15 |
+| Compatibility & decisions | [knowledge/compatibility.md](knowledge/compatibility.md) | Dortania checked; Tahoe 26 + WhateverXe implemented in EFI 2026-12-18 (unbooted) | 2026-12-18 |
+| BIOS settings | [knowledge/bios.md](knowledge/bios.md) | User-reported settings; Secure Boot/VT-d/CFG decisions 2026-12-18 | 2026-12-18 |
 | USB mapping | [knowledge/usb-mapping.md](knowledge/usb-mapping.md) | Windows plug tests done (4/4); USB-C SS + macOS map pending | 2026-12-15 |
 | ACPI SSDTs | [knowledge/acpi-ssdts.md](knowledge/acpi-ssdts.md) | DSDT dumped & verified 2026-12-15; 9 SSDTs built & merged into config.plist 2026-12-16, untested in macOS | 2026-12-16 |
-| OpenCore EFI & config.plist | [knowledge/opencore-efi.md](knowledge/opencore-efi.md) | In progress — skeleton/ACPI/Drivers/Tools done 2026-12-16; rest Sample defaults, unbooted | 2026-12-16 |
+| Kexts | [knowledge/kexts.md](knowledge/kexts.md) | 20 bundles / 24 Add entries installed & ocvalidate-clean 2026-12-18; VoodooI2C patched; untested in macOS | 2026-12-18 |
+| OpenCore EFI & config.plist | [knowledge/opencore-efi.md](knowledge/opencore-efi.md) | Config built 2026-12-18 (all sections + kexts, ocvalidate exit 0; real SMBIOS local-only skip-worktree); unbooted | 2026-12-18 |
 
 Planned topics (create a file only when work starts on them — see rule 3):
-- `knowledge/kexts.md` — kext list, versions, load order, MinKernel/MaxKernel
 - `knowledge/install-log.md` — dated install attempts, what booted/failed
 - `knowledge/troubleshooting.md` — symptom → cause → fix log
 

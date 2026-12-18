@@ -1,6 +1,6 @@
 # BIOS — ASUS ExpertBook B1402CBA
 
-- Last updated: 2026-12-15
+- Last updated: 2026-12-18
 - Status: Reported (user BIOS check 2026-12-15; version Verified — see hardware.md)
 
 ## Summary
@@ -26,12 +26,17 @@ enabled and VT-d enabled (both Reported).
 
 ## Unknowns
 
-- [ ] Implication of Secure Boot enabled for OpenCore `SecureBootModel`
-  — decide when `opencore-efi.md` is created (do not guess)
-- [ ] Implication of VT-d enabled + no CFG Lock toggle for kernel
-  quirks/patches — decide during EFI build
+- [x] Implication of Secure Boot enabled for OpenCore `SecureBootModel`
+      — decided 2026-12-18: unsigned OpenCore/kexts will not load under
+      enforced UEFI Secure Boot, so **disable Secure Boot in BIOS** before
+      booting this EFI; OpenCore config uses `SecureBootModel=Disabled`
+      (per Tahoe guidance). Reported/decision, not yet tested on unit.
+- [x] Implication of VT-d enabled + no CFG Lock toggle for kernel
+      quirks/patches — decided 2026-12-18: keep VT-d as-is, use
+      `DisableIoMapper=true` (no FixDMAR) and `AppleXcpmCfgLock=true`
+      (see opencore-efi.md); validate at first boot.
 - [x] Other settings recorded 2026-12-15 (Reported): Fast Boot enabled,
-  no UEFI/CSM setting, NVMe mode AHCI, no XHCI handoff setting
+      no UEFI/CSM setting, NVMe mode AHCI, no XHCI handoff setting
 
 ## log
 
@@ -41,3 +46,9 @@ enabled and VT-d enabled (both Reported).
 - 2026-12-15 — Created from template. Secure Boot enabled, no CFG Lock
   setting, VT-d enabled, DVMT via `config.plist` — all Reported by user
   BIOS check (not independently verified).
+- 2026-12-18 — Resolved both Unknowns against EFI build: disable BIOS
+  Secure Boot for unsigned OpenCore (`SecureBootModel=Disabled`);
+  VT-d → `DisableIoMapper=true`; no CFG Lock toggle →
+  `AppleXcpmCfgLock=true`. DVMT fallback handled in config from first
+  boot (`-igfxdvmt` + stolenmem patch). Still Reported — confirm settings
+  in BIOS before first boot.

@@ -1,14 +1,55 @@
 # Handoff — continue building the OpenCore EFI
 
-- Date: 2026-12-16
+- Date: 2026-12-18
 - Machine: ASUS ExpertBook B1402CBA (Intel i5-1235U Alder Lake-U, UHD `4628`)
-- Branch: `rework/efi-config` (pushed; HEAD `3ef3b30` at last update)
+- Branch: `rework/efi-config` (was pushed at `3ef3b30` before this batch)
 - Read first: `AGENTS.md`, then `knowledge/hardware.md`,
-  `knowledge/compatibility.md`, `knowledge/acpi-ssdts.md` (contains the
-  per-SSDT/patch purpose tables), `knowledge/bios.md`,
+  `knowledge/compatibility.md`, `knowledge/acpi-ssdts.md`,
+  `knowledge/bios.md`, `knowledge/kexts.md`, `knowledge/opencore-efi.md`,
   `knowledge/usb-mapping.md`.
 
-## Status: SSDT phase DONE; EFI skeleton DONE; ACPI merge into config.plist DONE; Drivers filtered DONE; Tools filtered DONE, remaining config.plist editing NOT started
+## Status: EFI CONFIG BUILD DONE (2026-12-18) — unbooted; next = first-boot test on existing installer USB
+
+- `EFI/` is fully assembled from OpenCore 1.0.8 DEBUG: 9 SSDTs + 2
+  patches, 5 enabled drivers, 2 disabled tools, **20 top-level kext
+  bundles / 24 enabled `Kernel > Add` entries** (see
+  `knowledge/kexts.md`), and all `config.plist` sections set per
+  decisions (see `knowledge/opencore-efi.md`).
+- Experimental path: **Tahoe 26 + WhateverXe 0.9.0** with **AMFI kept
+  enabled** (AMFIAnchor 0.1.2 + codeless `AMFIAnchorInjector.kext`; no
+  WhateverGreen, no old `amfi=0x80`/`AMFIPass`, no `debug=0x100`).
+  Boot-args: `-v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt`;
+  `csr-active-config=03080000`; `MacBookPro16,2`, `UpdateSMBIOSMode=Custom`,
+  `CustomSMBIOSGuid=true`; `SecureBootModel=Disabled`, `Vault=Optional`,
+  `ScanPolicy=0`, `HaltLevel=0`, `Target=67`,
+  `DisplayLevel=2147483714`, `AppleDebug/ApplePanic/DisableWatchDog=true`.
+- **Real SMBIOS is local-only:** fresh serial/MLB/ROM/UUID generated
+  2026-12-18 are in the working-tree `EFI/OC/config.plist` only and hidden
+  with `git update-index --skip-worktree EFI/OC/config.plist`; the
+  committed config carries placeholders (`W00000000001` etc.) and is
+  `ocvalidate`-clean. User waived Apple checkcoverage validation
+  2026-12-18. Never commit real SMBIOS values.
+- Validation 2026-12-18: `ocvalidate.exe` 1.0.8 exit 0 ("No issues
+  found") on both placeholder and local-real-SMBIOS configs; script
+  check confirmed 24/24 Kernel Add bundles+executables+Info.plist,
+  20/20 top-level kext dirs referenced, 9/9 ACPI files, 5/5 drivers,
+  2 kept tool files disabled. Nothing tested in macOS yet.
+- **BIOS prerequisite before first boot:** disable **Secure Boot** in
+  BIOS (unsigned OpenCore will not load otherwise) — user-reported
+  enabled 2026-12-15. VT-d stays enabled (`DisableIoMapper=true`);
+  no CFG Lock toggle (`AppleXcpmCfgLock=true`); DVMT fallback is built
+  into config from first boot (`-igfxdvmt` + stolenmem patch, untested).
+- After macOS installs: run `WhateverXe-Graphics-0.4.6.pkg` inside
+  macOS (local staging temp only); verify AMFIAnchor via
+  `ioreg -r -c AMFIAnchor -l` (`InstallStatus=1`); inspect
+  `opencore-*.txt`/`panic-*.txt` from the EFI partition. Internal Wi-Fi
+  deferred (stock `itlwm` 2.3.0 has no Tahoe release; Ethernet I219-V
+  works for install; HeliPort needed later if enabled). Touchpad uses
+  stock VoodooI2C with one added Alder Lake PCI-ID personality +
+  VoodooGPIO/VoodooI2CHID — untested; Movesxml fork held as fallback.
+  USB map / sleep still pending/expected issues.
+
+## Earlier status context
 
 - Firmware ACPI dumped via SSDTTime (`SSDTTime/Results/OEM/`, git-ignored).
 - **9 SSDTs built + verified** (local-only in `SSDTTime/Results/`, git-ignored
@@ -260,3 +301,19 @@
   Scope narrowed to building the OpenCore EFI only (Steps 3–4, then
   Step 5 first-boot test on the existing USB). Disk plan (#4) still
   undecided, deferred to the install step. Nothing booted yet.
+- 2026-12-18 — **EFI config build completed.** Installed 20 upstream kext
+  bundles (Lilu 1.7.2, AMFIAnchor 0.1.2 + injector, VirtualSMC 1.3.8 +
+  SMCBatteryManager/SMCProcessor, WhateverXe 0.9.0, AppleALC 1.9.8,
+  ECEnabler 1.0.6, BrightnessKeys 1.0.3, RestrictEvents 1.1.6, NVMeFix
+  1.1.3, CpuTopologyRebuild 2.0.2, IntelMausi 1.0.8, VoodooPS2Controller
+  2.3.7 + Keyboard plugin, VoodooI2C 2.9.1 + Services/GPIO/Input plugins,
+  VoodooI2CHID, IntelBluetoothFirmware/IntelBTPatcher 2.4.0,
+  BlueToolFixup 2.7.2); patched VoodooI2C Info.plist with one Alder Lake
+  PCI personality (`8086:51C5`); 24 enabled `Kernel > Add` entries.
+  Set Booter/Kernel/DeviceProperties/Misc/NVRAM/PlatformInfo/UEFI per
+  decisions; generated local-only SMBIOS `MacBookPro16,2` hidden with
+  skip-worktree, committed config has placeholders. Updated
+  `knowledge/kexts.md` (new), `opencore-efi.md`, `compatibility.md`,
+  `bios.md`, `AGENTS.md`. `ocvalidate` 1.0.8 exit 0 on both configs;
+  parity verified. Nothing booted yet — next is Step 5 first-boot test
+  after disabling BIOS Secure Boot.

@@ -1,6 +1,6 @@
 # Compatibility & decisions
 
-- Last updated: 2026-12-16
+- Last updated: 2026-12-18
 - Sources checked 2026-12-14: Dortania OpenCore Install Guide
   ([Prerequisites](https://dortania.github.io/OpenCore-Install-Guide/prerequisites.html),
   [Hardware Limitations](https://dortania.github.io/OpenCore-Install-Guide/macos-limits.html))
@@ -124,3 +124,24 @@ Consequences, for the experimental path chosen in Decision #1/#2
   the OpenCore EFI only (kexts + remaining config sections); the
   disk plan (#4) stays undecided and is deferred to the actual
   install step.
+- 2026-12-18 — Experimental Tahoe 26 + WhateverXe 0.9.0 path implemented
+  in `EFI/OC/` per user decisions: **AMFI kept enabled** with
+  AMFIAnchor 0.1.2 + codeless `AMFIAnchorInjector.kext` (no old
+  `amfi=0x80`/`ipc_control_port_options=0`/`AMFIPass`); no WhateverGreen.
+  Boot-args baseline `-v keepsyms=1 -allow3d -disablegfxfirmware
+  -igfxdvmt` (no `debug=0x100`, so macOS can auto-restart after panic);
+  `csr-active-config=03080000`; DVMT 60 MB fallback properties
+  (`framebuffer-patch-enable=01000000`, `framebuffer-stolenmem=0000C003`)
+  set from first boot — needs-unit-verification; audio layout-id 41 at
+  `PciRoot(0x0)/Pci(0x1F,0x3)`; `MacBookPro16,2` with `UpdateSMBIOSMode=Custom`
+  + `CustomSMBIOSGuid=true`; local-only generated SMBIOS (committed config
+  keeps placeholders; checkcoverage requirement waived by user 2026-12-18).
+  Kernel/Booter/Misc/UEFI values and kext set are in
+  [opencore-efi.md](opencore-efi.md) / [kexts.md](kexts.md). Touchpad:
+  stock VoodooI2C 2.9.1 + minimal Info.plist Alder Lake PCI-ID patch
+  (`8086:51C5`) + VoodooGPIO/VoodooI2CHID (Reported, untested; Movesxml
+  fork held as fallback). Stock `itlwm` 2.3.0 deferred (no Tahoe release;
+  Ethernet I219-V used for install; HeliPort needed if enabled later).
+  BIOS Secure Boot must be disabled for unsigned OpenCore; OpenCore
+  `SecureBootModel=Disabled`. `ocvalidate` 1.0.8 exit 0; nothing booted
+  yet — experimental status unchanged.

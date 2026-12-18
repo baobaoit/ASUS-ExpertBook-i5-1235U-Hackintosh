@@ -1,125 +1,174 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-- Last updated: 2026-12-16
-- Status: In progress — skeleton, ACPI merge, Drivers + Tools filtering
-  Verified on disk 2026-12-16 (`ocvalidate` 1.0.8 exit 0); rest of
-  `config.plist` still Sample defaults; nothing booted yet
+- Last updated: 2026-12-18
+- Status: In progress — DEBUG 1.0.8 EFI fully assembled (ACPI 9 SSDTs,
+  5 drivers, 2 tools kept disabled, 20 top-level kext bundles / 24
+  `Kernel > Add` entries, `config.plist` sections built). Verified on
+  disk 2026-12-18: `ocvalidate` 1.0.8 exit 0; **nothing booted yet**
+- Secrets: real SMBIOS values exist only in the local working copy;
+  committed `config.plist` keeps placeholders (see "Secrets" below)
 
 ## Summary
 
-`EFI/` is built from OpenCore **1.0.8 DEBUG** (`X64\EFI\` + the
-same-version `Docs/Sample.plist` as `config.plist`). DEBUG is used for
-installation because RELEASE compiles out INFO logging. So far only
-the ACPI section has been edited (9 SSDTs + 2 patches merged);
-Drivers and Tools are filtered to exact folder ↔ config parity.
-Kernel/Booter/Misc/NVRAM/PlatformInfo/UEFI remain Sample defaults
-pending the config-build step — see Unknowns. Why this machine
-targets Tahoe 26 + WhateverXe is in [compatibility.md](compatibility.md);
-why each SSDT exists is in [acpi-ssdts.md](acpi-ssdts.md).
+`EFI/` is built from OpenCore **1.0.8 DEBUG** (`X64\EFI\` + same-version
+`Sample.plist` as starting config). The config now targets experimental
+**Tahoe 26 + WhateverXe 0.9.0** per
+[compatibility.md](compatibility.md); kext details and load order are in
+[kexts.md](kexts.md), SSDT/patch purposes in
+[acpi-ssdts.md](acpi-ssdts.md). Everything below was validated with the
+same-version `ocvalidate` (exit 0, "No issues found") on both the
+committed placeholder config and the local config with real SMBIOS.
 
 ## Details
 
 | Item | Value | How verified / source |
 |---|---|---|
-| Skeleton source | Copied from `OpenCore-1.0.8-DEBUG\X64\EFI\`; `config.plist` = byte-identical copy of same-version `Docs\Sample.plist` (SHA256 `A58CA93E…96A58`) | Verified 2026-12-15 — hash check; commit `e88a3a3` |
-| DEBUG vs RELEASE | DEBUG for install/first-boot debugging; swap same-version RELEASE binaries back only after a stable install (`Target=0`, `AppleDebug/ApplePanic=false`). Never mix versions between binaries and `Sample.plist` | Decision 2026-12-16 — `HANDOFF.md` "Decision made: use OpenCore DEBUG build" |
-| Picker | `PickerMode=Builtin` (text picker, keyboard only); no `OpenCanopy.efi` during debugging — re-add RELEASE OpenCanopy + `PickerMode=External` only after stable. `HideAuxiliary=true`, `ShowPicker=true` | Verified 2026-12-16 — `config.plist` Misc > Boot; decision 2026-12-16 |
-| Validation rule | Run same-version `ocvalidate.exe` (1.0.8, in the local DEBUG folder) after every `config.plist` change; keep folder ↔ config entries in exact parity | Verified 2026-12-16 — exit 0 after ACPI merge, Drivers and Tools filtering |
-| Secrets | SMBIOS serial/MLB/ROM/UUID are generated later and **never committed** (local password manager only) | Repo rule — `AGENTS.md` rule 6 |
+| Skeleton source | Copied from `OpenCore-1.0.8-DEBUG\X64\EFI\`; initial `config.plist` = byte-identical copy of same-version `Docs\Sample.plist` | Verified 2026-12-15 — hash check; commit `e88a3a3` |
+| DEBUG vs RELEASE | DEBUG stays for install/first-boot debugging; swap same-version RELEASE binaries + `Target=0`, `AppleDebug/ApplePanic=false` only after a stable install. Never mix versions | Decision 2026-12-16 — `HANDOFF.md` |
+| Picker | `PickerMode=Builtin` (text picker, keyboard only); no `OpenCanopy.efi` while debugging. `ShowPicker=true`, `Timeout=5`, `HideAuxiliary=true`, `PickerAttributes=17`, `LauncherOption=Disabled`, `LauncherPath=Default`, `TakeoffDelay=0` | Verified 2026-12-18 — `config.plist` `Misc > Boot`; decisions |
+| Validation | `OpenCore-1.0.8-DEBUG\Utilities\ocvalidate\ocvalidate.exe EFI\OC\config.plist` → exit 0, "No issues found" (both placeholder and local-real-SMBIOS config) | Verified 2026-12-18 |
+| Final local config apply | Real SMBIOS is written into the working-tree config only, then `git update-index --skip-worktree EFI/OC/config.plist` keeps it out of `git status`/commits. Before any later commit that touches `config.plist`, restore placeholders or unset skip-worktree carefully | Verified procedure 2026-12-18; repo rule 6 |
 
-### EFI layout (on disk 2026-12-16)
+### EFI layout (on disk 2026-12-18)
 
 | Path | Contents |
 |---|---|
-| `EFI/BOOT/BOOTx64.efi` | Stock bootloader; `.contentFlavour`/`.contentVisibility` kept at stock defaults (inert under the Builtin picker) |
+| `EFI/BOOT/BOOTx64.efi` | Stock 1.0.8 DEBUG bootloader |
 | `EFI/OC/OpenCore.efi` | OpenCore 1.0.8 DEBUG binary |
-| `EFI/OC/config.plist` | Only `ACPI→Add/Patch` edited so far; everything else = Sample defaults |
-| `EFI/OC/ACPI/` | 9 SSDTs: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-USB-Reset`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0` |
-| `EFI/OC/Drivers/` | 5 enabled drivers (below) |
-| `EFI/OC/Tools/` | 2 tools, kept disabled (below) |
-| `EFI/OC/Kexts/` | Empty — no kexts yet (gathering is a later step, see `knowledge/kexts.md` when created) |
+| `EFI/OC/config.plist` | Fully built config; committed copy has placeholder SMBIOS, local working copy has real SMBIOS (skip-worktree) |
+| `EFI/OC/ACPI/` | 9 SSDTs: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-USB-Reset`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0` (9 enabled Adds + 2 enabled patches `PNLF→XNLF`, `_OSI→XOSI`; 12 disabled Sample Adds remain) |
+| `EFI/OC/Drivers/` | 5 enabled drivers: `OpenRuntime.efi`, `HfsPlus.efi`, `Ps2KeyboardDxe.efi`, `ResetNvramEntry.efi`, `FirmwareSettingsEntry.efi` |
+| `EFI/OC/Tools/` | 2 files kept disabled: `OpenShell.efi`, `ResetSystem.efi` |
+| `EFI/OC/Kexts/` | 20 top-level kext bundles (incl. nested plugins); 24 enabled `Kernel > Add` entries — see [kexts.md](kexts.md) |
 
-### ACPI section (merged 2026-12-16)
+### Config sections (set 2026-12-18)
 
-9 `Add` entries Enabled + 2 `Patch` entries Enabled (`PNLF→XNLF`,
-`_OSI→XOSI`); merged via SSDTTime PatchMerge in non-overwrite mode,
-semantic diff vs. the original Sample config was ACPI-only
-(deep-compare verified). Purpose of each SSDT/patch:
-[acpi-ssdts.md](acpi-ssdts.md). The `.aml` files in `EFI/OC/ACPI/`
-are the repo copies (git-ignored `SSDTTime/Results/` holds the
-regeneration sources). Verified 2026-12-16 — `ocvalidate` exit 0,
-commit `3ef3b30`.
+**Booter > Quirks:** `AvoidRuntimeDefrag=true`, `EnableWriteUnprotector=false`,
+`ProtectUefiServices=true`, `EnableSafeModeSlide=true`,
+`ProvideCustomSlide=true`, `RebuildAppleMemoryMap=true`,
+`SetupVirtualMap=true`, `SyncRuntimePermissions=true`,
+`FixupAppleEfiImages=true`, `DevirtualiseMmio=false`,
+`ResizeAppleGpuBars=-1`, `ProtectMemoryRegions=false`. (`DevirtualiseMmio`
+stays false per this ASUS unit / same-model Reported config; Ice Lake
+Dortania page enables it — needs test.)
 
-### Drivers (filtered 2026-12-16)
+**Kernel > Quirks:** `AppleXcpmCfgLock=true` (BIOS has no CFG Lock toggle),
+`DisableIoMapper=true` (VT-d reported enabled; avoids needing FixDMAR),
+`DisableLinkeditJettison=true`, `CustomSMBIOSGuid=true`,
+`DisableRtcChecksum=true`, `PanicNoKextDump=true`,
+`PowerTimeoutKernelPanic=true`, `ProvideCurrentCpuInfo=true` (Alder Lake
+hybrid topology), `ExtendBTFeatureFlags=false`, `XhciPortLimit=false`,
+`SetApfsTrimTimeout=-1`. `Emulate`: empty `Cpuid1Data`/`Cpuid1Mask`,
+`DummyPowerManagement=false` (no CPUID spoof initially — test if needed).
+`Scheme`: Sample defaults (`FuzzyMatch=true`, `KernelArch=Auto`,
+`KernelCache=Auto`, `CustomKernel=false`).
 
-Walked one-by-one against the Dortania universal/laptop lists
-(Ice Lake is the latest laptop page Dortania covers; Alder Lake
-adapts it). Kept + enabled (5 files = 5 config entries,
-`ConnectDrivers=true`, all `LoadEarly=false`):
+**DeviceProperties > Add:** `PciRoot(0x0)/Pci(0x2,0x0)`:
+`framebuffer-patch-enable=<01000000>`,
+`framebuffer-stolenmem=<0000C003>` (DVMT 60 MB fallback, paired with
+`-igfxdvmt`; no `AAPL,ig-platform-id`/`device-id` spoof for `4628`);
+`PciRoot(0x0)/Pci(0x1F,0x3)`: `layout-id=<29000000>` (41, ALC256).
+The Sample `PciRoot(0x0)/Pci(0x1b,0x0)` entry was removed.
 
-| Driver | Why |
-|---|---|
-| `OpenRuntime.efi` | Mandatory for proper OpenCore operation |
-| `HfsPlus.efi` | Mandatory HFS+ driver (file was missing from the Sample set; added from acidanthera/OcBinaryData, 37,892 B, SHA256 `A55B5FFF…36C31D8F`) |
-| `Ps2KeyboardDxe.efi` | User-enabled: needed for the internal PS/2 keyboard (`MSFT0001`) in the Builtin picker |
-| `ResetNvramEntry.efi` | User-enabled picker entry: reset NVRAM from the picker |
-| `FirmwareSettingsEntry.efi` | User-enabled picker entry: reboot into firmware settings |
+**Misc > Debug (install logging):** `AppleDebug=true`, `ApplePanic=true`,
+`DisableWatchDog=true`, `DisplayDelay=0`, `Target=67` (0x43 = log enable +
+console + file), `DisplayLevel=2147483714` (0x80000042 = ERROR|WARN|INFO),
+`LogModules=*`, `SysReport=false`. Logs land as `opencore-YYYY-MM-DD-HHMMSS.txt`
+and `panic-YYYY-MM-DD-HHMMSS.txt` on the EFI partition.
 
-48 original Sample drivers removed (incl. `OpenCanopy` deferred for
-DEBUG, `OpenHfsPlus` replaced by `HfsPlus`, PS/2 mouse/USB mouse —
-trackpad is I2C-HID, legacy/storage set, network-boot and VirtIO
-stacks), plus the orphan `ExFatDxe` entry (file never present).
-Verified 2026-12-16 — `ocvalidate` exit 0, commit `98833d1`.
+**Misc > Security:** `SecureBootModel=Disabled` (Dortania Tahoe guidance),
+`Vault=Optional`, `ScanPolicy=0` (install USB visible),
+`DmgLoading=Signed`, `ExposeSensitiveData=6`, `BlacklistAppleUpdate=true`,
+`AllowSetDefault=false`, `EnablePassword=false`, `AuthRestart=false`,
+`ApECID=0`, `HaltLevel=0` (so OpenCore does not halt the CPU on
+`DEBUG_ERROR` even though `Target` bit 0 is set — keeps a panic from
+freezing the machine and lets macOS auto-restart). Note: BIOS **Secure
+Boot must be disabled** to load unsigned OpenCore — see
+[bios.md](bios.md).
 
-### Tools (filtered 2026-12-16)
+**NVRAM:** `boot-args = -v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt`
+(no `debug=0x100` — that would disable macOS kernel panic auto-restart; no
+old `amfi=0x80`/`AMFIPass`); `csr-active-config=<03080000>`;
+`prev-lang:kbd=<72752d52553a323532>` (ru-RU:252); `run-efi-updater=No`;
+`WriteFlash=true`; Delete `7C436110-...` removes/refreshes `boot-args`,
+`csr-active-config`, `ForceDisplayRotationInEFI`.
 
-Per the Dortania base-files keep-list (only `OpenShell.efi`;
-laptop pages don't change the Tools list), accepted by user:
+**PlatformInfo:** `SystemProductName=MacBookPro16,2`, `Automatic=true`,
+`UpdateSMBIOSMode=Custom` (with Kernel `CustomSMBIOSGuid=true`),
+`UpdateDataHub/UpdateNVRAM/UpdateSMBIOS=true`, `SpoofVendor=true`,
+`AdviseFeatures=false`, `ProcessorType=0`, `MaxBIOSVersion=false`,
+`UseRawUuidEncoding=false`. Serial/MLB/ROM/UUID generated locally
+(2026-12-18, `macserial.exe -m MacBookPro16,2`) and **not committed**.
 
-| Tool | State | Why |
-|---|---|---|
-| `OpenShell.efi` | Kept, `Enabled=false`, `Auxiliary=true` | UEFI Shell for easier debugging; unsigned — enable temporarily only when actively debugging |
-| `ResetSystem.efi` | Kept, `Enabled=false`, `Auxiliary=true` | Sample "Shutdown" picker entry; handy power-off, not needed for boot (physical power button does the same) |
+**UEFI > Quirks / APFS:** `ReleaseUsbOwnership=true` (Dortania laptop
+recommendation / both Alder Lake reference configs), `RequestBootVarRouting=true`,
+`ResizeGpuBars=-1`, `EnableVectorAcceleration=true`. APFS:
+`EnableJumpstart=true`, `GlobalConnect=false`, `HideVerbose=true`,
+`JumpstartHotPlug=false`, `MinDate=0`, `MinVersion=0` (OpenCore 1.0.8
+recommended defaults for current APFS; `-1` strongly discouraged by docs).
+`ConnectDrivers=true`; `AppleInput.AppleEvent=Builtin`;
+`Output.ProvideConsoleGop=true`, `TextRenderer=BuiltinGraphics`,
+`Resolution=Max`; `ProtocolOverrides.FirmwareVolume=true`.
 
-Removed 13 files: `BootKicker`, `ChipTune`, `CleanNvram` (duplicates
-the `ResetNvramEntry` driver), `ControlMsrE2`, `CsrUtil`,
-`FontTester`, `GopStop`, `KeyTester`, `ListPartitions`, `MmapDump`,
-`OpenControl` (unlocks NVRAM protection — risky), `RtcRw` (raw
-RTC/CMOS writes — dangerous), `TpmInfo`. Also removed the dangling
-`memtest86/BOOTX64.efi` Sample entry (file never present). Removed
-tools remain in the git-ignored `OpenCore-1.0.8-DEBUG/` folder.
-Verified 2026-12-16 — `ocvalidate` exit 0, folder ↔ config 2 ↔ 2,
-commit `039819d`.
+### Secrets handling (repo rule 6)
 
-### Debug logging (planned, NOT yet set)
+- Committed `EFI/OC/config.plist` keeps Sample placeholders:
+  serial `W00000000001`, MLB `M0000000000000001`, ROM `112233445566`,
+  UUID all zeroes. It passes `ocvalidate`.
+- Local working copy (not committed, hidden with
+  `git update-index --skip-worktree EFI/OC/config.plist`) contains the
+  fresh generated MacBookPro16,2 serial + MLB, a random 6-byte ROM and a
+  random UUID v4; it also passes `ocvalidate`.
+- User earlier asked to "ensure the serial is invalid when checking
+  checkcoverage of Apple" (2026-12-16), then on 2026-12-18 said
+  "you can ignore the checkcoverage apple". So Apple checkcoverage
+  validation is **not** a requirement for the generated serial; do not
+  rely on it. Still never reuse someone else's SMBIOS or commit these
+  values.
+- To edit/commit `config.plist` later: first save real values locally,
+  restore placeholder values (`git show HEAD:EFI/OC/config.plist`) or
+  unset skip-worktree, commit, then re-apply real values locally and
+  re-enable skip-worktree.
 
-Current `Misc > Debug` values are still Sample defaults. For the
-install phase the plan (decision 2026-12-16) is:
-`AppleDebug=true`, `ApplePanic=true`, `DisableWatchdog=true`,
-`Target=67`, `DisplayLevel=2147483714`, keep `keepsyms=1` in
-boot-args; the log lands as `opencore-*.txt` on the EFI partition.
-**Not yet applied** — set during the config-build step.
+### Existing validation evidence (2026-12-18)
+
+- `Python 3.15 verify_efi.py` (local temp): 24 enabled Kernel Adds = 24
+  bundle/executable/Info.plist checks OK; 20 top-level kexts = 20
+  referenced; ACPI 9 enabled = 9 files; Drivers 5 enabled = 5 files;
+  Tools 2 kept disabled = 2 files; VoodooI2C `Info.plist` contains
+  `VoodooI2CPCIAlderLakeController`.
+- `ocvalidate.exe` 1.0.8: exit 0 on final committed-placeholder config
+  and on final local-real-SMBIOS config.
+- Kext archive hashes and VoodooI2C Info.plist patch hashes are in
+  [kexts.md](kexts.md).
 
 ## Unknowns
 
-- [ ] Kernel section: kexts + load order and quirks (incl.
-  `ProvideCurrentCpuInfo` for Alder Lake hybrid topology) — not built yet
-- [ ] Booter section beyond Sample defaults
-- [ ] Misc > Debug install values above — planned, not yet set
-- [ ] NVRAM boot-args beyond the Sample `-v keepsyms=1`
-  (`-allow3d -disablegfxfirmware` core is planned for WhateverXe —
-  see [compatibility.md](compatibility.md))
-- [ ] PlatformInfo: SMBIOS choice + generating own serials (never commit)
-- [ ] UEFI section beyond the filtered Drivers list (e.g. `SecureBootModel`
-  decision vs. BIOS Secure Boot Reported enabled — decide, do not guess)
-- [ ] DMAR decision: `DisableIoMapper` quirk vs. FixDMAR (VT-d Reported enabled)
+- [x] Kernel section kexts/load order/quirks built (`ProvideCurrentCpuInfo`
+      enabled) — 2026-12-18
+- [x] Booter quirks set — 2026-12-18 (but runtime behavior untested;
+      `DevirtualiseMmio=false` vs Dortania Ice Lake `true` needs test)
+- [x] Misc > Debug install values — set 2026-12-18
+- [x] NVRAM boot-args set — 2026-12-18
+- [x] PlatformInfo SMBIOS generated locally with placeholders committed
+      — 2026-12-18
+- [x] Secure Boot / `SecureBootModel=Disabled` decision + BIOS note —
+      2026-12-18 (see [bios.md](bios.md))
+- [x] DMAR decision `DisableIoMapper=true` + `AppleXcpmCfgLock=true`
+      — 2026-12-18
+- [ ] Everything is untested in macOS — first-boot test pending:
+      verbose boot, picker, ACPI/SMBIOS logs, WhateverXe display,
+      VoodooI2C touchpad attach, audio layout 41, Bluetooth, battery
+- [ ] After first successful boot: run `ioreg -r -c AMFIAnchor -l`
+      (`InstallStatus=1`), inspect `opencore-*.txt` / `panic-*.txt` from
+      EFI, install `WhateverXe-Graphics-0.4.6.pkg` in macOS
+- [ ] USB map / port check and S0ix sleep behavior (expected issues)
+- [ ] `Cpuid1Data`/`Cpuid1Mask` spoof only if installer/boot requires it
+      (same-model Reported config had one; not copied initially)
 - [ ] RELEASE swap timing after a stable install
-- [ ] Everything is untested in macOS — nothing has booted yet
-- [ ] Existing installer USB (user-reported 2026-12-16, not in this
-  repo): macOS version/creation method unknown, and whether it
-  carries an OpenCore EFI of its own or only installer media —
-  confirm before the first-boot test; this repo's `EFI/` is the
-  config under construction
+- [ ] Existing installer USB: whether it carries its own OpenCore EFI or
+      only installer media — put this repo's EFI on the USB/ESP or use it
+      as intended before first boot (confirm contents)
 
 ## log
 
@@ -132,8 +181,14 @@ boot-args; the log lands as `opencore-*.txt` on the EFI partition.
 - 2026-12-16 — Tools filtered 15 → 2 kept-disabled (+ dangling
   `memtest86` entry removed); committed `039819d`.
 - 2026-12-16 — Created from `templates/note.md`. Current-state facts
-  re-verified on disk the same day (EFI directory listing, `config.plist`
-  Misc > Boot read); `ocvalidate` 1.0.8 exit 0 on the final config.
-- 2026-12-16 — User reported an installer USB already exists
-  (method not recorded; see Unknowns). Scope confirmed: build this
-  OpenCore EFI only; install-media creation is out of scope.
+  re-verified on disk the same day; `ocvalidate` 1.0.8 exit 0.
+- 2026-12-16 — User reported an installer USB already exists (method not
+  recorded); scope narrowed to EFI build only.
+- 2026-12-18 — Completed config build: installed 20 kext bundles (24
+  `Kernel > Add` entries), patched VoodooI2C Info.plist for Alder Lake
+  (`8086:51C5`), set Booter/Kernel/DeviceProperties/Misc/NVRAM/PlatformInfo/
+  UEFI per decisions above; generated fresh local SMBIOS hidden from git
+  with skip-worktree; placeholders remain in committed config.
+  `ocvalidate` 1.0.8 exit 0 on both configs; file ↔ config parity
+  verified (24/24 kernel, 20/20 top-level kexts, 9/9 ACPI, 5/5 drivers,
+  2/2 disabled tools). Nothing booted yet.
