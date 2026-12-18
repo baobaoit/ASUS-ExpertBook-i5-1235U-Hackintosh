@@ -590,13 +590,13 @@
 				<key>Arch</key>
 				<string>Any</string>
 				<key>BundlePath</key>
-				<string>AirportItlwm.kext</string>
+				<string>ForbiddenItlwm.kext</string>
 				<key>Comment</key>
-				<string>AirportItlwm 2.4.0 Tahoe (laobamac) - native Apple Wi-Fi WCL for Intel AX201 (no HeliPort)</string>
+				<string>ForbiddenItlwm 0.8.0-alpha.1 Tahoe - native Apple Wi-Fi WCL for Intel AX201 (no HeliPort)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
-				<string>Contents/MacOS/AirportItlwm</string>
+				<string>Contents/MacOS/ForbiddenItlwm</string>
 				<key>MaxKernel</key>
 				<string>25.99.99</string>
 				<key>MinKernel</key>

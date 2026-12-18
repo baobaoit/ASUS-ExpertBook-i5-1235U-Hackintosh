@@ -17,10 +17,12 @@
   macOS = VESA framebuffer only (no Metal acceleration, broken sleep).
 - Intel AX201 Wi-Fi has no Apple-shipped driver. Upstream `itlwm` is
   Ethernet-style and needs HeliPort (can't run from the Installer screen,
-  no AirDrop/Handoff). For Sequoia/Tahoe, laobamac's `AirportItlwm` fork
-  integrates with Apple's native Wi-Fi WCL stack (no HeliPort, WPA2 only,
-  no AWDL/AirDrop) and is used in this build so Wi-Fi can be joined from
-  the Installer screen (Reported; untested here — see
+  no AirDrop/Handoff). For Sequoia/Tahoe, native WCL forks such as
+  `ForbiddenItlwm` (based on laobamac's `AirportItlwm`) integrate with
+  Apple's native Wi-Fi stack (no HeliPort) so Wi-Fi can be joined from
+  Recovery/Installer. This build now uses `ForbiddenItlwm.kext`
+  0.8.0-alpha.1 Tahoe — user reports previously booting Recovery-mode
+  installer macOS with it (Reported; untested with this EFI — see
   [kexts.md](kexts.md)). Intel SST audio: internal mic typically dead.
   Fingerprint/Windows Hello: unsupported.
 
@@ -162,3 +164,14 @@ Consequences, for the experimental path chosen in Decision #1/#2
   remains excluded as fallback; `DisableIoMapper=true` retained. Pending
   first-boot test (Installer Wi-Fi join, CPUID spoof stability). See
   [kexts.md](kexts.md) / [opencore-efi.md](opencore-efi.md).
+- 2026-12-18 — User reported previously booting Recovery-mode installer
+  macOS with `ForbiddenItlwm.kext`; switched Wi-Fi kext from laobamac
+  AirportItlwm 2.4.0 to `retropineaple/ForbiddenItlwm` 0.8.0-alpha.1
+  Tahoe build (asset SHA256 `fa90e0cdf6266542ab7fe9f0f29167481305776c9206bb3276b7736741f14d10`,
+  AX201 `8086:51F0` in Info.plist, x86_64) at `EFI/OC/Kexts/` and
+  `Kernel > Add` #2 (`MinKernel=25.0.0`, `MaxKernel=25.99.99`).
+  AirportItlwm removed from EFI (staged local fallback only). Wi-Fi-only
+  config: no `BTLEAdvFixup`/`-btleadv`, `IntelBTPatcher` kept enabled; no
+  boot-arg or `DisableIoMapper=true` change; CPUID Ice Lake spoof
+  unchanged. `ocvalidate` 1.0.8 exit 0 / parity 25/25 + 21/21 verified;
+  still untested with this EFI.

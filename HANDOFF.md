@@ -18,12 +18,14 @@
 - **2026-12-18 update:** (1) CPUID spoofed to 10th-gen Ice Lake
   (`Kernel > Emulate`: `Cpuid1Data=e5060700000000000000000000000000`,
   `Cpuid1Mask=ffffffff000000000000000000000000`, EAX `0x000706E5`, as
-  used by `MacBookPro16,2`); (2) native Wi-Fi `AirportItlwm.kext` 2.4.0
-  added from `laobamac/itlwm` `v2.4.0-alpha` Tahoe release (native Apple
-  WCL, AX201 `8086:51F0` in IOPCIMatch, `Kernel > Add` #2,
-  `MinKernel=25.0.0`, `MaxKernel=25.99.99`, no HeliPort; works from the
-  Installer Wi-Fi menu — untested). Boot-args unchanged; `DisableIoMapper=true`
-  kept (can try `false` if no interface).
+  used by `MacBookPro16,2`); (2) native Wi-Fi `ForbiddenItlwm.kext`
+  0.8.0-alpha.1 added from `retropineaple/ForbiddenItlwm` Tahoe release
+  (replaced laobamac AirportItlwm 2.4.0 per user's prior Recovery/Installer
+  experience; native Apple WCL, AX201 `8086:51F0` in IOPCIMatch,
+  `Kernel > Add` #2, `MinKernel=25.0.0`, `MaxKernel=25.99.99`, no HeliPort;
+  works from Recovery/Installer Wi-Fi menu — untested with this EFI).
+  Wi-Fi-only: no `BTLEAdvFixup`/`-btleadv`, `IntelBTPatcher` kept. Boot-args
+  unchanged; `DisableIoMapper=true` kept (can try `false` if no interface).
 - Experimental path: **Tahoe 26 + WhateverXe 0.9.0** with **AMFI kept
   enabled** (AMFIAnchor 0.1.2 + codeless `AMFIAnchorInjector.kext`; no
   WhateverGreen, no old `amfi=0x80`/`AMFIPass`, no `debug=0x100`).
@@ -52,10 +54,12 @@
   macOS (local staging temp only); verify AMFIAnchor via
   `ioreg -r -c AMFIAnchor -l` (`InstallStatus=1`); inspect
   `opencore-*.txt`/`panic-*.txt` from the EFI partition. Wi-Fi now uses
-  `AirportItlwm.kext` 2.4.0 (laobamac, native WCL, WPA2, no HeliPort;
-  optional `itlwm_he=1` for Wi-Fi 6) so the Installer can connect.
-  Stock `itlwm` 2.3.0 + HeliPort / ForbiddenItlwm remain fallbacks;
-  Ethernet I219-V still works. Touchpad uses stock VoodooI2C with one
+  `ForbiddenItlwm.kext` 0.8.0-alpha.1 (retropineaple Tahoe fork, native
+  WCL, no HeliPort; user reports Recovery/Installer boots with it; Wi-Fi
+  only — no AirDrop/BTLE, optional `-itlwmwpa3` for WPA3-only, not set) so
+  the Recovery/Installer can connect. laobamac `AirportItlwm` 2.4.0 /
+  stock `itlwm` 2.3.0 + HeliPort remain fallbacks; Ethernet I219-V still
+  works. Touchpad uses stock VoodooI2C with one
   added Alder Lake PCI-ID personality + VoodooGPIO/VoodooI2CHID —
   untested; Movesxml fork held as fallback. USB map / sleep still
   pending/expected issues.
@@ -195,8 +199,8 @@
 > the disk plan stays undecided until the actual install step.
 >
 > **Update 2026-12-18:** Steps 1–4 are done — EFI fully assembled
-> (21 top-level kexts / 25 entries, CPUID Ice Lake spoof, laobamac
-> AirportItlwm native Wi-Fi). Only Step 5 first-boot test remains
+> (21 top-level kexts / 25 entries, CPUID Ice Lake spoof, ForbiddenItlwm
+> native Wi-Fi). Only Step 5 first-boot test remains
 > (Installer Wi-Fi join, CPUID-spoof boot check, then post-install
 > items/USB mapping/sleep). The numbered items below are kept as
 > historical planning context.
@@ -347,3 +351,19 @@
   25/25 kernel, 21/21 top-level kexts. Updated `knowledge/kexts.md`,
   `opencore-efi.md`, `compatibility.md`, `AGENTS.md`, `HANDOFF.md`.
   Nothing booted yet — next: first boot + Installer Wi-Fi join test.
+- 2026-12-18 (update) — Per user ("I used to boot into recovery mode
+  installer macOS with this kext ForbiddenItlwm"): replaced AirportItlwm
+  with `ForbiddenItlwm.kext` 0.8.0-alpha.1 (retropineaple/ForbiddenItlwm
+  `v0.8.0-alpha.1` Tahoe release, SHA256
+  `fa90e0cdf6266542ab7fe9f0f29167481305776c9206bb3276b7736741f14d10`,
+  matches upstream SHA256SUMS; AX201 `8086:51F0` match in IOPCIMatch,
+  x86_64) in `EFI/OC/Kexts/` and `Kernel > Add` #2 (`MinKernel=25.0.0`,
+  `MaxKernel=25.99.99`, no HeliPort). Wi-Fi-only: no `BTLEAdvFixup`, no
+  `-btleadv`, `IntelBTPatcher` kept enabled; boot-args and
+  `DisableIoMapper=true` unchanged. AirportItlwm removed from EFI (local
+  staging only as fallback). Still 21 top-level kext bundles / 25 entries.
+  `ocvalidate` 1.0.8 exit 0 on placeholder and local real-SMBIOS configs;
+  parity 25/25 kernel, 21/21 top-level kexts. Updated `knowledge/kexts.md`,
+  `opencore-efi.md`, `compatibility.md`, `AGENTS.md`, `HANDOFF.md`.
+  Nothing booted yet — next: first boot + Recovery/Installer Wi-Fi join
+  test.

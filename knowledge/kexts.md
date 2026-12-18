@@ -2,8 +2,10 @@
 
 - Last updated: 2026-12-18
 - Status: In progress — 21 top-level kext bundles copied into
-  `EFI/OC/Kexts/` and 25 `Kernel > Add` entries enabled; verified on disk
-  + `ocvalidate` 1.0.8 exit 0 on 2026-12-18; nothing booted in macOS yet
+  `EFI/OC/Kexts/` and 25 `Kernel > Add` entries enabled (native Wi-Fi =
+  `ForbiddenItlwm.kext` 0.8.0-alpha.1; replaced laobamac AirportItlwm);
+  verified on disk + `ocvalidate` 1.0.8 exit 0 on 2026-12-18; nothing
+  booted with this EFI yet
 
 ## Summary
 
@@ -14,7 +16,8 @@ adapted from the Ice Lake baseline — see
 official upstream releases on 2026-12-18 (archive SHA256 recorded below)
 and copied from the local staging folder into `EFI/OC/Kexts/`; the
 non-stock choices are `WhateverXe`, `AMFIAnchor` + its codeless injector,
-`CpuTopologyRebuild`, laobamac's `AirportItlwm` native Wi-Fi fork and the
+`CpuTopologyRebuild`, `ForbiddenItlwm` native Wi-Fi (fork of
+AirportItlwm, per user's prior Recovery/Installer experience) and the
 reported touchpad PCI-ID patch. Every enabled `Kernel > Add` entry has an
 existing bundle, Info.plist and (where listed) executable; 21 top-level
 bundles = 21 top-level references, plus 4 enabled nested plugins
@@ -28,8 +31,8 @@ bundles = 21 top-level references, plus 4 enabled nested plugins
 
 | # | BundlePath | Version | MinKernel | MaxKernel | Notes |
 |---:|---|---|---|---|---|
-| 1 | `Lilu.kext` | 1.7.2 | — | — | Required by AppleALC, WhateverXe, VirtualSMC, RestrictEvents, AMFIAnchor (1.7.2+); not required by AirportItlwm |
-| 2 | `AirportItlwm.kext` | 2.4.0 | `25.0.0` | `25.99.99` | Native Apple Wi-Fi WCL for Intel AX201 (`8086:51F0`), laobamac fork; joins WPA2 networks in the macOS Installer screen; **no HeliPort**; no Lilu dependency; never load alongside `itlwm.kext` |
+| 1 | `Lilu.kext` | 1.7.2 | — | — | Required by AppleALC, WhateverXe, VirtualSMC, RestrictEvents, AMFIAnchor (1.7.2+); ForbiddenItlwm install guide also lists Lilu and loads it after this entry |
+| 2 | `ForbiddenItlwm.kext` | 0.8.0 | `25.0.0` | `25.99.99` | Native Apple Wi-Fi WCL for Intel AX201 (`8086:51F0`), retropineaple fork of AirportItlwm; user reports prior Recovery/Installer boots with it; Wi-Fi works from Recovery/Installer with no HeliPort; installed alone (no BTLEAdvFixup/`-btleadv`, IntelBTPatcher kept); never load alongside `itlwm.kext` or `AirportItlwm.kext` |
 | 3 | `AMFIAnchor.kext` | 0.1.2 | `20.0.0` | `25.99.99` | Lilu plugin; kept AMFI enabled (no old `amfi=0x80`/AMFIPass); upstream table order Lilu → AMFIAnchor → injector |
 | 4 | `AMFIAnchorInjector.kext` | 1.0.0 | `20.0.0` | `25.99.99` | Codeless anchor; `ExecutablePath=""`, `CFBundleIdentifier=org.b00t0x.AMFIAnchorInjector`, depends `org.b00t0x.AMFIAnchor 0.1.0`; from upstream source archive `AMFIAnchor-src-0.1.2` |
 | 5 | `VirtualSMC.kext` | 1.3.8 | — | — | SMC emulator |
@@ -51,7 +54,7 @@ bundles = 21 top-level references, plus 4 enabled nested plugins
 | 21 | `VoodooI2C.kext/Contents/PlugIns/VoodooInput.kext` | 1.1.6 | — | — | Multitouch engine; only one VoodooInput copy enabled (PS/2 bundle's copy is left unloaded) |
 | 22 | `VoodooI2CHID.kext` | 1.0 | — | — | I2C-HID touchpad `ACPI\ASUF1300` (`PNP0C50`) on I2C `8086:51C5` |
 | 23 | `IntelBluetoothFirmware.kext` | 2.4.0 | — | — | AX201 firmware |
-| 24 | `IntelBTPatcher.kext` | 2.4.0 | — | — | Intel Bluetooth patch |
+| 24 | `IntelBTPatcher.kext` | 2.4.0 | — | — | Intel Bluetooth patch; kept enabled because BTLEAdvFixup is not installed |
 | 25 | `BlueToolFixup.kext` | 2.7.2 | `21.0.0` | — | Bluetooth stack fixes (Monterey+); replaces old `IntelBluetoothInjector` |
 
 Exact MinKernel/MaxKernel/Executable values live in `EFI/OC/config.plist`.
@@ -65,7 +68,8 @@ matches the configured executable name (`verify_efi.py` in local temp);
 | Archive | SHA256 |
 |---|---|
 | `Lilu-1.7.2-RELEASE.zip` | `53967d7dcfaab01023a33df2e969a89522f13d6654a6a56ac4711b62dabf3ab8` |
-| `AirportItlwm-Tahoe-v2.4.0-RELEASE-alpha-7204c69.zip` | `a5d098e6752592435c021aa6e8d08c64ee6aab9f2786660a6c72d7af1218fcf9` (bundle `AirportItlwm.kext`; executable SHA256 `34e757cd087673e341f070a7af801db947d8607269b2862f5933bbf81836b06c`) |
+| `ForbiddenItlwm-0.8.0-alpha.1-Tahoe.zip` | `fa90e0cdf6266542ab7fe9f0f29167481305776c9206bb3276b7736741f14d10` (matches upstream `SHA256SUMS.txt`; bundle `ForbiddenItlwm.kext` 0.8.0; executable SHA256 `e45273cc3a77a5af0768a9255c6275544b7bd4042bd5e00638706519a26d325d`; Info.plist SHA256 `85a0cbfdad25a34e44d133961d0367e6450367544aea2476bcaaf529b4e8705e`) |
+| `AirportItlwm-Tahoe-v2.4.0-RELEASE-alpha-7204c69.zip` | `a5d098e6752592435c021aa6e8d08c64ee6aab9f2786660a6c72d7af1218fcf9` (local staging only, **not** in `EFI/OC/Kexts/`; replaced by ForbiddenItlwm; executable SHA256 `34e757cd087673e341f070a7af801db947d8607269b2862f5933bbf81836b06c`) |
 | `VirtualSMC-1.3.8-RELEASE.zip` | `2e29a8aaf91b4eb0bcdf5913ed17e70f5cf76531122acd4132eff7813a54de8b` |
 | `WhateverXe-0.9.0-RELEASE.zip` | `cd360df8065b0a4a2ee360885f3b4eff20736e8a9a4dccc229e9bafc14c33e28` (matches upstream `WhateverXe-SHA256SUMS`) |
 | `AMFIAnchor-0.1.2-Release.zip` | `7c4f416bf97e599cf9fe85347ad55a3c454e0eb9944a439a1b04ad16e8beb8bd` |
@@ -87,48 +91,59 @@ matches the configured executable name (`verify_efi.py` in local temp);
 Sources: official upstream release assets from `acidanthera` (Lilu,
 VirtualSMC, AppleALC, BrightnessKeys, RestrictEvents, NVMeFix, IntelMausi,
 VoodooPS2, BrcmPatchRAM), `b00t0x` (WhateverXe, AMFIAnchor,
-CpuTopologyRebuild, WhateverXe-Graphics), `laobamac/itlwm` v2.4.0-alpha
-(AirportItlwm Tahoe fork), `1Revenger1/ECEnabler`, `VoodooI2C/VoodooI2C`,
-`OpenIntelWireless/IntelBluetoothFirmware`, `OpenIntelWireless/itlwm`
-(stock itlwm staged only). Reported provenance via release metadata;
-archive hashes locally Verified 2026-12-18.
+CpuTopologyRebuild, WhateverXe-Graphics), `retropineaple/ForbiddenItlwm`
+v0.8.0-alpha.1 (Tahoe build, installed), `laobamac/itlwm` v2.4.0-alpha
+(AirportItlwm Tahoe fork, local fallback only), `1Revenger1/ECEnabler`,
+`VoodooI2C/VoodooI2C`, `OpenIntelWireless/IntelBluetoothFirmware`,
+`OpenIntelWireless/itlwm` (stock itlwm staged only). Reported provenance
+via release metadata; archive hashes locally Verified 2026-12-18.
 
-## Native Wi-Fi — `AirportItlwm.kext` (laobamac fork; Reported, needs test)
+## Native Wi-Fi — `ForbiddenItlwm.kext` (retropineaple; Reported, user-tested in Recovery)
 
 - **Why:** stock upstream `itlwm.kext` exposes an Ethernet-style interface
-  and needs the HeliPort app to join networks — that cannot run from the
-  macOS Installer screen. `AirportItlwm` uses Apple's native Wi-Fi WCL
-  stack, so the Installer's Wi-Fi menu can scan/join networks with no
-  extra app.
-- **Source:** `laobamac/itlwm` release `v2.4.0-alpha` (2026-10-11), asset
-  `AirportItlwm-Tahoe-v2.4.0-RELEASE-alpha-7204c69.zip` (SHA256 above).
-  The upstream repo README now recommends downstream `ForbiddenItlwm` for
-  continued development; this release still explicitly targets macOS
-  Tahoe 26.x (x86_64), `CFBundleIdentifier=com.zxystd.AirportItlwm`,
-  `CFBundleVersion=2.4.0`, `OSBundleRequired=Network-Root`, no Lilu
-  dependency, Mach-O x86_64 kext bundle.
+  and needs the HeliPort app to join networks — that cannot run from
+  Recovery/macOS Installer. `ForbiddenItlwm` is a fork of AirportItlwm
+  using Apple's native Wi-Fi WCL stack, so Recovery/Installer Wi-Fi can
+  scan/join networks with no extra app. User reports previously booting
+  Recovery-mode installer macOS with ForbiddenItlwm.
+- **Source:** `retropineaple/ForbiddenItlwm` release `v0.8.0-alpha.1`,
+  Tahoe asset `ForbiddenItlwm-0.8.0-alpha.1-Tahoe.zip` (SHA256 above).
+  Fork of laobamac's AirportItlwm Tahoe base that adds AWDL/AirDrop.
+  Upstream docs tested on OpenCore 1.0.8 / Tahoe 26.7.1 with AX211; users
+  report AX201 working. Bundle metadata: `CFBundleIdentifier=com.retropineaple.ForbiddenItlwm`,
+  `CFBundleVersion=0.8.0`, `OSBundleRequired=Network-Root`, Mach-O
+  x86_64 kext. Its `OSBundleLibraries` links macOS's system
+  `IOSkywalkFamily` 1.0 etc. — **do not** inject legacy
+  `IOSkywalkFamily.kext` / `IO80211FamilyLegacy.kext` or apply OCLP
+  Modern Wireless root patches.
 - **Hardware match Verified in Info.plist:** personality `itlwm`
-  `IOPCIMatch` lists `0x51F08086` = Intel AX201 (`8086:51F0`, Wi-Fi 6).
-- **Config:** top-level `EFI/OC/Kexts/AirportItlwm.kext`; `Kernel > Add`
-  #2 right after `Lilu.kext`; `MinKernel=25.0.0`, `MaxKernel=25.99.99`
-  (Tahoe only, matching 5T33Z0 guide table); `ExecutablePath=Contents/MacOS/AirportItlwm`,
-  `PlistPath=Contents/Info.plist`, `Arch=Any`. No `boot-args` required.
-  Optional `itlwm_he=1` enables Wi-Fi 6/802.11ax (off by default).
-- **Feature limits (Reported from fork README):** WPA2-Personal and
-  WPA2/WPA3 transition with optional PMF supported; WPA3-only/mandatory
-  PMF, AWDL/AirDrop and MLO are **not** supported by this fork.
+  `IOPCIMatch` has 87 IDs and includes `0x51f08086` = Intel AX201
+  (`8086:51F0`, Wi-Fi 6).
+- **Config:** top-level `EFI/OC/Kexts/ForbiddenItlwm.kext`; `Kernel > Add`
+  #2 after `Lilu.kext`; `MinKernel=25.0.0`, `MaxKernel=25.99.99`
+  (Tahoe only, per ForbiddenItlwm INSTALL table);
+  `ExecutablePath=Contents/MacOS/ForbiddenItlwm`,
+  `PlistPath=Contents/Info.plist`, `Arch=Any`.
+- **Wi-Fi-only setup:** no `boot-args` added — no `-btleadv`; **no
+  `BTLEAdvFixup.kext`**; `IntelBTPatcher.kext` stays enabled. Upstream
+  INSTALL says: if you only want the Wi-Fi driver and don't use
+  `-btleadv`, leave BTLEAdvFixup out and keep IntelBTPatcher enabled.
+  AirDrop/AWDL is therefore not active. Optional future add-ons:
+  `-itlwmwpa3` for WPA3-only networks (not set), or BTLEAdvFixup +
+  `-btleadv` (then disable IntelBTPatcher) for AirDrop.
+- **macOS build note (Reported from README):** each kext starts only on
+  its own macOS version; on another build of a supported version it works
+  as plain Wi-Fi with AirDrop off. `MinKernel/MaxKernel` restrict this
+  Tahoe build to kernel 25.x (Tahoe 26).
 - **Quirk note:** config keeps `Kernel > Quirks > DisableIoMapper=true`
-  (BIOS VT-d Reported enabled; both same-model references use `true`).
-  The fork/guide says it can also work with AppleVTD (`false`), but an
-  InsanelyMac user report used `true`; change to `false` only if Wi-Fi
-  does not appear. Issue #47 reports an OpenCore vtable-patching failure
-  (`_RESERVEDIO80211Controller5`) for AX211 on some Tahoe builds
-  (26.0/26.2/26.3); not confirmed on AX201 or this unit — test in Installer.
-- **Fallback if no interface/association:** `ForbiddenItlwm.kext`
-  (downstream fork; would add `BTLEAdvFixup.kext` + `-btleadv` and
-  replace `IntelBTPatcher`; still alpha), or stock `itlwm.kext` 2.3.0 +
-  HeliPort after installation. Keep `IntelMausi.kext`/Ethernet as backup.
-  Never load `AirportItlwm.kext` and `itlwm.kext` together.
+  (same-model kohaku Reported config uses ForbiddenItlwm with `true`; no
+  Wi-Fi-specific quirk requirement in ForbiddenItlwm INSTALL). If no
+  interface appears, test `DisableIoMapper=false` before changing kexts.
+- **Fallback if no interface/association:** laobamac `AirportItlwm.kext`
+  2.4.0 (previous choice; local staging only; issue #47 vtable-patch risk
+  on some Tahoe builds), or stock `itlwm.kext` 2.3.0 + HeliPort after
+  installation. Keep `IntelMausi.kext`/Ethernet as backup. Never load
+  `ForbiddenItlwm.kext`, `AirportItlwm.kext` and `itlwm.kext` together.
 
 ## Touchpad patch — `VoodooI2C.kext/Contents/Info.plist` (Reported, needs test)
 
@@ -160,13 +175,17 @@ archive hashes locally Verified 2026-12-18.
 - `SMCSuperIO`, `SMCDellSensors` — no supported SuperIO/needed sensors.
 - `IntelBluetoothInjector` — obsolete on Monterey+; BlueToolFixup is used.
 - `BrcmPatchRAM*` (Broadcom) — not applicable (Intel AX201). Upstream
-  non-Tahoe `AirportItlwm` builds and root-patch stacks are not used; the
-  laobamac Tahoe fork is used instead.
+  non-Tahoe `AirportItlwm` builds and root-patch stacks are not used;
+  ForbiddenItlwm Tahoe native WCL is used instead.
+- `AirportItlwm.kext` (laobamac 2.4.0) — removed from EFI and `Kernel > Add`
+  when switching to ForbiddenItlwm per user; staged local-only as Wi-Fi
+  fallback. Do not load together with ForbiddenItlwm/itlwm.
 - `itlwm.kext` 2.3.0 — stock release predates Tahoe and needs HeliPort;
   staged only, **not** in `EFI/OC/Kexts/`. Deferred as a post-install
   fallback if native Wi-Fi cannot work.
-- `ForbiddenItlwm` / `BTLEAdvFixup` — downstream AirDrop-focused alpha not
-  installed (held as fallback for Wi-Fi). Do not load with AirportItlwm.
+- `BTLEAdvFixup.kext` — not installed: Wi-Fi-only setup, no `-btleadv`,
+  `IntelBTPatcher.kext` stays enabled. Needed only if AirDrop/BTLE later
+  wanted (would replace IntelBTPatcher and add `-btleadv`).
 - `HibernationFixup`, `AppleMCEReporterDisabler`, `FeatureUnlock`,
   `CPUFriend` — not needed for this build.
 - Same-model fork-only components/flags (`-wex-*`, `-s0ix*`,
@@ -183,11 +202,13 @@ archive hashes locally Verified 2026-12-18.
       registration (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), and
       whether `WhateverXe.kext` + post-install `WhateverXe-Graphics` pkg
       work on this unit.
-- [ ] `AirportItlwm.kext` (laobamac 2.4.0-alpha): whether it injects
-      cleanly and joins a WPA2 network from the **Installer** screen and
-      installed system on AX201/Tahoe 26; check vtable-patch log errors,
-      Wi-Fi menu status, band (2.4/5 GHz), and optional `itlwm_he=1`.
-      Try `DisableIoMapper=false` or ForbiddenItlwm/itlwm+HeliPort if not.
+- [ ] `ForbiddenItlwm.kext` (0.8.0-alpha.1 Tahoe): whether it injects
+      cleanly and joins a Wi-Fi network from the **Recovery/Installer**
+      screen and installed system on AX201/Tahoe 26; check boot log for
+      load/attach errors, Wi-Fi menu status, and 2.4/5 GHz. User reports
+      prior Recovery/Installer boots with ForbiddenItlwm — not yet verified
+      with this EFI. If no interface: try `DisableIoMapper=false`, then
+      laobamac AirportItlwm 2.4.0 or `itlwm` + HeliPort fallback.
 - [ ] Alder Lake `VoodooI2C` path: whether the patched PCI match +
       `VoodooGPIO`/`VoodooI2CHID` attach touchpad on Tahoe 26; fallback
       options are `-vi2c-force-polling` or Movesxml fork.
@@ -195,8 +216,8 @@ archive hashes locally Verified 2026-12-18.
 - [ ] AX201 Bluetooth with IntelBluetoothFirmware + IntelBTPatcher +
       BlueToolFixup on Tahoe.
 - [ ] `NVMeFix` behavior with Micron 2400 and APFS TRIM timing.
-- [ ] Fallback `itlwm.kext` / HeliPort or ForbiddenItlwm only if native
-      Wi-Fi does not work; nothing else needed for installer Wi-Fi.
+- [ ] WPA3-only network needs optional `-itlwmwpa3` (not set); fallback
+      `itlwm.kext` / HeliPort only if native Wi-Fi does not work.
 
 ## log
 
@@ -214,3 +235,14 @@ archive hashes locally Verified 2026-12-18.
   `itlwm`+HeliPort remains excluded as fallback. CPUID spoof to 10th-gen
   Ice Lake is recorded in [opencore-efi.md](opencore-efi.md). Re-validated
   both configs `ocvalidate` 1.0.8 exit 0; nothing booted in macOS yet.
+- 2026-12-18 — Per user ("I used to boot into recovery mode installer
+  macOS with this kext ForbiddenItlwm"): replaced `AirportItlwm.kext`
+  2.4.0 with `ForbiddenItlwm.kext` 0.8.0-alpha.1 (Tahoe build from
+  `retropineaple/ForbiddenItlwm`, asset SHA256 above; AX201 `0x51F08086`
+  in IOPCIMatch; x86_64; no HeliPort) in `EFI/OC/Kexts/` and
+  `Kernel > Add` #2 after Lilu (`MinKernel=25.0.0`,
+  `MaxKernel=25.99.99`). Kept Wi-Fi-only: no `BTLEAdvFixup.kext`, no
+  `-btleadv`, `IntelBTPatcher.kext` enabled; boot-args and
+  `DisableIoMapper=true` unchanged. Still 21 top-level bundles / 25
+  enabled entries. `ocvalidate` 1.0.8 exit 0 and bundle/plist/executable
+  parity 25/25, 21/21 verified; nothing booted with this EFI yet.

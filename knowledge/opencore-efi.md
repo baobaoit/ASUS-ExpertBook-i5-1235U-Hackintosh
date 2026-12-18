@@ -4,7 +4,7 @@
 - Status: In progress — DEBUG 1.0.8 EFI fully assembled (ACPI 9 SSDTs,
   5 drivers, 2 tools kept disabled, 21 top-level kext bundles / 25
   `Kernel > Add` entries, CPUID spoofed to 10th-gen Ice Lake, native
-  AirportItlwm Wi-Fi, `config.plist` sections built). Verified on disk
+  ForbiddenItlwm Wi-Fi, `config.plist` sections built). Verified on disk
   2026-12-18: `ocvalidate` 1.0.8 exit 0; **nothing booted yet**
 - Secrets: real SMBIOS values exist only in the local working copy;
   committed `config.plist` keeps placeholders (see "Secrets" below)
@@ -98,8 +98,9 @@ old `amfi=0x80`/`AMFIPass`); `csr-active-config=<03080000>`;
 `prev-lang:kbd=<72752d52553a323532>` (ru-RU:252); `run-efi-updater=No`;
 `WriteFlash=true`; Delete `7C436110-...` removes/refreshes `boot-args`,
 `csr-active-config`, `ForceDisplayRotationInEFI`. Native Wi-Fi
-(`AirportItlwm.kext` 2.4.0, laobamac Tahoe fork) needs no boot-arg;
-`itlwm_he=1` is optional (Wi-Fi 6 off by default) and not set.
+(`ForbiddenItlwm.kext` 0.8.0-alpha.1, retropineaple Tahoe fork) needs no
+boot-arg; `-btleadv` is not set (no `BTLEAdvFixup`; `IntelBTPatcher`
+kept) and optional `-itlwmwpa3` is not set.
 
 **PlatformInfo:** `SystemProductName=MacBookPro16,2`, `Automatic=true`,
 `UpdateSMBIOSMode=Custom` (with Kernel `CustomSMBIOSGuid=true`),
@@ -144,7 +145,7 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
   bundle/executable/Info.plist checks OK; 21 top-level kexts = 21
   referenced; ACPI 9 enabled = 9 files; Drivers 5 enabled = 5 files;
   Tools 2 kept disabled = 2 files; VoodooI2C `Info.plist` contains
-  `VoodooI2CPCIAlderLakeController`; `AirportItlwm.kext` x86_64 kext
+  `VoodooI2CPCIAlderLakeController`; `ForbiddenItlwm.kext` x86_64 kext
   bundle present with `0x51F08086` AX201 PCI match in its Info.plist.
 - `ocvalidate.exe` 1.0.8: exit 0 on final committed-placeholder config
   and on final local-real-SMBIOS config.
@@ -171,10 +172,13 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
 - [ ] Everything is untested in macOS — first-boot test pending:
       verbose boot, picker, ACPI/SMBIOS logs, WhateverXe display,
       VoodooI2C touchpad attach, audio layout 41, Bluetooth, battery
-- [ ] Native Wi-Fi (`AirportItlwm.kext` 2.4.0 laobamac Tahoe fork):
-      injects and joins WPA2 network from the Installer screen on AX201;
-      verify no OpenCore vtable-patch error (issue #47 risk), test
-      `DisableIoMapper=false` / fallback if needed; optional `itlwm_he=1`
+- [ ] Native Wi-Fi (`ForbiddenItlwm.kext` 0.8.0-alpha.1 retropineaple
+      Tahoe fork; user reports prior Recovery/Installer boots with it):
+      injects and joins WPA2 network from Recovery/Installer on AX201;
+      check boot log / Wi-Fi menu; if needed test `DisableIoMapper=false`
+      or laobamac AirportItlwm fallback; WPA3-only needs optional
+      `-itlwmwpa3` (not set; no AirDrop/BTLE without BTLEAdvFixup +
+      `-btleadv`)
 - [ ] After first successful boot: run `ioreg -r -c AMFIAnchor -l`
       (`InstallStatus=1`), inspect `opencore-*.txt` / `panic-*.txt` from
       EFI, install `WhateverXe-Graphics-0.4.6.pkg` in macOS
@@ -216,3 +220,13 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
   `DisableIoMapper=true` unchanged. Now 21 top-level bundles / 25
   entries. `ocvalidate` 1.0.8 exit 0 on placeholder and real-SMBIOS local
   configs; parity 25/25 kernel, 21/21 top-level kexts. Nothing booted yet.
+- 2026-12-18 — Per user ("I used to boot into recovery mode installer
+  macOS with this kext ForbiddenItlwm"): swapped `AirportItlwm.kext` 2.4.0
+  for `ForbiddenItlwm.kext` 0.8.0-alpha.1 (retropineaple Tahoe fork, native
+  WCL, AX201 `8086:51F0` in IOPCIMatch, x86_64, no HeliPort) in
+  `EFI/OC/Kexts/` and `Kernel > Add` #2 with `MinKernel=25.0.0`,
+  `MaxKernel=25.99.99`; Wi-Fi-only (no `BTLEAdvFixup`/`-btleadv`,
+  `IntelBTPatcher` kept). CPUID Ice Lake spoof, boot-args and
+  `DisableIoMapper=true` unchanged. 21 top-level bundles / 25 entries.
+  `ocvalidate` 1.0.8 exit 0 on placeholder and local real-SMBIOS configs;
+  parity 25/25 kernel, 21/21 top-level kexts. Nothing booted yet.
