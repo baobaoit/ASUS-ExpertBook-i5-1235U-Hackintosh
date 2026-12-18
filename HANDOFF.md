@@ -2,19 +2,28 @@
 
 - Date: 2026-12-18
 - Machine: ASUS ExpertBook B1402CBA (Intel i5-1235U Alder Lake-U, UHD `4628`)
-- Branch: `rework/efi-config` (was pushed at `3ef3b30` before this batch)
+- Branch: `rework/efi-config` (pushed through 2026-12-18)
 - Read first: `AGENTS.md`, then `knowledge/hardware.md`,
   `knowledge/compatibility.md`, `knowledge/acpi-ssdts.md`,
   `knowledge/bios.md`, `knowledge/kexts.md`, `knowledge/opencore-efi.md`,
   `knowledge/usb-mapping.md`.
 
-## Status: EFI CONFIG BUILD DONE (2026-12-18) — unbooted; next = first-boot test on existing installer USB
+## Status: EFI CONFIG BUILD DONE (2026-12-18, updated) — unbooted; next = first-boot test on existing installer USB
 
 - `EFI/` is fully assembled from OpenCore 1.0.8 DEBUG: 9 SSDTs + 2
-  patches, 5 enabled drivers, 2 disabled tools, **20 top-level kext
-  bundles / 24 enabled `Kernel > Add` entries** (see
+  patches, 5 enabled drivers, 2 disabled tools, **21 top-level kext
+  bundles / 25 enabled `Kernel > Add` entries** (see
   `knowledge/kexts.md`), and all `config.plist` sections set per
   decisions (see `knowledge/opencore-efi.md`).
+- **2026-12-18 update:** (1) CPUID spoofed to 10th-gen Ice Lake
+  (`Kernel > Emulate`: `Cpuid1Data=e5060700000000000000000000000000`,
+  `Cpuid1Mask=ffffffff000000000000000000000000`, EAX `0x000706E5`, as
+  used by `MacBookPro16,2`); (2) native Wi-Fi `AirportItlwm.kext` 2.4.0
+  added from `laobamac/itlwm` `v2.4.0-alpha` Tahoe release (native Apple
+  WCL, AX201 `8086:51F0` in IOPCIMatch, `Kernel > Add` #2,
+  `MinKernel=25.0.0`, `MaxKernel=25.99.99`, no HeliPort; works from the
+  Installer Wi-Fi menu — untested). Boot-args unchanged; `DisableIoMapper=true`
+  kept (can try `false` if no interface).
 - Experimental path: **Tahoe 26 + WhateverXe 0.9.0** with **AMFI kept
   enabled** (AMFIAnchor 0.1.2 + codeless `AMFIAnchorInjector.kext`; no
   WhateverGreen, no old `amfi=0x80`/`AMFIPass`, no `debug=0x100`).
@@ -31,8 +40,8 @@
   2026-12-18. Never commit real SMBIOS values.
 - Validation 2026-12-18: `ocvalidate.exe` 1.0.8 exit 0 ("No issues
   found") on both placeholder and local-real-SMBIOS configs; script
-  check confirmed 24/24 Kernel Add bundles+executables+Info.plist,
-  20/20 top-level kext dirs referenced, 9/9 ACPI files, 5/5 drivers,
+  check confirmed 25/25 Kernel Add bundles+executables+Info.plist,
+  21/21 top-level kext dirs referenced, 9/9 ACPI files, 5/5 drivers,
   2 kept tool files disabled. Nothing tested in macOS yet.
 - **BIOS prerequisite before first boot:** disable **Secure Boot** in
   BIOS (unsigned OpenCore will not load otherwise) — user-reported
@@ -42,12 +51,14 @@
 - After macOS installs: run `WhateverXe-Graphics-0.4.6.pkg` inside
   macOS (local staging temp only); verify AMFIAnchor via
   `ioreg -r -c AMFIAnchor -l` (`InstallStatus=1`); inspect
-  `opencore-*.txt`/`panic-*.txt` from the EFI partition. Internal Wi-Fi
-  deferred (stock `itlwm` 2.3.0 has no Tahoe release; Ethernet I219-V
-  works for install; HeliPort needed later if enabled). Touchpad uses
-  stock VoodooI2C with one added Alder Lake PCI-ID personality +
-  VoodooGPIO/VoodooI2CHID — untested; Movesxml fork held as fallback.
-  USB map / sleep still pending/expected issues.
+  `opencore-*.txt`/`panic-*.txt` from the EFI partition. Wi-Fi now uses
+  `AirportItlwm.kext` 2.4.0 (laobamac, native WCL, WPA2, no HeliPort;
+  optional `itlwm_he=1` for Wi-Fi 6) so the Installer can connect.
+  Stock `itlwm` 2.3.0 + HeliPort / ForbiddenItlwm remain fallbacks;
+  Ethernet I219-V still works. Touchpad uses stock VoodooI2C with one
+  added Alder Lake PCI-ID personality + VoodooGPIO/VoodooI2CHID —
+  untested; Movesxml fork held as fallback. USB map / sleep still
+  pending/expected issues.
 
 ## Earlier status context
 
@@ -182,6 +193,13 @@
 > the OpenCore EFI only — Steps 3–4 below, then the Step 5 first-boot
 > test using that USB. Install-media creation is done/out of scope;
 > the disk plan stays undecided until the actual install step.
+>
+> **Update 2026-12-18:** Steps 1–4 are done — EFI fully assembled
+> (21 top-level kexts / 25 entries, CPUID Ice Lake spoof, laobamac
+> AirportItlwm native Wi-Fi). Only Step 5 first-boot test remains
+> (Installer Wi-Fi join, CPUID-spoof boot check, then post-install
+> items/USB mapping/sleep). The numbered items below are kept as
+> historical planning context.
 
 1. ~~**Create the EFI skeleton + `config.plist`**~~ **PARTLY DONE
    2026-12-15 (`e88a3a3`); ACPI merge DONE 2026-12-16 (`3ef3b30`):**
@@ -317,3 +335,15 @@
   `bios.md`, `AGENTS.md`. `ocvalidate` 1.0.8 exit 0 on both configs;
   parity verified. Nothing booted yet — next is Step 5 first-boot test
   after disabling BIOS Secure Boot.
+- 2026-12-18 (update) — Per user: CPUID spoof to 10th-gen Ice Lake
+  (`Cpuid1Data=e5060700…`, `Cpuid1Mask=ffffffff00000000…`) added in
+  `Kernel > Emulate`; added native Wi-Fi `AirportItlwm.kext` 2.4.0
+  (laobamac/itlwm `v2.4.0-alpha` Tahoe release, SHA256
+  `a5d098e6752592435c021aa6e8d08c64ee6aab9f2786660a6c72d7af1218fcf9`,
+  AX201 `8086:51F0` match, x86_64) to `EFI/OC/Kexts/` and `Kernel > Add`
+  #2 (`MinKernel=25.0.0`, `MaxKernel=25.99.99`, no boot-arg/HeliPort).
+  Now 21 top-level kext bundles / 25 entries. `ocvalidate` 1.0.8 exit 0
+  on placeholder and local real-SMBIOS configs; parity verified
+  25/25 kernel, 21/21 top-level kexts. Updated `knowledge/kexts.md`,
+  `opencore-efi.md`, `compatibility.md`, `AGENTS.md`, `HANDOFF.md`.
+  Nothing booted yet — next: first boot + Installer Wi-Fi join test.

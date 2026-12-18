@@ -2,9 +2,10 @@
 
 - Last updated: 2026-12-18
 - Status: In progress — DEBUG 1.0.8 EFI fully assembled (ACPI 9 SSDTs,
-  5 drivers, 2 tools kept disabled, 20 top-level kext bundles / 24
-  `Kernel > Add` entries, `config.plist` sections built). Verified on
-  disk 2026-12-18: `ocvalidate` 1.0.8 exit 0; **nothing booted yet**
+  5 drivers, 2 tools kept disabled, 21 top-level kext bundles / 25
+  `Kernel > Add` entries, CPUID spoofed to 10th-gen Ice Lake, native
+  AirportItlwm Wi-Fi, `config.plist` sections built). Verified on disk
+  2026-12-18: `ocvalidate` 1.0.8 exit 0; **nothing booted yet**
 - Secrets: real SMBIOS values exist only in the local working copy;
   committed `config.plist` keeps placeholders (see "Secrets" below)
 
@@ -39,7 +40,7 @@ committed placeholder config and the local config with real SMBIOS.
 | `EFI/OC/ACPI/` | 9 SSDTs: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-USB-Reset`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0` (9 enabled Adds + 2 enabled patches `PNLF→XNLF`, `_OSI→XOSI`; 12 disabled Sample Adds remain) |
 | `EFI/OC/Drivers/` | 5 enabled drivers: `OpenRuntime.efi`, `HfsPlus.efi`, `Ps2KeyboardDxe.efi`, `ResetNvramEntry.efi`, `FirmwareSettingsEntry.efi` |
 | `EFI/OC/Tools/` | 2 files kept disabled: `OpenShell.efi`, `ResetSystem.efi` |
-| `EFI/OC/Kexts/` | 20 top-level kext bundles (incl. nested plugins); 24 enabled `Kernel > Add` entries — see [kexts.md](kexts.md) |
+| `EFI/OC/Kexts/` | 21 top-level kext bundles (incl. nested plugins); 25 enabled `Kernel > Add` entries — see [kexts.md](kexts.md) |
 
 ### Config sections (set 2026-12-18)
 
@@ -56,10 +57,15 @@ Dortania page enables it — needs test.)
 `DisableIoMapper=true` (VT-d reported enabled; avoids needing FixDMAR),
 `DisableLinkeditJettison=true`, `CustomSMBIOSGuid=true`,
 `DisableRtcChecksum=true`, `PanicNoKextDump=true`,
-`PowerTimeoutKernelPanic=true`, `ProvideCurrentCpuInfo=true` (Alder Lake
-hybrid topology), `ExtendBTFeatureFlags=false`, `XhciPortLimit=false`,
-`SetApfsTrimTimeout=-1`. `Emulate`: empty `Cpuid1Data`/`Cpuid1Mask`,
-`DummyPowerManagement=false` (no CPUID spoof initially — test if needed).
+`PowerTimeoutKernelPanic=true`, `ProvideCurrentCpuInfo=true` (Alder Lake hybrid topology),
+`ExtendBTFeatureFlags=false`, `XhciPortLimit=false`,
+`SetApfsTrimTimeout=-1`. `Emulate`: `Cpuid1Data=<e5060700000000000000000000000000>`
++ `Cpuid1Mask=<ffffffff000000000000000000000000>` spoof CPUID(1) EAX to
+`0x000706E5` — 10th-gen Ice Lake, the CPU generation used by
+`MacBookPro16,2` (same as the same-model kohaku Reported config; user
+requirement 2026-12-18), masking only EAX so EBX/ECX/EDX stay native;
+`DummyPowerManagement=false`. `ProvideCurrentCpuInfo` and
+`CpuTopologyRebuild` remain for this Alder Lake 2P+8E CPU.
 `Scheme`: Sample defaults (`FuzzyMatch=true`, `KernelArch=Auto`,
 `KernelCache=Auto`, `CustomKernel=false`).
 
@@ -91,7 +97,9 @@ Boot must be disabled** to load unsigned OpenCore — see
 old `amfi=0x80`/`AMFIPass`); `csr-active-config=<03080000>`;
 `prev-lang:kbd=<72752d52553a323532>` (ru-RU:252); `run-efi-updater=No`;
 `WriteFlash=true`; Delete `7C436110-...` removes/refreshes `boot-args`,
-`csr-active-config`, `ForceDisplayRotationInEFI`.
+`csr-active-config`, `ForceDisplayRotationInEFI`. Native Wi-Fi
+(`AirportItlwm.kext` 2.4.0, laobamac Tahoe fork) needs no boot-arg;
+`itlwm_he=1` is optional (Wi-Fi 6 off by default) and not set.
 
 **PlatformInfo:** `SystemProductName=MacBookPro16,2`, `Automatic=true`,
 `UpdateSMBIOSMode=Custom` (with Kernel `CustomSMBIOSGuid=true`),
@@ -132,11 +140,12 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
 
 ### Existing validation evidence (2026-12-18)
 
-- `Python 3.15 verify_efi.py` (local temp): 24 enabled Kernel Adds = 24
-  bundle/executable/Info.plist checks OK; 20 top-level kexts = 20
+- `Python 3.15 verify_efi.py` (local temp): 25 enabled Kernel Adds = 25
+  bundle/executable/Info.plist checks OK; 21 top-level kexts = 21
   referenced; ACPI 9 enabled = 9 files; Drivers 5 enabled = 5 files;
   Tools 2 kept disabled = 2 files; VoodooI2C `Info.plist` contains
-  `VoodooI2CPCIAlderLakeController`.
+  `VoodooI2CPCIAlderLakeController`; `AirportItlwm.kext` x86_64 kext
+  bundle present with `0x51F08086` AX201 PCI match in its Info.plist.
 - `ocvalidate.exe` 1.0.8: exit 0 on final committed-placeholder config
   and on final local-real-SMBIOS config.
 - Kext archive hashes and VoodooI2C Info.plist patch hashes are in
@@ -146,6 +155,9 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
 
 - [x] Kernel section kexts/load order/quirks built (`ProvideCurrentCpuInfo`
       enabled) — 2026-12-18
+- [x] CPUID spoof to 10th-gen Ice Lake (`MacBookPro16,2` CPU generation)
+      set in `Kernel > Emulate` per user requirement — 2026-12-18; not
+      booted yet (watch for boot/panic regressions; EAX-only mask)
 - [x] Booter quirks set — 2026-12-18 (but runtime behavior untested;
       `DevirtualiseMmio=false` vs Dortania Ice Lake `true` needs test)
 - [x] Misc > Debug install values — set 2026-12-18
@@ -159,12 +171,14 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
 - [ ] Everything is untested in macOS — first-boot test pending:
       verbose boot, picker, ACPI/SMBIOS logs, WhateverXe display,
       VoodooI2C touchpad attach, audio layout 41, Bluetooth, battery
+- [ ] Native Wi-Fi (`AirportItlwm.kext` 2.4.0 laobamac Tahoe fork):
+      injects and joins WPA2 network from the Installer screen on AX201;
+      verify no OpenCore vtable-patch error (issue #47 risk), test
+      `DisableIoMapper=false` / fallback if needed; optional `itlwm_he=1`
 - [ ] After first successful boot: run `ioreg -r -c AMFIAnchor -l`
       (`InstallStatus=1`), inspect `opencore-*.txt` / `panic-*.txt` from
       EFI, install `WhateverXe-Graphics-0.4.6.pkg` in macOS
 - [ ] USB map / port check and S0ix sleep behavior (expected issues)
-- [ ] `Cpuid1Data`/`Cpuid1Mask` spoof only if installer/boot requires it
-      (same-model Reported config had one; not copied initially)
 - [ ] RELEASE swap timing after a stable install
 - [ ] Existing installer USB: whether it carries its own OpenCore EFI or
       only installer media — put this repo's EFI on the USB/ESP or use it
@@ -192,3 +206,13 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
   `ocvalidate` 1.0.8 exit 0 on both configs; file ↔ config parity
   verified (24/24 kernel, 20/20 top-level kexts, 9/9 ACPI, 5/5 drivers,
   2/2 disabled tools). Nothing booted yet.
+- 2026-12-18 — Per user ("CPU spoof to a gen 10 that uses MacBookPro16,2"
+  + native Wi-Fi kext that works in Installer without an app): set
+  `Kernel > Emulate > Cpuid1Data=e5060700…` / `Cpuid1Mask=ffffffff00000000…`
+  (Ice Lake 0x000706E5 EAX spoof); added `AirportItlwm.kext` 2.4.0
+  (laobamac Tahoe fork, native WCL, AX201 `8086:51F0` in IOPCIMatch,
+  no Lilu/HeliPort) to `EFI/OC/Kexts/` and `Kernel > Add` #2 with
+  `MinKernel=25.0.0`, `MaxKernel=25.99.99`; boot-args and
+  `DisableIoMapper=true` unchanged. Now 21 top-level bundles / 25
+  entries. `ocvalidate` 1.0.8 exit 0 on placeholder and real-SMBIOS local
+  configs; parity 25/25 kernel, 21/21 top-level kexts. Nothing booted yet.

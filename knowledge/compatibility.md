@@ -15,8 +15,13 @@
 - GPU: Alder Lake UHD/Iris Xe (`4628` here) is Xe-based and listed as
   **unsupported in any macOS version** by the GPU Buyers Guide → vanilla
   macOS = VESA framebuffer only (no Metal acceleration, broken sleep).
-- Intel AX201 Wi-Fi has no native Apple driver (3rd-party itlwm only,
-  no AirDrop/Handoff). Intel SST audio: internal mic typically dead.
+- Intel AX201 Wi-Fi has no Apple-shipped driver. Upstream `itlwm` is
+  Ethernet-style and needs HeliPort (can't run from the Installer screen,
+  no AirDrop/Handoff). For Sequoia/Tahoe, laobamac's `AirportItlwm` fork
+  integrates with Apple's native Wi-Fi WCL stack (no HeliPort, WPA2 only,
+  no AWDL/AirDrop) and is used in this build so Wi-Fi can be joined from
+  the Installer screen (Reported; untested here — see
+  [kexts.md](kexts.md)). Intel SST audio: internal mic typically dead.
   Fingerprint/Windows Hello: unsupported.
 
 ## Prerequisites still to satisfy (Dortania steps 1–8)
@@ -145,3 +150,15 @@ Consequences, for the experimental path chosen in Decision #1/#2
   BIOS Secure Boot must be disabled for unsigned OpenCore; OpenCore
   `SecureBootModel=Disabled`. `ocvalidate` 1.0.8 exit 0; nothing booted
   yet — experimental status unchanged.
+- 2026-12-18 — User required (a) CPUID spoof to the 10th-gen CPU used by
+  `MacBookPro16,2` and (b) a native macOS Wi-Fi kext from laobamac so
+  Wi-Fi can be joined in the Installer screen without HeliPort. Applied:
+  `Kernel > Emulate > Cpuid1Data=e5060700000000000000000000000000`,
+  `Cpuid1Mask=ffffffff000000000000000000000000` (EAX-only spoof to Ice
+  Lake `0x000706E5`, same as same-model Reported config); added
+  `AirportItlwm.kext` 2.4.0 from `laobamac/itlwm` `v2.4.0-alpha` Tahoe
+  release (native WCL, AX201 `8086:51F0` match, `MinKernel=25.0.0`,
+  `MaxKernel=25.99.99`, no boot-args). Old stock `itlwm` 2.3.0/HeliPort
+  remains excluded as fallback; `DisableIoMapper=true` retained. Pending
+  first-boot test (Installer Wi-Fi join, CPUID spoof stability). See
+  [kexts.md](kexts.md) / [opencore-efi.md](opencore-efi.md).
