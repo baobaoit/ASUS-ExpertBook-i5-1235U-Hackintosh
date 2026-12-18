@@ -43,8 +43,8 @@
 
 - 2026 community reports claim Metal acceleration on this exact model
   (i5-1235U / UHD 4628) via experimental `WhateverXe` on **macOS Tahoe**,
-  e.g. `kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh`, listed in
-  `daliansky/Hackintosh`. Similar WhateverXe builds exist for other
+  e.g. [kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh](https://github.com/kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh),
+  listed in `daliansky/Hackintosh`. Similar WhateverXe builds exist for other
   Alder Lake-U laptops (46A8 Iris Xe variants).
 - Treat as *Reported*: may differ by BIOS/panel/audio revision, and
   sleep usually broken. Copying someone else's EFI wholesale is against
@@ -175,3 +175,6 @@ Consequences, for the experimental path chosen in Decision #1/#2
   boot-arg or `DisableIoMapper=true` change; CPUID Ice Lake spoof
   unchanged. `ocvalidate` 1.0.8 exit 0 / parity 25/25 + 21/21 verified;
   still untested with this EFI.
+- 2026-12-18 — Linked the same-model reference repo URL explicitly in
+  the community-path section and recorded it in [hardware.md](hardware.md)
+  instead of `AGENTS.md`; no change to compatibility findings.

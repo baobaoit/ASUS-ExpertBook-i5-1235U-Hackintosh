@@ -16,6 +16,8 @@
 | Manufacturer / Model | ASUSTeK COMPUTER INC. / ASUS EXPERTBOOK B1402CBA_B1402CBA | Verified 2026-12-14 |
 | System type | x64-based PC | Verified |
 
+Reference repo (Reported, external): [kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh](https://github.com/kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh) — same-model community Tahoe/WhateverXe hardware/EFI reference; reference only, not locally verified.
+
 ## Components
 
 | Component | Detail | IDs / notes | Confidence |
@@ -65,6 +67,10 @@
 
 ## log
 
+- 2026-12-18 — Added same-model community hardware reference repo
+  `kohakutiger/ASUS-B1402CBA-AlderLake-Hackintosh` (Reported, external
+  URL) under Identity; kept out of `AGENTS.md` so knowledge updates do
+  not overwrite it. No hardware facts changed.
 - 2026-12-15 — USB plug test (USB-C SS): iPhone enumerated HS05 on
   XHCI `PCI(1400)`. All 4 external ports done; USB-C SS capability
   Unknown. Details in `knowledge/usb-mapping.md`.
