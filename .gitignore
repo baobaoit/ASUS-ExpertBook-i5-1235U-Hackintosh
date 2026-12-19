@@ -12,5 +12,7 @@ SSDTTime/
 # Downloaded tools (local only, not part of this repo)
 OpenCore-*-DEBUG.zip
 OpenCore-*-DEBUG/
+OpenCore-*-RELEASE.zip
+OpenCore-*-RELEASE/
 ProperTree-master.zip
 ProperTree-master/
