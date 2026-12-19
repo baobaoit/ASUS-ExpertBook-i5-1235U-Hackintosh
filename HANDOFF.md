@@ -1,39 +1,98 @@
 # Handoff — OpenCore EFI for ASUS ExpertBook B1402CBA
 
-- **Date:** 2026-12-19
-- **Machine:** ASUS ExpertBook B1402CBA (i5-1235U Alder Lake-U, UHD `4628`, AX201, ALC256, I219-V, Micron NVMe, I2C-HID touchpad `8086:51C5`, PS/2 keyboard)
-- **Repo:** branch `rework/efi-config` (EFI state committed at `005aa16`, pushed; clean except local-only SMBIOS in skip-worktree `EFI/OC/config.plist`)
-- **Read first:** `AGENTS.md`, then `knowledge/compatibility.md`, `knowledge/kexts.md`, `knowledge/opencore-efi.md`, `knowledge/acpi-ssdts.md`, `knowledge/bios.md`, `knowledge/usb-mapping.md`.
+- **Date:** 2026-12-20
+- **Machine:** ASUS ExpertBook B1402CBA — i5-1235U Alder Lake-U (2P+8E, HT **on**, 10C/12T), UHD `8086:4628`, AX201, ALC256, I219-V `8086:1A1F`, Micron 2400 NVMe, I2C-HID touchpad `ASUF1300` on `8086:51C5`, PS/2 keyboard
+- **Branch:** `rework/efi-config`. The audit cleanup (2026-12-20) is committed locally; push only when the user asks. Working tree clean except the local-only SMBIOS in skip-worktree `EFI/OC/config.plist`.
+- **Read first:** `AGENTS.md`, then the topic file you need. For OpenCore key semantics use `knowledge/opencore-reference/` (Configuration.pdf as markdown) instead of the PDF.
 
-## Current state: EFI assembled, RELEASE swap done (2026-12-19) — boots to macOS Base System; install pending
+## Goal
 
-- OpenCore **1.0.8 RELEASE** EFI (converted from DEBUG 2026-12-19): 9 SSDTs + 2 ACPI patches, 5 enabled drivers, 2 tools kept disabled, **21 top-level kext bundles / 25 enabled `Kernel > Add` entries**. `HfsPlus.efi` kept (not part of OpenCorePkg).
-- **Boot logs 2026-12-19** (DEBUG build): first log (`092231`, VT-d and HT still on: DMAR present, 12 threads) booted `macOS Base System`; second log (`092955`, after BIOS Secure Boot/Fast Boot/VT-d/HT disabled) booted cleanly (HT off → 10 threads, MSR 35h `000A000A`; VT-d off → no DMAR; `AppleIoMapper`/`AppleXcpmCfgLock` patches OK; no panic; logs end at `AAPL: #[EB|LOG:EXITBS:START]`). Only error: auxiliary `OPENCORE` entry fails (`OCB: Unable to find any DMG at`, `LoadImage failed - Unsupported`) because `com.apple.recovery.boot` on the USB EFI partition lacks `BaseSystem.dmg` — not an EFI fault. Benign log noise: `PeCoff has no SecDir`, emulated NVRAM not found, `Blessed file/folder is missing`, `Patching invalid size`, `All slides are usable`.
-- **Later 2026-12-19 changes (current state, not yet booted):** BIOS **Hyper-Threading re-enabled** (user keeps it on; Windows shows 12 logical). CPUID.1 EBX[23:16] read natively = `0x40` → OpenCore 1.0.8 `ProvideCurrentCpuInfo` would divide by zero in `cpu_thread_alloc` (fixed upstream only after 1.0.8, OpenCorePkg PR #661), so `Cpuid1Data=55060a00000080000000000000000000` / `Cpuid1Mask=ffffffff0000ff000000000000000000` (Comet Lake EAX + EBX[23:16]=0x80). `Kernel > Patch`: only `force HT enabled for Sequoia or later` (verified = b00t0x CpuTopologyRebuild `patches_ht.plist`); the `laobamac thread_invoke` patch was **removed** (AMD-only, AMD_Vanilla PR #215). CpuTscSync **not** added (only if a "Non-monotonic time"/wake panic appears). File logging on RELEASE: `Target=65`, `DisplayLevel=2147483714`, `AppleDebug/ApplePanic=true`. OpCore Simplify output (baobaoit repo, `USB.OC.EFI-BACKUP`) is **not** a reference. OpenCore manual as markdown: `knowledge/opencore-reference/`.
-- **Tahoe 26 + WhateverXe 0.9.0** path; **AMFI kept enabled** via AMFIAnchor 0.1.2 + codeless `AMFIAnchorInjector.kext`; no WhateverGreen, no `amfi=0x80`/`AMFIPass`, no `debug=0x100`.
-- Boot-args: `-v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt`; `csr-active-config=03080000`; `DisableIoMapper=true`; `AppleXcpmCfgLock=true`; `ProvideCurrentCpuInfo=true`; `DummyPowerManagement=false`.
-- **CPUID spoof** in `Kernel > Emulate` (superseded by the EBX fix above): `Cpuid1Data=55060a00000000000000000000000000`, `Cpuid1Mask=ffffffff000000000000000000000000` → EAX `0x000A0655` (10th-gen Comet Lake; switched from Ice Lake `0x000706E5` 2026-12-19 to match the known-good backup and other i5-1235U repos). `CpuTopologyRebuild.kext` remains for Alder Lake 2P+8E.
-- **Native Wi-Fi:** `ForbiddenItlwm.kext` 0.8.0-alpha.1 Tahoe (`retropineaple/ForbiddenItlwm`; asset SHA256 `fa90e0cdf6266542ab7fe9f0f29167481305776c9206bb3276b7736741f14d10`, matches upstream `SHA256SUMS`; AX201 `0x51F08086` in Info.plist; x86_64) — chosen per user's prior Recovery-mode installer success. `Kernel > Add` #2 after Lilu, `MinKernel=25.0.0`, `MaxKernel=25.99.99`, no HeliPort. Wi-Fi-only setup: no `BTLEAdvFixup`, no `-btleadv`, `IntelBTPatcher` stays enabled; optional `-itlwmwpa3` not set.
-- **Touchpad:** stock VoodooI2C 2.9.1 Info.plist patched with one Alder Lake PCI-id personality (`0x51c58086` / `8086:51C5`) + VoodooGPIO/VoodooI2CHID. Movesxml fork held as fallback.
-- **SMBIOS:** `MacBookPro16,2`, `Automatic=true`, `UpdateSMBIOSMode=Custom`, `CustomSMBIOSGuid=true`; `SecureBootModel=Disabled`, `Vault=Optional`, `ScanPolicy=0`, `HaltLevel=0`, `DisableWatchDog=true`; logging now `Target=65`, `DisplayLevel=2147483714`, `AppleDebug/ApplePanic=true` (was `Target=0`/`DisplayLevel=0`/false). User waived Apple checkcoverage validation.
-- **Validation:** RELEASE `ocvalidate.exe` 1.0.8 exit 0 (“No issues found”) on local real-SMBIOS config after the swap; DEBUG validator exit 0 on placeholder and local configs 2026-12-18. Parity verified 25/25 Kernel entries, 21/21 top-level kexts, 9/9 ACPI, 5/5 drivers, 2 tools disabled intentionally. All 8 swapped EFI binaries SHA256-match `OpenCore-1.0.8-RELEASE\X64\EFI`; no DEBUG binary remains.
-- **BIOS (user, 2026-12-19):** Secure Boot, Fast Boot, VT-d, Hyper-Threading all **disabled**.
+An OpenCore 1.0.8 EFI (config.plist, ACPI, Kexts, Drivers, Tools) that boots and installs **macOS Tahoe 26** from Recovery/Installer, and:
+- spoofs the CPU to **Comet Lake** (`0x000A0655`);
+- uses **WhateverXe** for the iGPU;
+- uses native macOS paths wherever possible;
+- **writes OpenCore log files** for troubleshooting.
+
+Sources, in order: OpenCore manual / Dortania → upstream kext READMEs → independent same-hardware repos (Reported only).
+**Never use as references:** the `baobaoit` ExpertBook repo and `USB.OC.EFI-BACKUP`. Both are the user's old OpCore Simplify (automation) output.
+
+## Current state (committed + local)
+
+- OpenCore **1.0.8 RELEASE** binaries.
+- 9 SSDTs + 2 ACPI renames.
+- 5 drivers.
+- 1 tool: `OpenShell.efi` (auxiliary, shown with Space).
+- 19 kext bundles / 23 `Kernel > Add` entries; ForbiddenItlwm loads last.
+- `ocvalidate` exit 0.
+- **CPUID:** `Cpuid1Data=55060a00000080000000000000000000`, `Cpuid1Mask=ffffffff0000ff000000000000000000`. EAX spoofs Comet Lake. EBX[23:16]=0x80 avoids OpenCore 1.0.8's `ProvideCurrentCpuInfo` divide-by-zero: native EBX[23:16] is `0x40` with HT on, and the upstream fix (OpenCorePkg PR #661) landed only after 1.0.8.
+- **Kernel > Patch:** only `force HT enabled for Sequoia or later`, identical to b00t0x `CpuTopologyRebuild/patches_ht.plist`. The AMD-only `laobamac thread_invoke` patch was removed. CpuTscSync is not added; add it only if a panic shows "Non-monotonic time" or the machine panics on wake.
+- **Logging (RELEASE):**
+  - `Target=65` (file only), `DisplayLevel=2147483714`, `AppleDebug=true`, `ApplePanic=true`.
+  - `HaltLevel=0` **must stay 0**, so OpenCore doesn't halt on error lines now that logging is on.
+  - Logs are written as `opencore-*.txt` / `panic-*.txt` on the EFI partition OpenCore booted from.
+- **SMBIOS:** `MacBookPro16,2`, `UpdateSMBIOSMode=Create`, `CustomSMBIOSGuid=false` (Windows is booted from the BIOS menu, not via OpenCore).
+- **Boot status:** last real boot (DEBUG build, earlier config) reached `macOS Base System`. The current config is **not booted yet**.
+- **BIOS:** Secure Boot, Fast Boot and VT-d off; Hyper-Threading **on**.
+
+## Audit changes 1–11 — APPLIED 2026-12-20 (except #3)
+
+User answers: Windows boots from the BIOS menu (→ #4 Create); locale `en-US:0`; skip #3; keep the 26.6 USB for now.
+
+| # | Change | Result |
+|---|---|---|
+| 1 | `ProvideCustomSlide` → false | Applied. `EnableSafeModeSlide` also → false: it requires `ProvideCustomSlide` (`ocvalidate` error otherwise) |
+| 2 | `DisableRtcChecksum` → false | Applied. Re-enable if the BIOS resets after a macOS shutdown |
+| 3 | `DisableIoMapper` → false | **Skipped by user.** Stays `true` as a Wi-Fi safety net |
+| 4 | `UpdateSMBIOSMode=Create`, `CustomSMBIOSGuid=false` | Applied |
+| 5 | `AllowSetDefault` → true | Applied |
+| 6 | `prev-lang:kbd` → `en-US:0` | Applied. `prev-lang:kbd` also added to `NVRAM > Delete`, so it overrides the `ru-RU:252` that earlier boots stored |
+| 7 | Remove `ECEnabler.kext` | Applied. DSDT re-checked: no `EmbeddedControl` region in any table |
+| 8 | Remove `RestrictEvents.kext` | Applied. Re-add after install with `revpatch=sbvmm` if OTA updates aren't offered |
+| 9 | ForbiddenItlwm after the Bluetooth kexts | Applied: now the last entry (#23) |
+| 10 | Enable `OpenShell.efi`, delete `ResetSystem.efi` | Applied |
+| 11 | Delete disabled Sample.plist leftovers | Applied |
+
+Validation: RELEASE `ocvalidate` exit 0 on the local real-SMBIOS config. Parity: every `Kernel > Add`/ACPI/driver/tool entry exists on disk, and nothing on disk is unlisted. Knowledge files are updated (`opencore-efi.md`, `kexts.md`, `acpi-ssdts.md`, `usb-mapping.md`, `AGENTS.md`).
+
+**Verified and kept by the audit:**
+- **ACPI:** `SSDT-XOSI` + `_OSI→XOSI` are required: `TPD0._CRS` (DSDT.dsl:97762) returns no I2C resource when `OSYS < 0x07DC`. Also kept: PNLF + rename, EC, USBX, RTCAWAC, USB-Reset, PLUG-ALT, SBUS-MCHC, ALS0.
+- **`csr-active-config=03080000`:** required by the WhateverXe README.
+- **`FixupAppleEfiImages=true`:** required with `SecureBootModel=Disabled`.
+- **Drivers:** HfsPlus, Ps2KeyboardDxe (needed with `KeySupport`), FirmwareSettingsEntry.
+- **Unchanged pending tests:** `SetupVirtualMap=true` and `DevirtualiseMmio=false`, because they already boot.
+
+## Open decisions
+
+- **macOS version (deferred by user):** install from the current 26.6 USB (graphics unaccelerated; WhateverXe needs 26.7+), then update to 26.7.x inside macOS. A fresh recovery image via `OpenCore-1.0.8-RELEASE/Utilities/macrecovery` stays an option.
+
+## Next steps
+
+1. Push `rework/efi-config` when the user asks.
+2. Copy `EFI/` (with the **local** real-SMBIOS `config.plist`) to the installer USB and boot. Then read `opencore-*.txt` and any `panic-*.txt` from the USB EFI partition, and log the attempt in a new `knowledge/install-log.md`.
+   - Expect the picker language/keyboard to be English (US) now; NVRAM `prev-lang:kbd` is deleted and rewritten on each boot.
+3. Install from the 26.6 USB, then update to Tahoe 26.7.x. Then test:
+   - WhateverXe (install `WhateverXe-Graphics-0.4.6.pkg`)
+   - AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`)
+   - touchpad, audio layout 41, Bluetooth
+   - ForbiddenItlwm Wi-Fi from Recovery
+   - battery (if it fails, re-add ECEnabler), brightness, sleep
+4. Build the USB map (plan in `knowledge/usb-mapping.md`): `UTBMap.kext` + `USBToolBox.kext` 1.2.0+ from Windows USBToolBox. The USB-C SS ports still need testing with a USB 3 USB-C device.
+5. After install, optional:
+   - `RestrictEvents` + `revpatch=sbvmm` for OTA updates.
+   - Test `DisableIoMapper=false` once Wi-Fi works (Dortania default with VT-d off).
+   - Set `Target=0` once the system is stable.
 
 ## Secrets / git rule
 
-- Real serial/MLB/ROM/UUID exist **only** in local working-tree `EFI/OC/config.plist`, hidden with `git update-index --skip-worktree EFI/OC/config.plist`. Committed config keeps placeholders (`W00000000001`, `M0000000000000001`, `112233445566`, zero UUID).
-- Never print or commit real SMBIOS values. Before editing/committing `config.plist`: back up values to temp without printing, `git update-index --no-skip-worktree EFI/OC/config.plist`, `git checkout HEAD -- EFI/OC/config.plist`, edit/validate/commit with placeholders, reapply local values, `git update-index --skip-worktree EFI/OC/config.plist`, delete temp backup.
+- Real serial/MLB/ROM/UUID exist **only** in the local `EFI/OC/config.plist` (`git update-index --skip-worktree`). The committed copy keeps placeholders: `W00000000001`, `M0000000000000001`, `112233445566`, zero UUID.
+- **To commit config changes:**
+  1. Back up the local file to the scratchpad without printing it.
+  2. Build a copy with the 4 secrets swapped for HEAD's placeholders (text substitution).
+  3. Verify that copy: `ocvalidate` exit 0, it differs from local only in those 4 keys, and no real value appears in it.
+  4. `--no-skip-worktree`, copy it in, commit.
+  5. Restore the backup, `--skip-worktree`, check the hash, delete the backup.
 
-## Next steps — install
+## Local-only assets
 
-1. Copy this RELEASE `EFI/` to the installer USB using the local real-SMBIOS config. (BIOS Secure Boot, Fast Boot, VT-d disabled; Hyper-Threading **enabled**.) Then read `opencore-*.txt` / `panic-*.txt` from the USB EFI partition. Pending before/after first boot: full audit of remaining SSDTs/kexts/drivers/config sections against Dortania + `knowledge/opencore-reference/` + upstream READMEs. Optional: fix or remove the `OPENCORE` auxiliary recovery entry by putting `BaseSystem.dmg` in its `com.apple.recovery.boot` folder, or ignore it and boot `macOS Base System`.
-2. Install macOS from Recovery/Installer and test: picker/verbose boot, ACPI/SMBIOS logs, display (`-igfxdvmt` + stolenmem; post-install `WhateverXe-Graphics-0.4.6.pkg`), touchpad attach, audio layout 41, Bluetooth, battery, USB map, sleep (S0ix expected issues).
-3. Test Wi-Fi join from Recovery/Installer. If no interface: try `DisableIoMapper=false`, then fallback to laobamac `AirportItlwm.kext` 2.4.0 (local staging only, not in EFI) or stock `itlwm` 2.3.0 + HeliPort; Ethernet I219-V is backup. Never load two Wi-Fi kexts together. For AirDrop later: replace IntelBTPatcher with `BTLEAdvFixup.kext` + `-btleadv`.
-4. File logging is already on (`Target=65`); logs land on the booted EFI partition. For on-screen output too use `Target=67`; for full INFO-level detail swap to same-version DEBUG binaries. Verify AMFIAnchor via `ioreg -r -c AMFIAnchor -l` (`InstallStatus=1`). Log attempts in `knowledge/install-log.md` and symptoms in `knowledge/troubleshooting.md`.
-5. After a stable install: optionally turn logging off (`Target=0`, `DisplayLevel=0`, `AppleDebug/ApplePanic=false`) for faster boot.
-
-## Local-only assets / references
-
-- `OpenCore-1.0.8-RELEASE/`, `OpenCore-1.0.8-DEBUG/` and `ProperTree-master/` at repo root (git-ignored).
-- `SSDTTime/` holds OEM ACPI dump and generated SSDTs (git-ignored; copies are committed under `EFI/OC/ACPI/`).
-- Kext archive hashes, load order, Wi-Fi caveats: `knowledge/kexts.md`; config details: `knowledge/opencore-efi.md`; full provenance/decisions: `knowledge/compatibility.md`.
+- Git-ignored at repo root: `OpenCore-1.0.8-RELEASE/`, `OpenCore-1.0.8-DEBUG/`, `ProperTree-master/`, `SSDTTime/` (OEM ACPI dump + decompiled DSDT at `SSDTTime/Results/OEM/`).
+- **Search caveat:** the Grep tool skips git-ignored folders. Use `grep -a` in Bash for `SSDTTime/`.

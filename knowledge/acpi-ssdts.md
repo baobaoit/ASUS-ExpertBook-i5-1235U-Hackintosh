@@ -1,7 +1,7 @@
 # ACPI SSDTs — ASUS ExpertBook B1402CBA
 
-- Last updated: 2026-12-15
-- Status: Verified (own DSDT/SSDT dump 2026-12-15; all 9 planned SSDTs built 2026-12-15, untested in macOS)
+- Last updated: 2026-12-20
+- Status: Verified (own DSDT/SSDT dump 2026-12-15; all 9 planned SSDTs built 2026-12-15, untested in macOS; XOSI need + no-ECEnabler re-verified in DSDT 2026-12-20)
 
 ## Summary
 
@@ -19,6 +19,8 @@ anywhere, Intel's firmware `IgfxSsdt` defines the GFX0 children.
 | iGPU device | `\_SB.PC00.GFX0`, `_ADR 0x00020000` (00:02.0); minimal in DSDT, children (`_DOD`, DD1F/DD2F …) defined by firmware SSDT4 `IgfxSsdt` (`INTEL`) | Verified 2026-12-15 — DSDT.dsl `Scope (\_SB.PC00) Device (GFX0)`; SSDT4.dsl `Scope (\_SB.PC00.GFX0)` |
 | PNLF / backlight | **No PNLF device in any table**, but a 16-bit root-namespace SystemMemory field `\PNLF` exists (in `PNVA` field, DSDT.dsl:10106; used at DSDT.dsl:22612) → SSDT-PNLF's `Device (PNLF)` needs the `PNLF→XNLF` rename. `DD1F` in firmware SSDT4 *does* define `_BCL/_BCM/_BQC` (SSDT4.dsl:1506/1623/1632). `SSDT-PNLF.aml` built via SSDTTime menu 0, `_UID 19 (0x13)` | Verified 2026-12-15 — `Device (PNLF)` search: none; SSDT-PNLF decompiled back with bundled `iasl` (105 bytes, `CORP/PNLF`, `_UID 0x13`, Darwin-only `_STA`); `patches_OC.plist` Add + rename both Enabled |
 | EC | Real EC at `\_SB.PC00.LPCB.EC0` (`PNP0C09`, IO `0x62`/`0x66`, no `_STA` gate → present). Second device `\_SB.PC00.LPCB.H_EC` (`PNP0C09`) is disabled (`_STA` returns 0) | Verified 2026-12-15 — DSDT.dsl `Scope (_SB.PC00.LPCB) Device (EC0)` / `Device (H_EC)` |
+| EC battery fields / ECEnabler | **No `EmbeddedControl` OperationRegion in any dumped table** (DSDT + all SSDTs). EC0's multi-byte battery fields sit in `OperationRegion (ECW1, SystemMemory, 0xFE0D0380, 0x80)` (DSDT.dsl:128574), which macOS reads directly → `ECEnabler.kext` (splits >8-bit *EC-space* reads) has nothing to do; removed from EFI 2026-12-20 | Verified 2026-12-20 — `grep -a -c EmbeddedControl *.dsl` all 0; DSDT.dsl:128574 |
+| Touchpad `TPD0` OS gate (why XOSI) | `\_SB.PC00.I2C4.TPD0._CRS` (DSDT.dsl:97762): `If (OSYS < 0x07DC) Return (SBFI)` — interrupt only, **no I2C serial-bus resource** — else returns `I2CM(...)` + GPIO/interrupt. `_INI` has the same gate. macOS without XOSI leaves `OSYS` below Windows 2012 (`0x07DC`), so VoodooI2CHID would find no I2C address → `SSDT-XOSI` + `_OSI→XOSI` are required | Verified 2026-12-20 — DSDT.dsl lines 97583–97790 |
 | Audio device | `\_SB.PC00.HDAS`, `_ADR 0x001F0003` (00:1F.3) | Verified 2026-12-15 — DSDT.dsl `Device (HDAS)` |
 | DMAR | Present (136 bytes, `INTEL EDK2`) — consistent with VT-d enabled in BIOS | Verified 2026-12-15 — dump file header |
 | Decompile caveat | All-tables `iasl -da` fails: `_SB.UBTC` `AE_ALREADY_EXISTS` (SSDT9 `UsbCTabl` vs another table). DSDT decompiles cleanly alone (`iasl -d`, 243 unresolved externals expected vs firmware SSDTs) | Verified 2026-12-15 — iasl 20251212 |
@@ -100,6 +102,13 @@ untested until first boot.
 
 ## log
 
+- 2026-12-20 — Re-checked the dumped DSDT for the 2026-12-19 audit:
+  `TPD0._CRS`/`_INI` gate on `OSYS < 0x07DC` (no I2C resource on old
+  OSYS → XOSI kept, required for the touchpad); no `EmbeddedControl`
+  region in any table, EC0 battery fields in SystemMemory `ECW1 @
+  0xFE0D0380` → `ECEnabler.kext` removed (see [kexts.md](kexts.md)).
+  All 9 SSDTs + 2 renames kept unchanged; disabled Sample.plist ACPI
+  Add/Delete/Patch leftovers removed from `config.plist`.
 - 2026-12-15 — Recorded "Built SSDTs & OC patches — purpose" section
   above: mechanism (ACPI Add vs Patch, Darwin-only `_STA`),
   per-SSDT problem/fix/omission-symptom table, and the 2 rename

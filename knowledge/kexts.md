@@ -1,11 +1,12 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-- Last updated: 2026-12-18
-- Status: In progress — 21 top-level kext bundles copied into
-  `EFI/OC/Kexts/` and 25 `Kernel > Add` entries enabled (native Wi-Fi =
-  `ForbiddenItlwm.kext` 0.8.0-alpha.1; replaced laobamac AirportItlwm);
-  verified on disk + `ocvalidate` 1.0.8 exit 0 on 2026-12-18; nothing
-  booted with this EFI yet
+- Last updated: 2026-12-20
+- Status: In progress — 19 top-level kext bundles in `EFI/OC/Kexts/` and
+  23 `Kernel > Add` entries enabled (native Wi-Fi =
+  `ForbiddenItlwm.kext` 0.8.0-alpha.1, now loaded last; ECEnabler and
+  RestrictEvents removed 2026-12-20); verified on disk + RELEASE
+  `ocvalidate` 1.0.8 exit 0 on 2026-12-20; nothing booted with this EFI
+  yet
 
 ## Summary
 
@@ -19,10 +20,10 @@ non-stock choices are `WhateverXe`, `AMFIAnchor` + its codeless injector,
 `CpuTopologyRebuild`, `ForbiddenItlwm` native Wi-Fi (fork of
 AirportItlwm, per user's prior Recovery/Installer experience) and the
 reported touchpad PCI-ID patch. Every enabled `Kernel > Add` entry has an
-existing bundle, Info.plist and (where listed) executable; 21 top-level
-bundles = 21 top-level references, plus 4 enabled nested plugins
+existing bundle, Info.plist and (where listed) executable; 19 top-level
+bundles = 19 top-level references, plus 4 enabled nested plugins
 (`VoodooPS2Keyboard`, `VoodooI2CServices`, `VoodooGPIO`, `VoodooInput`)
-= **25 entries**.
+= **23 entries** (Verified 2026-12-20).
 
 ## Load order (`Kernel > Add`, all Enabled, `Arch=Any`, `PlistPath=Contents/Info.plist`)
 
@@ -31,31 +32,29 @@ bundles = 21 top-level references, plus 4 enabled nested plugins
 
 | # | BundlePath | Version | MinKernel | MaxKernel | Notes |
 |---:|---|---|---|---|---|
-| 1 | `Lilu.kext` | 1.7.2 | — | — | Required by AppleALC, WhateverXe, VirtualSMC, RestrictEvents, AMFIAnchor (1.7.2+); ForbiddenItlwm install guide also lists Lilu and loads it after this entry |
-| 2 | `ForbiddenItlwm.kext` | 0.8.0 | `25.0.0` | `25.99.99` | Native Apple Wi-Fi WCL for Intel AX201 (`8086:51F0`), retropineaple fork of AirportItlwm; user reports prior Recovery/Installer boots with it; Wi-Fi works from Recovery/Installer with no HeliPort; installed alone (no BTLEAdvFixup/`-btleadv`, IntelBTPatcher kept); never load alongside `itlwm.kext` or `AirportItlwm.kext` |
-| 3 | `AMFIAnchor.kext` | 0.1.2 | `20.0.0` | `25.99.99` | Lilu plugin; kept AMFI enabled (no old `amfi=0x80`/AMFIPass); upstream table order Lilu → AMFIAnchor → injector |
-| 4 | `AMFIAnchorInjector.kext` | 1.0.0 | `20.0.0` | `25.99.99` | Codeless anchor; `ExecutablePath=""`, `CFBundleIdentifier=org.b00t0x.AMFIAnchorInjector`, depends `org.b00t0x.AMFIAnchor 0.1.0`; from upstream source archive `AMFIAnchor-src-0.1.2` |
-| 5 | `VirtualSMC.kext` | 1.3.8 | — | — | SMC emulator |
-| 6 | `SMCBatteryManager.kext` | 1.3.8 | — | — | Battery status (real EC path; ECEnabler for >8-bit fields) |
-| 7 | `SMCProcessor.kext` | 1.3.8 | — | — | CPU temperature sensors |
-| 8 | `WhateverXe.kext` | 0.9.0 | `20.0.0` | — | Intel UHD `4628` backend auto-selected; **never load WhateverGreen with it**; requires post-install `WhateverXe-Graphics-0.4.6.pkg` inside macOS |
-| 9 | `AppleALC.kext` | 1.9.8 | — | — | ALC256; layout-id `41` (`29000000`) set in `DeviceProperties` at `PciRoot(0x0)/Pci(0x1F,0x3)` |
-| 10 | `ECEnabler.kext` | 1.0.6 | — | — | Allows >8-bit EC fields for battery |
-| 11 | `BrightnessKeys.kext` | 1.0.3 | — | — | Brightness hotkeys; requires `SSDT-PNLF` |
-| 12 | `RestrictEvents.kext` | 1.1.6 | — | — | Restricts macOS update/CPU-name quirks |
-| 13 | `NVMeFix.kext` | 1.1.3 | `18.0.0` | — | NVMe power management (Micron 2400) |
-| 14 | `CpuTopologyRebuild.kext` | 2.0.2 | — | — | Alder Lake 2P+8E topology; pairs with `ProvideCurrentCpuInfo=true` |
-| 15 | `IntelMausi.kext` | 1.0.8 | — | — | I219-V Ethernet (install network fallback) |
-| 16 | `VoodooPS2Controller.kext` | 2.3.7 | — | — | PS/2 keyboard base; only Keyboard plugin enabled, Mouse/Trackpad skipped (trackpad is I2C-HID) |
-| 17 | `VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Keyboard.kext` | 2.3.7 | — | — | Internal PS/2 keyboard; depends PS2Controller 2.3.7 |
-| 18 | `VoodooI2C.kext/Contents/PlugIns/VoodooI2CServices.kext` | 1.0 | — | — | Must load before `VoodooGPIO`/`VoodooI2C` |
-| 19 | `VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext` | 1.1 | — | — | `VoodooGPIOTigerLakeLP` matches DSDT `GPI0` `_HID="INTC1055"` |
-| 20 | `VoodooI2C.kext` | 2.9.1 | — | — | Controller driver; **Info.plist patched** for Alder Lake PCI ID (below) |
-| 21 | `VoodooI2C.kext/Contents/PlugIns/VoodooInput.kext` | 1.1.6 | — | — | Multitouch engine; only one VoodooInput copy enabled (PS/2 bundle's copy is left unloaded) |
-| 22 | `VoodooI2CHID.kext` | 1.0 | — | — | I2C-HID touchpad `ACPI\ASUF1300` (`PNP0C50`) on I2C `8086:51C5` |
-| 23 | `IntelBluetoothFirmware.kext` | 2.4.0 | — | — | AX201 firmware |
-| 24 | `IntelBTPatcher.kext` | 2.4.0 | — | — | Intel Bluetooth patch; kept enabled because BTLEAdvFixup is not installed |
-| 25 | `BlueToolFixup.kext` | 2.7.2 | `21.0.0` | — | Bluetooth stack fixes (Monterey+); replaces old `IntelBluetoothInjector` |
+| 1 | `Lilu.kext` | 1.7.2 | — | — | Required by AppleALC, WhateverXe, VirtualSMC, AMFIAnchor (1.7.2+), IntelBTPatcher; ForbiddenItlwm install guide lists Lilu first |
+| 2 | `AMFIAnchor.kext` | 0.1.2 | `20.0.0` | `25.99.99` | Lilu plugin; kept AMFI enabled (no old `amfi=0x80`/AMFIPass); upstream table order Lilu → AMFIAnchor → injector |
+| 3 | `AMFIAnchorInjector.kext` | 1.0.0 | `20.0.0` | `25.99.99` | Codeless anchor; `ExecutablePath=""`, `CFBundleIdentifier=org.b00t0x.AMFIAnchorInjector`, depends `org.b00t0x.AMFIAnchor 0.1.0`; from upstream source archive `AMFIAnchor-src-0.1.2` |
+| 4 | `VirtualSMC.kext` | 1.3.8 | — | — | SMC emulator |
+| 5 | `SMCBatteryManager.kext` | 1.3.8 | — | — | Battery status (real EC path; no ECEnabler — battery fields are in SystemMemory, see [acpi-ssdts.md](acpi-ssdts.md)) |
+| 6 | `SMCProcessor.kext` | 1.3.8 | — | — | CPU temperature sensors |
+| 7 | `WhateverXe.kext` | 0.9.0 | `20.0.0` | — | Intel UHD `4628` backend auto-selected; **never load WhateverGreen with it**; requires post-install `WhateverXe-Graphics-0.4.6.pkg` inside macOS |
+| 8 | `AppleALC.kext` | 1.9.8 | — | — | ALC256; layout-id `41` (`29000000`) set in `DeviceProperties` at `PciRoot(0x0)/Pci(0x1F,0x3)` |
+| 9 | `BrightnessKeys.kext` | 1.0.3 | — | — | Brightness hotkeys; requires `SSDT-PNLF` |
+| 10 | `NVMeFix.kext` | 1.1.3 | `18.0.0` | — | NVMe power management (Micron 2400) |
+| 11 | `CpuTopologyRebuild.kext` | 2.0.2 | — | — | Alder Lake 2P+8E topology; pairs with `ProvideCurrentCpuInfo=true` |
+| 12 | `IntelMausi.kext` | 1.0.8 | — | — | I219-V Ethernet (install network fallback) |
+| 13 | `VoodooPS2Controller.kext` | 2.3.7 | — | — | PS/2 keyboard base; only Keyboard plugin enabled, Mouse/Trackpad skipped (trackpad is I2C-HID) |
+| 14 | `VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Keyboard.kext` | 2.3.7 | — | — | Internal PS/2 keyboard; depends PS2Controller 2.3.7 |
+| 15 | `VoodooI2C.kext/Contents/PlugIns/VoodooI2CServices.kext` | 1.0 | — | — | Must load before `VoodooGPIO`/`VoodooI2C` |
+| 16 | `VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext` | 1.1 | — | — | `VoodooGPIOTigerLakeLP` matches DSDT `GPI0` `_HID="INTC1055"` |
+| 17 | `VoodooI2C.kext` | 2.9.1 | — | — | Controller driver; **Info.plist patched** for Alder Lake PCI ID (below) |
+| 18 | `VoodooI2C.kext/Contents/PlugIns/VoodooInput.kext` | 1.1.6 | — | — | Multitouch engine; only one VoodooInput copy enabled (PS/2 bundle's copy is left unloaded) |
+| 19 | `VoodooI2CHID.kext` | 1.0 | — | — | I2C-HID touchpad `ACPI\ASUF1300` (`PNP0C50`) on I2C `8086:51C5` |
+| 20 | `IntelBluetoothFirmware.kext` | 2.4.0 | — | — | AX201 firmware |
+| 21 | `IntelBTPatcher.kext` | 2.4.0 | — | — | Intel Bluetooth patch; kept enabled because BTLEAdvFixup is not installed |
+| 22 | `BlueToolFixup.kext` | 2.7.2 | `21.0.0` | — | Bluetooth stack fixes (Monterey+); replaces old `IntelBluetoothInjector` |
+| 23 | `ForbiddenItlwm.kext` | 0.8.0 | `25.0.0` | `25.99.99` | Native Apple Wi-Fi WCL for Intel AX201 (`8086:51F0`), retropineaple fork of AirportItlwm; user reports prior Recovery/Installer boots with it; Wi-Fi works from Recovery/Installer with no HeliPort; installed alone (no BTLEAdvFixup/`-btleadv`, IntelBTPatcher kept); never load alongside `itlwm.kext` or `AirportItlwm.kext` |
 
 Exact MinKernel/MaxKernel/Executable values live in `EFI/OC/config.plist`.
 Verified 2026-12-18 — every enabled entry's bundle, Info.plist and
@@ -120,7 +119,10 @@ via release metadata; archive hashes locally Verified 2026-12-18.
   `IOPCIMatch` has 87 IDs and includes `0x51f08086` = Intel AX201
   (`8086:51F0`, Wi-Fi 6).
 - **Config:** top-level `EFI/OC/Kexts/ForbiddenItlwm.kext`; `Kernel > Add`
-  #2 after `Lilu.kext`; `MinKernel=25.0.0`, `MaxKernel=25.99.99`
+  **#23 (last)** since 2026-12-20, after the Bluetooth kexts per upstream
+  `docs/INSTALL.md` order (Lilu → IntelBluetoothFirmware → BlueToolFixup →
+  ForbiddenItlwm); its `OSBundleLibraries` are Apple-only (was #2 after
+  `Lilu.kext`); `MinKernel=25.0.0`, `MaxKernel=25.99.99`
   (Tahoe only, per ForbiddenItlwm INSTALL table);
   `ExecutablePath=Contents/MacOS/ForbiddenItlwm`,
   `PlistPath=Contents/Info.plist`, `Arch=Any`.
@@ -186,6 +188,13 @@ via release metadata; archive hashes locally Verified 2026-12-18.
 - `BTLEAdvFixup.kext` — not installed: Wi-Fi-only setup, no `-btleadv`,
   `IntelBTPatcher.kext` stays enabled. Needed only if AirDrop/BTLE later
   wanted (would replace IntelBTPatcher and add `-btleadv`).
+- `ECEnabler.kext` 1.0.6 — removed 2026-12-20: the DSDT has no
+  `EmbeddedControl` OperationRegion; EC0's 16-bit battery fields live in
+  SystemMemory (`ECW1 @ 0xFE0D0380`), which VirtualSMC reads without it.
+  Re-add only if battery status fails in macOS.
+- `RestrictEvents.kext` 1.1.6 — removed 2026-12-20: no-op by default on
+  Intel + MacBookPro16,2. Re-add after install with `revpatch=sbvmm` if
+  OTA updates are not offered.
 - `HibernationFixup`, `AppleMCEReporterDisabler`, `FeatureUnlock`,
   `CPUFriend` — not needed for this build.
 - Same-model fork-only components/flags (`-wex-*`, `-s0ix*`,
@@ -246,3 +255,10 @@ via release metadata; archive hashes locally Verified 2026-12-18.
   `DisableIoMapper=true` unchanged. Still 21 top-level bundles / 25
   enabled entries. `ocvalidate` 1.0.8 exit 0 and bundle/plist/executable
   parity 25/25, 21/21 verified; nothing booted with this EFI yet.
+- 2026-12-20 — Per user (audit changes 7–9): deleted `ECEnabler.kext` and
+  `RestrictEvents.kext` from `EFI/OC/Kexts/` and `Kernel > Add` (reasons
+  under "Excluded"); moved `ForbiddenItlwm.kext` from #2 to the last entry
+  (after BlueToolFixup) per its `docs/INSTALL.md`. Now 19 top-level
+  bundles / 23 entries. RELEASE `ocvalidate` 1.0.8 exit 0; parity
+  verified (every entry's bundle/exe/plist exists; no unlisted bundle on
+  disk). Not booted yet.

@@ -1,6 +1,6 @@
 # USB mapping — ASUS ExpertBook B1402CBA
 
-- Last updated: 2026-12-19
+- Last updated: 2026-12-20
 - Status: Windows plug tests done (4 of 4 external ports); USB-C
   SuperSpeed capability + macOS mapping still pending
 
@@ -50,6 +50,26 @@ precondition.
   internal device (webcam HS07, Bluetooth HS10) fails to attach. Building the
   map from Windows still needs an SS-capable USB-C device — see Unknowns.
 
+## Map plan (2026-12-20 — planned, not built)
+
+Ports to keep, all on XHCI `8086:51ED`: **at most 8**, well under the
+15-port limit:
+
+| Port | Device | Connector type (planned) |
+|---|---|---|
+| `HS05` | Right USB-C (SS mark), USB 2.0 lane | Type-C (`9` or `10` once SS pairing known) |
+| `HS06` | Right USB-C (⚡), USB 2.0 lane | Type-C |
+| `HS07` | Internal webcam | Internal (`255`) |
+| `HS08` | Left USB-A (USB 2.0 only) | USB 2.0 Type-A (`0`) |
+| `HS10` | Internal Bluetooth (AX201) | Internal (`255`) |
+| `SS01` | Right USB-A (SS mark), SuperSpeed lane | USB 3 Type-A (`3`) |
+| `SSxx` ×≤2 | USB-C SuperSpeed lanes | Unknown until tested with a USB 3 USB-C device |
+
+Dropped: `HS02` (fingerprint reader — no macOS driver) and every other
+unused HS/SS port. Build with Windows USBToolBox → `UTBMap.kext` +
+`USBToolBox.kext` 1.2.0+ (see section above). Still optional: add it
+only if a port misbehaves in macOS, or for sleep/wake correctness.
+
 ## Unknowns
 
 - [ ] Whether XHCI `8086:51ED` actually exceeds 15 ports (10 HS + SS seen);
@@ -60,6 +80,10 @@ precondition.
 - [ ] Final port map in macOS (USBToolBox) once OpenCore boots
 
 ## log
+
+- 2026-12-20 — Added "Map plan": ≤8 ports to keep (HS05/06/07/08/10,
+  SS01, plus up to 2 USB-C SS lanes still Unknown); HS02 fingerprint
+  dropped. Planned only; no USB kexts in EFI yet.
 
 - 2026-12-19 — Answered "do we need USBToolBox + UTBDefault?": `UTBDefault`
   no (discovery-only, must be removed after mapping); `USBToolBox.kext` only

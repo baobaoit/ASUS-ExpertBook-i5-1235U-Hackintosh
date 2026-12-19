@@ -1,9 +1,10 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-- Last updated: 2026-12-19
+- Last updated: 2026-12-20
 - Status: In progress — OpenCore 1.0.8 **RELEASE** EFI assembled (ACPI 9
-  SSDTs, 5 drivers, 2 tools kept disabled, 21 top-level kext bundles / 25
-  `Kernel > Add` entries, CPUID spoofed to 10th-gen Comet Lake, native
+  SSDTs, 5 drivers, 1 tool (`OpenShell`, auxiliary), 19 top-level kext
+  bundles / 23 `Kernel > Add` entries after the 2026-12-20 audit cleanup,
+  CPUID spoofed to 10th-gen Comet Lake, native
   ForbiddenItlwm Wi-Fi, `config.plist` sections built). Swapped from
   DEBUG to RELEASE 2026-12-19 and validated: `ocvalidate` 1.0.8 exit 0;
   **boots to macOS Base System** (Recovery/Installer boot logged
@@ -33,23 +34,26 @@ committed placeholder config and the local config with real SMBIOS.
 | Validation | `OpenCore-1.0.8-RELEASE\Utilities\ocvalidate\ocvalidate.exe EFI\OC\config.plist` → exit 0, "No issues found" (local-real-SMBIOS config, 2026-12-19); DEBUG validator exit 0 on both configs 2026-12-18 | Verified 2026-12-19 |
 | Final local config apply | Real SMBIOS is written into the working-tree config only, then `git update-index --skip-worktree EFI/OC/config.plist` keeps it out of `git status`/commits. Before any later commit that touches `config.plist`, restore placeholders or unset skip-worktree carefully | Verified procedure 2026-12-18; repo rule 6 |
 
-### EFI layout (on disk 2026-12-19)
+### EFI layout (on disk 2026-12-20)
 
 | Path | Contents |
 |---|---|
 | `EFI/BOOT/BOOTx64.efi` | Stock 1.0.8 RELEASE bootloader |
 | `EFI/OC/OpenCore.efi` | OpenCore 1.0.8 RELEASE binary (626,688 bytes vs 868,352 DEBUG) |
 | `EFI/OC/config.plist` | Fully built config; committed copy has placeholder SMBIOS, local working copy has real SMBIOS (skip-worktree) |
-| `EFI/OC/ACPI/` | 9 SSDTs: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-USB-Reset`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0` (9 enabled Adds + 2 enabled patches `PNLF→XNLF`, `_OSI→XOSI`; 12 disabled Sample Adds remain) |
+| `EFI/OC/ACPI/` | 9 SSDTs: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-USB-Reset`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0` (9 enabled Adds + 2 enabled patches `PNLF→XNLF`, `_OSI→XOSI`; disabled Sample Adds/Deletes/Patches removed 2026-12-20) |
 | `EFI/OC/Drivers/` | 5 enabled drivers: `OpenRuntime.efi`, `HfsPlus.efi`, `Ps2KeyboardDxe.efi`, `ResetNvramEntry.efi`, `FirmwareSettingsEntry.efi`. All RELEASE 1.0.8 except `HfsPlus.efi` (Apple HFS+ driver, not part of OpenCorePkg) |
-| `EFI/OC/Tools/` | 2 files kept disabled: `OpenShell.efi`, `ResetSystem.efi` (RELEASE 1.0.8) |
-| `EFI/OC/Kexts/` | 21 top-level kext bundles (incl. nested plugins); 25 enabled `Kernel > Add` entries — see [kexts.md](kexts.md) |
+| `EFI/OC/Tools/` | `OpenShell.efi` (RELEASE 1.0.8), **enabled** 2026-12-20 as auxiliary entry "UEFI Shell" (hidden until Space in picker); `ResetSystem.efi` deleted 2026-12-20 |
+| `EFI/OC/Kexts/` | 19 top-level kext bundles (incl. nested plugins); 23 enabled `Kernel > Add` entries (ECEnabler + RestrictEvents removed 2026-12-20) — see [kexts.md](kexts.md) |
 
 ### Config sections (set 2026-12-18)
 
 **Booter > Quirks:** `AvoidRuntimeDefrag=true`, `EnableWriteUnprotector=false`,
-`ProtectUefiServices=true`, `EnableSafeModeSlide=true`,
-`ProvideCustomSlide=true`, `RebuildAppleMemoryMap=true`,
+`ProtectUefiServices=true`, `EnableSafeModeSlide=false`,
+`ProvideCustomSlide=false` (both were `true` until 2026-12-20: boot log
+said `All slides are usable!`; `EnableSafeModeSlide` requires
+`ProvideCustomSlide`, so `ocvalidate` forces them together),
+`RebuildAppleMemoryMap=true`,
 `SetupVirtualMap=true`, `SyncRuntimePermissions=true`,
 `FixupAppleEfiImages=true`, `DevirtualiseMmio=false`,
 `ResizeAppleGpuBars=-1`, `ProtectMemoryRegions=false`. (`DevirtualiseMmio`
@@ -58,9 +62,13 @@ Dortania page enables it — needs test.)
 
 **Kernel > Quirks:** `AppleXcpmCfgLock=true` (BIOS has no CFG Lock toggle),
 `DisableIoMapper=true` (kept even though VT-d is now disabled in BIOS —
-harmless, patch still applies; avoids needing FixDMAR if VT-d is re-enabled),
-`DisableLinkeditJettison=true`, `CustomSMBIOSGuid=true`,
-`DisableRtcChecksum=true`, `PanicNoKextDump=true`,
+harmless, patch still applies; avoids needing FixDMAR if VT-d is re-enabled;
+2026-12-20 audit proposed `false` per Dortania, user chose to **keep
+`true`** as a safety net for ForbiddenItlwm Wi-Fi),
+`DisableLinkeditJettison=true`, `CustomSMBIOSGuid=false` (was `true`
+until 2026-12-20),
+`DisableRtcChecksum=false` (was `true` until 2026-12-20; re-enable only if
+BIOS resets after a macOS shutdown), `PanicNoKextDump=true`,
 `PowerTimeoutKernelPanic=true`, `ProvideCurrentCpuInfo=true` (Alder Lake hybrid topology),
 `ExtendBTFeatureFlags=false`, `XhciPortLimit=false`,
 `SetApfsTrimTimeout=-1`. `Emulate`: `Cpuid1Data=<55060a00000000000000000000000000>`
@@ -82,7 +90,8 @@ variants omitted:
 `laobamac | thread_invoke, thread_dispatch | Remove non-monotonic time panic | 26.4+`
 (`x86_64`, `Count=2`, `MinKernel=25.4.0`, `MaxKernel=25.99.99`; matches
 the Base System kernel 25.6.0 = Tahoe 26.6). All 13 stock sample patches
-remain `Enabled=false`. Note the force-HT patch is only effective if BIOS
+remain `Enabled=false` (2026-12-20: deleted, together with the disabled
+Sample `Kernel > Block`/`Force` entries). Note the force-HT patch is only effective if BIOS
 Hyper-Threading is re-enabled (currently disabled); `ocvalidate` 1.0.8
 exit 0; not yet booted with these patches.
 `Scheme`: Sample defaults (`FuzzyMatch=true`, `KernelArch=Auto`,
@@ -108,7 +117,8 @@ quiet. (DEBUG values used for the 2026-12-19 boot logs were `Target=67`,
 **Misc > Security:** `SecureBootModel=Disabled` (Dortania Tahoe guidance),
 `Vault=Optional`, `ScanPolicy=0` (install USB visible),
 `DmgLoading=Signed`, `ExposeSensitiveData=6`, `BlacklistAppleUpdate=true`,
-`AllowSetDefault=false`, `EnablePassword=false`, `AuthRestart=false`,
+`AllowSetDefault=true` (was `false` until 2026-12-20; Ctrl+Enter sets the
+default picker entry), `EnablePassword=false`, `AuthRestart=false`,
 `ApECID=0`, `HaltLevel=0` (so OpenCore does not halt the CPU on
 `DEBUG_ERROR` — keeps a panic from freezing the machine and lets macOS
 auto-restart). Note: BIOS **Secure Boot must be disabled** to load
@@ -118,15 +128,21 @@ unsigned OpenCore — user disabled it 2026-12-19; see
 **NVRAM:** `boot-args = -v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt`
 (no `debug=0x100` — that would disable macOS kernel panic auto-restart; no
 old `amfi=0x80`/`AMFIPass`); `csr-active-config=<03080000>`;
-`prev-lang:kbd=<72752d52553a323532>` (ru-RU:252); `run-efi-updater=No`;
+`prev-lang:kbd=en-US:0` (was Sample leftover `ru-RU:252` until
+2026-12-20); `run-efi-updater=No`;
 `WriteFlash=true`; Delete `7C436110-...` removes/refreshes `boot-args`,
-`csr-active-config`, `ForceDisplayRotationInEFI`. Native Wi-Fi
+`csr-active-config`, `ForceDisplayRotationInEFI`, `prev-lang:kbd` (added
+2026-12-20 so `en-US:0` replaces a `ru-RU:252` already stored by earlier
+boots; not in upstream Sample.plist's Delete list). Native Wi-Fi
 (`ForbiddenItlwm.kext` 0.8.0-alpha.1, retropineaple Tahoe fork) needs no
 boot-arg; `-btleadv` is not set (no `BTLEAdvFixup`; `IntelBTPatcher`
 kept) and optional `-itlwmwpa3` is not set.
 
 **PlatformInfo:** `SystemProductName=MacBookPro16,2`, `Automatic=true`,
-`UpdateSMBIOSMode=Custom` (with Kernel `CustomSMBIOSGuid=true`),
+`UpdateSMBIOSMode=Create` (with Kernel `CustomSMBIOSGuid=false`; was
+`Custom`/`true` until 2026-12-20 — user boots Windows from the BIOS boot
+menu, not through OpenCore, so the Dell/Windows-isolation mode is not
+needed),
 `UpdateDataHub/UpdateNVRAM/UpdateSMBIOS=true`, `SpoofVendor=true`,
 `AdviseFeatures=false`, `ProcessorType=0`, `MaxBIOSVersion=false`,
 `UseRawUuidEncoding=false`. Serial/MLB/ROM/UUID generated locally
@@ -376,3 +392,24 @@ were disabled:
   reference `08-misc.md`: `DEBUG_INFO` (0x40) is only emitted by
   DEBUG/NOOPT builds, so RELEASE logs carry WARN/ERROR (+ boot.efi log).
   RELEASE `ocvalidate` 1.0.8 exit 0 on the local config. Not booted yet.
+- 2026-12-20 — Applied the 2026-12-19 audit per user (all proposals
+  except #3). Answers: Windows is booted from the BIOS menu (not through
+  OpenCore); installer locale `en-US:0`; keep the 26.6 USB for now.
+  Changes: (1) `Booter > Quirks > ProvideCustomSlide=false` **and**
+  `EnableSafeModeSlide=false` (`ocvalidate` error otherwise; manual: safe
+  mode slide only "when booting to safe mode fails"); (2)
+  `DisableRtcChecksum=false`; (3) **skipped** — `DisableIoMapper=true`
+  kept; (4) `UpdateSMBIOSMode=Create`, `CustomSMBIOSGuid=false`; (5)
+  `AllowSetDefault=true`; (6) `prev-lang:kbd=en-US:0` + added to NVRAM
+  Delete; (7)(8) `ECEnabler.kext` and `RestrictEvents.kext` removed from
+  disk and `Kernel > Add`; (9) `ForbiddenItlwm.kext` moved to the end
+  (after IntelBluetoothFirmware/IntelBTPatcher/BlueToolFixup, per its
+  `docs/INSTALL.md`; its `OSBundleLibraries` are Apple-only); (10)
+  `OpenShell.efi` enabled as auxiliary tool, `ResetSystem.efi` deleted;
+  (11) all disabled Sample.plist leftovers deleted (ACPI Add 12 / Delete 2
+  / Patch 3, Kernel Patch 13 / Block 2 / Force 2, MmioWhitelist 2, Booter
+  Patch 1, Misc Entries 1, ReservedMemory 2). Edited with plistlib
+  (round-trip of HEAD verified byte-identical first). RELEASE `ocvalidate`
+  1.0.8 exit 0 on the local real-SMBIOS config; parity: 23 Kernel Add
+  entries / 19 top-level bundles, 9 ACPI, 5 drivers, 1 tool, nothing
+  missing or orphaned on disk. Not booted yet.
