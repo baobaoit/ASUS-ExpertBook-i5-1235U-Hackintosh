@@ -1,6 +1,6 @@
 # Compatibility & decisions
 
-- Last updated: 2026-12-18
+- Last updated: 2026-12-19
 - Sources checked 2026-12-14: Dortania OpenCore Install Guide
   ([Prerequisites](https://dortania.github.io/OpenCore-Install-Guide/prerequisites.html),
   [Hardware Limitations](https://dortania.github.io/OpenCore-Install-Guide/macos-limits.html))
@@ -178,3 +178,11 @@ Consequences, for the experimental path chosen in Decision #1/#2
 - 2026-12-18 — Linked the same-model reference repo URL explicitly in
   the community-path section and recorded it in [hardware.md](hardware.md)
   instead of `AGENTS.md`; no change to compatibility findings.
+- 2026-12-19 — Compared current EFI with the known-good backup
+  (`USB.OC.EFI-BACKUP\EFI`, previously booted to Recovery/Installer) and
+  other Alder Lake / i5-1235U repos (baobaoit ExpertBook, jigyanshu
+  X1504ZA, SchmockLord base; all use Comet Lake `0x000A0655`). User chose
+  Comet Lake: switched `Kernel > Emulate > Cpuid1Data=55060a00000000000000000000000000`
+  (`Cpuid1Mask=ffffffff000000000000000000000000` unchanged, EAX-only).
+  Ice Lake `0x000706E5` recorded above as the prior experiment; may be
+  revisited for S0ix/deep idle after install. `ocvalidate` 1.0.8 exit 0.

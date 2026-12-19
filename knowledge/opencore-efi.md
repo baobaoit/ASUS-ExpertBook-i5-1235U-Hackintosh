@@ -1,18 +1,21 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-- Last updated: 2026-12-18
-- Status: In progress — DEBUG 1.0.8 EFI fully assembled (ACPI 9 SSDTs,
-  5 drivers, 2 tools kept disabled, 21 top-level kext bundles / 25
-  `Kernel > Add` entries, CPUID spoofed to 10th-gen Ice Lake, native
-  ForbiddenItlwm Wi-Fi, `config.plist` sections built). Verified on disk
-  2026-12-18: `ocvalidate` 1.0.8 exit 0; **nothing booted yet**
+- Last updated: 2026-12-19
+- Status: In progress — OpenCore 1.0.8 **RELEASE** EFI assembled (ACPI 9
+  SSDTs, 5 drivers, 2 tools kept disabled, 21 top-level kext bundles / 25
+  `Kernel > Add` entries, CPUID spoofed to 10th-gen Comet Lake, native
+  ForbiddenItlwm Wi-Fi, `config.plist` sections built). Swapped from
+  DEBUG to RELEASE 2026-12-19 and validated: `ocvalidate` 1.0.8 exit 0;
+  **boots to macOS Base System** (Recovery/Installer boot logged
+  2026-12-19; full install not yet done)
 - Secrets: real SMBIOS values exist only in the local working copy;
   committed `config.plist` keeps placeholders (see "Secrets" below)
 
 ## Summary
 
-`EFI/` is built from OpenCore **1.0.8 DEBUG** (`X64\EFI\` + same-version
-`Sample.plist` as starting config). The config now targets experimental
+`EFI/` was built from OpenCore **1.0.8 DEBUG** and converted to
+same-version **1.0.8 RELEASE** on 2026-12-19 (`X64\EFI\` binaries;
+`Sample.plist` was the starting config). The config now targets experimental
 **Tahoe 26 + WhateverXe 0.9.0** per
 [compatibility.md](compatibility.md); kext details and load order are in
 [kexts.md](kexts.md), SSDT/patch purposes in
@@ -25,21 +28,21 @@ committed placeholder config and the local config with real SMBIOS.
 | Item | Value | How verified / source |
 |---|---|---|
 | Skeleton source | Copied from `OpenCore-1.0.8-DEBUG\X64\EFI\`; initial `config.plist` = byte-identical copy of same-version `Docs\Sample.plist` | Verified 2026-12-15 — hash check; commit `e88a3a3` |
-| DEBUG vs RELEASE | DEBUG stays for install/first-boot debugging; swap same-version RELEASE binaries + `Target=0`, `AppleDebug/ApplePanic=false` only after a stable install. Never mix versions | Decision 2026-12-16 — `HANDOFF.md` |
+| DEBUG vs RELEASE | **Converted to RELEASE 2026-12-19**: same-version `OpenCore-1.0.8-RELEASE\X64\EFI` binaries for `BOOTx64.efi`, `OpenCore.efi`, the 4 package drivers and 2 tools; `HfsPlus.efi` kept (not part of OpenCorePkg). `Target=0`, `DisplayLevel=0`, `AppleDebug/ApplePanic=false`; `DisableWatchDog=true` kept. Never mix versions | Verified 2026-12-19 — SHA256 parity with release package; `ocvalidate` exit 0 |
 | Picker | `PickerMode=Builtin` (text picker, keyboard only); no `OpenCanopy.efi` while debugging. `ShowPicker=true`, `Timeout=5`, `HideAuxiliary=true`, `PickerAttributes=17`, `LauncherOption=Disabled`, `LauncherPath=Default`, `TakeoffDelay=0` | Verified 2026-12-18 — `config.plist` `Misc > Boot`; decisions |
-| Validation | `OpenCore-1.0.8-DEBUG\Utilities\ocvalidate\ocvalidate.exe EFI\OC\config.plist` → exit 0, "No issues found" (both placeholder and local-real-SMBIOS config) | Verified 2026-12-18 |
+| Validation | `OpenCore-1.0.8-RELEASE\Utilities\ocvalidate\ocvalidate.exe EFI\OC\config.plist` → exit 0, "No issues found" (local-real-SMBIOS config, 2026-12-19); DEBUG validator exit 0 on both configs 2026-12-18 | Verified 2026-12-19 |
 | Final local config apply | Real SMBIOS is written into the working-tree config only, then `git update-index --skip-worktree EFI/OC/config.plist` keeps it out of `git status`/commits. Before any later commit that touches `config.plist`, restore placeholders or unset skip-worktree carefully | Verified procedure 2026-12-18; repo rule 6 |
 
-### EFI layout (on disk 2026-12-18)
+### EFI layout (on disk 2026-12-19)
 
 | Path | Contents |
 |---|---|
-| `EFI/BOOT/BOOTx64.efi` | Stock 1.0.8 DEBUG bootloader |
-| `EFI/OC/OpenCore.efi` | OpenCore 1.0.8 DEBUG binary |
+| `EFI/BOOT/BOOTx64.efi` | Stock 1.0.8 RELEASE bootloader |
+| `EFI/OC/OpenCore.efi` | OpenCore 1.0.8 RELEASE binary (626,688 bytes vs 868,352 DEBUG) |
 | `EFI/OC/config.plist` | Fully built config; committed copy has placeholder SMBIOS, local working copy has real SMBIOS (skip-worktree) |
 | `EFI/OC/ACPI/` | 9 SSDTs: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-USB-Reset`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0` (9 enabled Adds + 2 enabled patches `PNLF→XNLF`, `_OSI→XOSI`; 12 disabled Sample Adds remain) |
-| `EFI/OC/Drivers/` | 5 enabled drivers: `OpenRuntime.efi`, `HfsPlus.efi`, `Ps2KeyboardDxe.efi`, `ResetNvramEntry.efi`, `FirmwareSettingsEntry.efi` |
-| `EFI/OC/Tools/` | 2 files kept disabled: `OpenShell.efi`, `ResetSystem.efi` |
+| `EFI/OC/Drivers/` | 5 enabled drivers: `OpenRuntime.efi`, `HfsPlus.efi`, `Ps2KeyboardDxe.efi`, `ResetNvramEntry.efi`, `FirmwareSettingsEntry.efi`. All RELEASE 1.0.8 except `HfsPlus.efi` (Apple HFS+ driver, not part of OpenCorePkg) |
+| `EFI/OC/Tools/` | 2 files kept disabled: `OpenShell.efi`, `ResetSystem.efi` (RELEASE 1.0.8) |
 | `EFI/OC/Kexts/` | 21 top-level kext bundles (incl. nested plugins); 25 enabled `Kernel > Add` entries — see [kexts.md](kexts.md) |
 
 ### Config sections (set 2026-12-18)
@@ -54,18 +57,34 @@ stays false per this ASUS unit / same-model Reported config; Ice Lake
 Dortania page enables it — needs test.)
 
 **Kernel > Quirks:** `AppleXcpmCfgLock=true` (BIOS has no CFG Lock toggle),
-`DisableIoMapper=true` (VT-d reported enabled; avoids needing FixDMAR),
+`DisableIoMapper=true` (kept even though VT-d is now disabled in BIOS —
+harmless, patch still applies; avoids needing FixDMAR if VT-d is re-enabled),
 `DisableLinkeditJettison=true`, `CustomSMBIOSGuid=true`,
 `DisableRtcChecksum=true`, `PanicNoKextDump=true`,
 `PowerTimeoutKernelPanic=true`, `ProvideCurrentCpuInfo=true` (Alder Lake hybrid topology),
 `ExtendBTFeatureFlags=false`, `XhciPortLimit=false`,
-`SetApfsTrimTimeout=-1`. `Emulate`: `Cpuid1Data=<e5060700000000000000000000000000>`
+`SetApfsTrimTimeout=-1`. `Emulate`: `Cpuid1Data=<55060a00000000000000000000000000>`
 + `Cpuid1Mask=<ffffffff000000000000000000000000>` spoof CPUID(1) EAX to
-`0x000706E5` — 10th-gen Ice Lake, the CPU generation used by
-`MacBookPro16,2` (same as the same-model kohaku Reported config; user
-requirement 2026-12-18), masking only EAX so EBX/ECX/EDX stay native;
+`0x000A0655` — 10th-gen Comet Lake (user switched from Ice Lake on
+2026-12-19 to match the known-good backup and other Alder Lake /
+i5-1235U repos), masking only EAX so EBX/ECX/EDX stay native;
 `DummyPowerManagement=false`. `ProvideCurrentCpuInfo` and
 `CpuTopologyRebuild` remain for this Alder Lake 2P+8E CPU.
+
+**Kernel > Patch (updated 2026-12-19):** now **1** enabled entry —
+`force HT enabled for Sequoia or later`, verified identical to upstream
+b00t0x CpuTopologyRebuild `patches_ht.plist`; the `thread_invoke` entry was
+removed (see log). Original note, kept for history — 2 enabled entries
+copied from the backup (2026-12-19), Tahoe 26–relevant only; lower-kernel
+variants omitted:
+`force HT enabled for Sequoia or later` (`_cpu_thread_alloc`,
+`MinKernel=24.0.0`, `Skip=1`) and
+`laobamac | thread_invoke, thread_dispatch | Remove non-monotonic time panic | 26.4+`
+(`x86_64`, `Count=2`, `MinKernel=25.4.0`, `MaxKernel=25.99.99`; matches
+the Base System kernel 25.6.0 = Tahoe 26.6). All 13 stock sample patches
+remain `Enabled=false`. Note the force-HT patch is only effective if BIOS
+Hyper-Threading is re-enabled (currently disabled); `ocvalidate` 1.0.8
+exit 0; not yet booted with these patches.
 `Scheme`: Sample defaults (`FuzzyMatch=true`, `KernelArch=Auto`,
 `KernelCache=Auto`, `CustomKernel=false`).
 
@@ -76,20 +95,24 @@ requirement 2026-12-18), masking only EAX so EBX/ECX/EDX stay native;
 `PciRoot(0x0)/Pci(0x1F,0x3)`: `layout-id=<29000000>` (41, ALC256).
 The Sample `PciRoot(0x0)/Pci(0x1b,0x0)` entry was removed.
 
-**Misc > Debug (install logging):** `AppleDebug=true`, `ApplePanic=true`,
-`DisableWatchDog=true`, `DisplayDelay=0`, `Target=67` (0x43 = log enable +
-console + file), `DisplayLevel=2147483714` (0x80000042 = ERROR|WARN|INFO),
-`LogModules=*`, `SysReport=false`. Logs land as `opencore-YYYY-MM-DD-HHMMSS.txt`
-and `panic-YYYY-MM-DD-HHMMSS.txt` on the EFI partition.
+**Misc > Debug — superseded 2026-12-19 (later):** file logging now ON:
+`Target=65`, `DisplayLevel=2147483714`, `AppleDebug=true`,
+`ApplePanic=true` (see log). Earlier RELEASE values, kept for history:
+`AppleDebug=false`,
+`ApplePanic=false`, `DisableWatchDog=true`, `DisplayDelay=0`, `Target=0`,
+`DisplayLevel=0`, `LogModules=*`, `SysReport=false`. This is the release
+configuration: no OpenCore log/panic files are written and the picker is
+quiet. (DEBUG values used for the 2026-12-19 boot logs were `Target=67`,
+`DisplayLevel=2147483714`, `AppleDebug/ApplePanic=true`.)
 
 **Misc > Security:** `SecureBootModel=Disabled` (Dortania Tahoe guidance),
 `Vault=Optional`, `ScanPolicy=0` (install USB visible),
 `DmgLoading=Signed`, `ExposeSensitiveData=6`, `BlacklistAppleUpdate=true`,
 `AllowSetDefault=false`, `EnablePassword=false`, `AuthRestart=false`,
 `ApECID=0`, `HaltLevel=0` (so OpenCore does not halt the CPU on
-`DEBUG_ERROR` even though `Target` bit 0 is set — keeps a panic from
-freezing the machine and lets macOS auto-restart). Note: BIOS **Secure
-Boot must be disabled** to load unsigned OpenCore — see
+`DEBUG_ERROR` — keeps a panic from freezing the machine and lets macOS
+auto-restart). Note: BIOS **Secure Boot must be disabled** to load
+unsigned OpenCore — user disabled it 2026-12-19; see
 [bios.md](bios.md).
 
 **NVRAM:** `boot-args = -v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt`
@@ -139,7 +162,29 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
   unset skip-worktree, commit, then re-apply real values locally and
   re-enable skip-worktree.
 
-### Existing validation evidence (2026-12-18)
+### Boot log findings (2026-12-19, DEBUG EFI)
+
+Two DEBUG-build logs were captured after BIOS Secure Boot/Fast Boot/VT-d/HT
+were disabled:
+
+- `opencore-2026-12-19-092231.txt` — HT and VT-d still on at capture
+  (12 threads, DMAR present). Booted **macOS Base System** successfully;
+  auxiliary `OPENCORE` recovery entry failed (`OCB: Unable to find any DMG
+  at`, `OCB: LoadImage failed - Unsupported`) because
+  `com.apple.recovery.boot` on the USB EFI partition lacks
+  `BaseSystem.dmg`. Not an EFI fault.
+- `opencore-2026-12-19-092955.txt` — VT-d off (no DMAR), HT off
+  (10 threads); clean **macOS Base System** boot, no `LoadImage failed`.
+  OpenCore patched MSR 35h to `000A000A` (HT-off topology) and both
+  `AppleIoMapper` (`replace count - 1`) and `AppleXcpmCfgLock`
+  (`EIST CFG Lock 1`) patches succeeded.
+- Both logs end normally at `AAPL: #[EB|LOG:EXITBS:START]`; no panic log.
+- Benign noise seen in both: `OCPE: PeCoff has no SecDir`,
+  `OCVAR: Locate emulated NVRAM protocol - Not Found`,
+  `OCBP: Blessed file/folder is missing`, `OCAK: Patching invalid size`,
+  `OCABC: All slides are usable! You can disable ProvideCustomSlide!`.
+
+### Existing validation evidence (2026-12-18/19)
 
 - `Python 3.15 verify_efi.py` (local temp): 25 enabled Kernel Adds = 25
   bundle/executable/Info.plist checks OK; 21 top-level kexts = 21
@@ -148,7 +193,14 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
   `VoodooI2CPCIAlderLakeController`; `ForbiddenItlwm.kext` x86_64 kext
   bundle present with `0x51F08086` AX201 PCI match in its Info.plist.
 - `ocvalidate.exe` 1.0.8: exit 0 on final committed-placeholder config
-  and on final local-real-SMBIOS config.
+  and on final local-real-SMBIOS config (2026-12-18); RELEASE
+  `ocvalidate.exe` exit 0 on the local real-SMBIOS config after the
+  DEBUG→RELEASE swap (2026-12-19).
+- RELEASE swap evidence (2026-12-19): all 8 replaced EFI binaries are
+  SHA256-identical to `OpenCore-1.0.8-RELEASE\X64\EFI`; no DEBUG-package
+  binary remains in `EFI/` (only `HfsPlus.efi`, which is not part of
+  OpenCorePkg). Config diff vs pre-swap backup = exactly `AppleDebug`,
+  `ApplePanic`, `DisplayLevel`, `Target`.
 - Kext archive hashes and VoodooI2C Info.plist patch hashes are in
   [kexts.md](kexts.md).
 
@@ -156,12 +208,15 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
 
 - [x] Kernel section kexts/load order/quirks built (`ProvideCurrentCpuInfo`
       enabled) — 2026-12-18
-- [x] CPUID spoof to 10th-gen Ice Lake (`MacBookPro16,2` CPU generation)
-      set in `Kernel > Emulate` per user requirement — 2026-12-18; not
-      booted yet (watch for boot/panic regressions; EAX-only mask)
+- [x] CPUID spoof to 10th-gen Comet Lake `0x000A0655`
+      (`Cpuid1Data=55060a00000000000000000000000000`, EAX-only mask) in
+      `Kernel > Emulate` — switched 2026-12-19 from Ice Lake per user
+      (matches known-good backup and other Alder Lake / i5-1235U repos)
 - [x] Booter quirks set — 2026-12-18 (but runtime behavior untested;
       `DevirtualiseMmio=false` vs Dortania Ice Lake `true` needs test)
-- [x] Misc > Debug install values — set 2026-12-18
+- [x] Misc > Debug install values — set 2026-12-18; converted to RELEASE
+      values (`Target=0`, `DisplayLevel=0`, `AppleDebug/ApplePanic=false`)
+      2026-12-19
 - [x] NVRAM boot-args set — 2026-12-18
 - [x] PlatformInfo SMBIOS generated locally with placeholders committed
       — 2026-12-18
@@ -169,9 +224,12 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
       2026-12-18 (see [bios.md](bios.md))
 - [x] DMAR decision `DisableIoMapper=true` + `AppleXcpmCfgLock=true`
       — 2026-12-18
-- [ ] Everything is untested in macOS — first-boot test pending:
-      verbose boot, picker, ACPI/SMBIOS logs, WhateverXe display,
-      VoodooI2C touchpad attach, audio layout 41, Bluetooth, battery
+- [x] OpenCore loads and boots to **macOS Base System** (Recovery/
+      Installer) with Secure Boot/VT-d/HT off — logged 2026-12-19 (DEBUG
+      build); macOS install and post-install still untested
+- [ ] In-macOS checks still pending: verbose boot behavior on RELEASE,
+      ACPI/SMBIOS logs, WhateverXe display, VoodooI2C touchpad attach,
+      audio layout 41, Bluetooth, battery
 - [ ] Native Wi-Fi (`ForbiddenItlwm.kext` 0.8.0-alpha.1 retropineaple
       Tahoe fork; user reports prior Recovery/Installer boots with it):
       injects and joins WPA2 network from Recovery/Installer on AX201;
@@ -183,7 +241,8 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
       (`InstallStatus=1`), inspect `opencore-*.txt` / `panic-*.txt` from
       EFI, install `WhateverXe-Graphics-0.4.6.pkg` in macOS
 - [ ] USB map / port check and S0ix sleep behavior (expected issues)
-- [ ] RELEASE swap timing after a stable install
+- [x] RELEASE swap — done 2026-12-19 (same-version 1.0.8, release config
+      values, `ocvalidate` exit 0, no DEBUG binaries left)
 - [ ] Existing installer USB: whether it carries its own OpenCore EFI or
       only installer media — put this repo's EFI on the USB/ESP or use it
       as intended before first boot (confirm contents)
@@ -230,3 +289,90 @@ recommended defaults for current APFS; `-1` strongly discouraged by docs).
   `DisableIoMapper=true` unchanged. 21 top-level bundles / 25 entries.
   `ocvalidate` 1.0.8 exit 0 on placeholder and local real-SMBIOS configs;
   parity 25/25 kernel, 21/21 top-level kexts. Nothing booted yet.
+- 2026-12-19 — Analyzed two DEBUG boot logs after user disabled BIOS
+  Secure Boot, Fast Boot, VT-d and Hyper-Threading: `macOS Base System`
+  boots cleanly (HT off → 10 threads, MSR 35h `000A000A`; VT-d off → no
+  DMAR; `AppleIoMapper`/`AppleXcpmCfgLock` patches OK; no panic). Only
+  failure is the auxiliary `OPENCORE` entry missing `BaseSystem.dmg` —
+  USB content issue, not EFI. Converted EFI from DEBUG to same-version
+  RELEASE 1.0.8 (`BOOTx64.efi`, `OpenCore.efi`, 4 package drivers,
+  `OpenShell.efi`, `ResetSystem.efi` SHA256-identical to
+  `OpenCore-1.0.8-RELEASE\X64\EFI`; `HfsPlus.efi` kept); config
+  `Target=0`, `DisplayLevel=0`, `AppleDebug/ApplePanic=false`,
+  `DisableWatchDog=true` unchanged; RELEASE `ocvalidate` exit 0. Added
+  `OpenCore-*-RELEASE.zip` and `OpenCore-*-RELEASE/` to `.gitignore`.
+- 2026-12-19 — Switched `Kernel > Emulate` CPUID spoof from Ice Lake
+  (`0x000706E5`) to Comet Lake (`0x000A0655`) per user:
+  `Cpuid1Data=55060a00000000000000000000000000`, `Cpuid1Mask` unchanged
+  (`ffffffff000000000000000000000000`). Chosen to match the known-good
+  backup and other Alder Lake / i5-1235U repos. `ocvalidate` 1.0.8 exit
+  0 on local real-SMBIOS config; not yet booted after this change.
+- 2026-12-19 — Enabled 2 `Kernel > Patch` entries copied from the backup,
+  Tahoe 26 only (lower variants ignored): `force HT enabled for Sequoia
+  or later` (`MinKernel=24.0.0`, `_cpu_thread_alloc`, `Skip=1`) and
+  `laobamac | thread_invoke, thread_dispatch | Remove non-monotonic time
+  panic | 26.4+` (`MinKernel=25.4.0`, `MaxKernel=25.99.99`, `Count=2`),
+  matching the Base System kernel 25.6.0 (Tahoe 26.6). `ocvalidate`
+  1.0.8 exit 0; not booted yet. Force-HT patch only matters if BIOS HT is
+  re-enabled (currently off).
+- 2026-12-19 — Verified both `Kernel > Patch` entries against independent
+  upstream sources (backup/OpCore Simplify no longer counts as a source):
+  (1) `force HT enabled for Sequoia or later` is byte-identical to
+  b00t0x `CpuTopologyRebuild/patches_ht.plist` (Find `418B8694010000` →
+  `B8FF0000009090`, Base `_cpu_thread_alloc`, `Skip=1`, `MinKernel=24.0.0`);
+  upstream README: with `ProvideCurrentCpuInfo` the kernel sees HT as
+  disabled because core count is patched to thread count, and this patch
+  forces HT to be recognized ("performance effect uncertain"). Keep — user
+  keeps BIOS HT **enabled** (Verified 12 logical CPUs). (2) `laobamac |
+  thread_invoke, thread_dispatch | 26.4+` is byte-identical to the entry
+  added in **AMD-OSX/AMD_Vanilla PR #215** (open/unmerged at check time):
+  NOPs (`66 90`×3) the `jb` to the "non-monotonic time" panic after
+  `cmp reg,[thread+0x49x]`; written for AMD laptops' TSC desync on Darwin
+  25.4+. Loose match (no Base, `Limit=0`, opcode/ModRM/Jcc bytes
+  wildcarded, first 2 hits kernel-wide). No Intel need documented →
+  recommended to disable (pending user decision); Intel-side remedy if the
+  panic ever appears is acidanthera `CpuTscSync.kext`.
+- 2026-12-19 — **Found boot blocker for HT on:** CPUID leaf 1 read on this
+  CPU in Windows (ctypes CPUID): EAX `000906A4`, EBX `08400800` →
+  EBX[23:16] = **0x40 (64)**. OpenCore 1.0.8 `ProvideCurrentCpuInfo`
+  hard-codes `cpuid_cores_per_package=128`, so XNU computes
+  threads-per-core = 64/128 = 0 → divide-by-zero in `cpu_thread_alloc`
+  (hang right after `EXITBS:START`). Fixed upstream in
+  acidanthera/OpenCorePkg PR #661 (merged 2026-12-12, **after** 1.0.8 —
+  not in 1.0.8 Changelog). Workaround on 1.0.8 (Reported, OpCore-Simplify
+  issue #754 / dortania bugtracker #336): `Cpuid1Data=55060a00000080000000000000000000`,
+  `Cpuid1Mask=ffffffff0000ff000000000000000000` (EAX Comet Lake + EBX[23:16]=0x80).
+  Not applied yet — pending user decision.
+- 2026-12-19 — Per user, **removed** the `laobamac | thread_invoke,
+  thread_dispatch` entry from `Kernel > Patch` entirely (local working
+  copy). Only enabled patch now: `force HT enabled for Sequoia or later`.
+  RELEASE `ocvalidate` 1.0.8 exit 0. If a "Non-monotonic time" panic ever
+  appears, the planned remedy is acidanthera `CpuTscSync.kext` (not added
+  yet — see recommendation in this log's session; README: Lilu plugin,
+  VoodooTSCSync + disables `xcpm_urgency` when TSC is out of sync; mainly
+  for wake panics; CPUs without MSR `TSC_ADJUST` 03Bh unsupported on 12+).
+- 2026-12-19 — CPUID TSC checks in Windows: invariant TSC (0x80000007
+  EDX[8]) = 1; leaf 7 EBX[1] (`IA32_TSC_ADJUST`) reads 0, **but** leaf 1
+  ECX[31] (hypervisor present) = 1 → Windows runs under Hyper-V/VBS and
+  sees hypervisor-filtered CPUID. Intel documents TSC_ADJUST on all CPUs
+  since Haswell, so treat the 0 as a Hyper-V artifact (Unknown until read
+  natively, e.g. OpenCore SysReport/macOS `sysctl machdep.cpu`). The
+  leaf-1 EBX[23:16]=0x40 reading above carries the same caveat, though it
+  matches PR #661's "64 on mobile Alder Lake". Recommendation (pending
+  user confirmation): **do not add CpuTscSync yet** (invariant TSC, single package, no symptom); add it only
+  if a `panic-*.txt` shows "Non-monotonic time" or wake panics.
+  User accepted this recommendation 2026-12-19 (CpuTscSync not added).
+- 2026-12-19 — Per user (accepted recommendations):
+  (a) `Kernel > Emulate`: `Cpuid1Data=55060a00000080000000000000000000`,
+  `Cpuid1Mask=ffffffff0000ff000000000000000000` — Comet Lake EAX
+  `0x000A0655` + CPUID.1 EBX[23:16]=0x80 so OpenCore 1.0.8
+  `ProvideCurrentCpuInfo` (cores_per_package=128) yields 1 thread/core
+  instead of a divide-by-zero with HT on. Stays on 1.0.8 RELEASE (no
+  nightly). (b) `Misc > Debug` file logging on RELEASE: `Target=65`
+  (enable + file, no onscreen), `DisplayLevel=2147483714`,
+  `AppleDebug=true`, `ApplePanic=true`; `DisableWatchDog=true`,
+  `SysReport=false` (DEBUG-only feature) unchanged. Logs land on the
+  booted EFI partition as `opencore-*.txt` / `panic-*.txt`. Note per
+  reference `08-misc.md`: `DEBUG_INFO` (0x40) is only emitted by
+  DEBUG/NOOPT builds, so RELEASE logs carry WARN/ERROR (+ boot.efi log).
+  RELEASE `ocvalidate` 1.0.8 exit 0 on the local config. Not booted yet.

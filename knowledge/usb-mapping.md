@@ -1,6 +1,6 @@
 # USB mapping — ASUS ExpertBook B1402CBA
 
-- Last updated: 2026-12-15
+- Last updated: 2026-12-19
 - Status: Windows plug tests done (4 of 4 external ports); USB-C
   SuperSpeed capability + macOS mapping still pending
 
@@ -27,8 +27,33 @@ precondition.
 | Right USB-C (⚡ mark) | XHCI `PCI(1400)` `DEV_51ED`, `HS06` | At least USB 2.0 HS — iPhone (USB 2.0 device) enumerated HS06; SuperSpeed capability **unproven** (no SS device tested), not via TXHC | Verified (controller/path) 2026-12-15, iPhone `VID_05AC&PID_12A8` LocationPaths; speed SS-part Unknown |
 | Right USB-C (SS mark) | XHCI `PCI(1400)` `DEV_51ED`, `HS05` | At least USB 2.0 HS — iPhone (USB 2.0 device) enumerated HS05; SuperSpeed capability **unproven** (no SS device tested) | Verified (controller/HS path) 2026-12-15, iPhone `VID_05AC&PID_12A8` LocationPaths; SS-part Unknown |
 
+## Mapping kexts — do we need USBToolBox / UTBDefault?
+
+- `UTBDefault.kext` — **no, never in the final EFI.** It is a codeless helper
+  that attaches `USBToolBox.kext` to every PCIe USB controller so all ports
+  appear *before* mapping; the upstream README says to remove it once a map
+  exists. Useful only in a pre-map discovery install. (Reported:
+  USBToolBox/kext README, checked 2026-12-19.)
+- `USBToolBox.kext` — needed **only** when the map is the default `UTBMap.kext`
+  format. A native `USBMap.kext` (`AppleUSBHostMergeProperties`) needs no
+  companion kext, but it is SMBIOS-bound and untested on Tahoe. On Tahoe 26
+  use `USBToolBox.kext` **1.2.0+**: the Windows tool (0.2) writes only the old
+  `port`/`UsbConnector` keys, and 1.2.0 maps them to Tahoe's
+  `usb-port-number`/`usb-port-type`. (Reported: USBToolBox tool README +
+  OC-Little; kextcache guide updated 2026-11-18.)
+- Neither kext patches the 15-port limit. `XhciPortLimit` is `false` here and
+  is a stopgap at best on macOS 11.3+ (OC 1.0.7 only "improved" Tahoe
+  compatibility); OpenCore's own docs say avoid it. (Reported: Dortania Big
+  Sur known issues, OpenCore docs.)
+- Plan for this unit: boot first with **no USB kexts** (current config). Add a
+  map only if `ioreg`/Hackintool shows a missing or wrong-speed port, or an
+  internal device (webcam HS07, Bluetooth HS10) fails to attach. Building the
+  map from Windows still needs an SS-capable USB-C device — see Unknowns.
+
 ## Unknowns
 
+- [ ] Whether XHCI `8086:51ED` actually exceeds 15 ports (10 HS + SS seen);
+      if not, a map may be optional for basic function
 - [ ] SuperSpeed capability (and SS path/controller) of both USB-C
   ports — needs a USB 3.x USB-C device (drive, or SanDisk via
   USB 3.x-rated USB-A→USB-C adapter); iPhone tests prove HS paths only
@@ -36,6 +61,10 @@ precondition.
 
 ## log
 
+- 2026-12-19 — Answered "do we need USBToolBox + UTBDefault?": `UTBDefault`
+  no (discovery-only, must be removed after mapping); `USBToolBox.kext` only
+  with the default `UTBMap.kext` format, and 1.2.0+ on Tahoe; no USB kexts
+  needed to attempt first boot. Sources linked in the new section (Reported).
 - 2026-12-15 — Created from template. Left USB-A verified USB 2.0
   High-Speed on HS08 with SanDisk Cruzer Glide 3.0 (USB 3.0 drive
   fell back to HS-only; no SS08 path).
