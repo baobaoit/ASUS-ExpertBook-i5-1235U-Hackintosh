@@ -1,0 +1,26 @@
+# Troubleshooting — symptom → cause → fix
+
+Updated: 2026-12-20 · Status: 3 records (2 fixed, 1 not an EFI issue); first boot of current config pending
+
+## Now
+- Last real boot: 2026-12-19, DEBUG build, earlier config → **macOS Base System** reached, no panic [V boot logs `092231`, `092955`]
+- Open issues: none known. Next data: first boot of the current RELEASE config (logs on the EFI partition).
+- Format: `symptom → cause → fix · status · date`. Link from the affected topic; don't copy.
+
+## Details
+- **Hang right after `EXITBS:START` with HT on** → OpenCore 1.0.8 `ProvideCurrentCpuInfo` divide-by-zero (CPUID.1 EBX[23:16]=0x40 vs cores_per_package=128) → CPUID EBX[23:16]=0x80 in `Cpuid1Data/Mask` ([config-plist](config-plist.md)) · **fixed in config, not boot-tested** · 2026-12-19
+- **Auxiliary `OPENCORE` recovery entry fails** (`OCB: Unable to find any DMG`, `LoadImage failed - Unsupported`) → `com.apple.recovery.boot` on the USB lacks `BaseSystem.dmg` → USB content issue, not EFI; boot the macOS Base System entry · **not an EFI fault** · 2026-12-19
+- **Picker/keyboard language Russian** → Sample leftover `prev-lang:kbd=ru-RU:252` stored in NVRAM → set `en-US:0` and add the key to NVRAM Delete · **fixed in config, not boot-tested** · 2026-12-20
+
+Benign log noise (ignore): `OCPE: PeCoff has no SecDir`, `OCVAR: Locate emulated NVRAM protocol - Not Found`, `OCBP: Blessed file/folder is missing`, `OCAK: Patching invalid size`.
+
+Boot log `092955` (VT-d off) also showed `AppleIoMapper` patch `replace count - 1` and `AppleXcpmCfgLock` `EIST CFG Lock 1` → both kernel quirks apply.
+
+## Decisions
+- Don't retry: `ProvideCustomSlide=true` — log said "All slides are usable", so it was removed (2026-12-20).
+
+## Open
+- [ ] First boot of the current config: read `opencore-*.txt` / `panic-*.txt` and add records here.
+
+## Log
+- 2026-12-20 — Created from opencore-efi.md boot-log findings and HANDOFF.md.
