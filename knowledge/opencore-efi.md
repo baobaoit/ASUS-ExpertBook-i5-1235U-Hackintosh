@@ -1,0 +1,57 @@
+# OpenCore EFI — ASUS ExpertBook B1402CBA
+
+Updated: 2026-12-20 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config not booted yet
+
+## Now
+- OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
+- `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-20]
+- Last real boot (2026-12-19, DEBUG build, earlier config) reached **macOS Base System** → [troubleshooting](troubleshooting.md). Current config **not booted yet**.
+- File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
+- Committed `config.plist` has placeholder SMBIOS; real values only in the local copy (skip-worktree) [V]
+- Config values and why → [config-plist](config-plist.md); kexts → [kexts](kexts.md); SSDTs → [acpi-ssdts](acpi-ssdts.md)
+
+## Details
+**EFI layout (on disk 2026-12-20)**
+
+| Path | Contents |
+|---|---|
+| `EFI/BOOT/BOOTx64.efi` | 1.0.8 RELEASE |
+| `EFI/OC/OpenCore.efi` | 1.0.8 RELEASE |
+| `EFI/OC/ACPI/` | 9 SSDTs |
+| `EFI/OC/Drivers/` | `OpenRuntime`, `HfsPlus` (not OpenCorePkg), `Ps2KeyboardDxe` (needed with KeySupport), `ResetNvramEntry`, `FirmwareSettingsEntry` |
+| `EFI/OC/Tools/` | `OpenShell.efi` only (auxiliary, Space in picker) |
+| `EFI/OC/Kexts/` | 21 bundles |
+
+Never mix OpenCore versions between binaries, drivers and `ocvalidate`.
+
+**Validate:** `OpenCore-1.0.8-RELEASE\Utilities\ocvalidate\ocvalidate.exe EFI\OC\config.plist` → must exit 0. Also check parity: every `Kernel > Add`/ACPI/driver/tool entry exists on disk and nothing on disk is unlisted.
+
+**Logging:** `Target=65`, `DisplayLevel=2147483714`, `AppleDebug=true`, `ApplePanic=true`, `DisableWatchDog=true`, `SysReport=false`. RELEASE logs carry WARN/ERROR only (`DEBUG_INFO` needs a DEBUG build). `HaltLevel=0` must stay 0 with logging on. Set `Target=0` once stable.
+
+**Secrets (repo rule):** committed placeholders are the Sample values (`W00000000001`, `M0000000000000001`, `112233445566`, zero UUID). Real values were generated locally with `macserial -m MacBookPro16,2` and are never committed. Apple checkcoverage is not a requirement (user, 2026-12-18).
+
+To commit a `config.plist` change:
+1. Back up the local file to the scratchpad without printing it.
+2. Make a copy with the 4 secret values swapped for HEAD's placeholders.
+3. Verify the copy: `ocvalidate` exit 0, differs from local only in those 4 keys, no real value in it.
+4. `git update-index --no-skip-worktree EFI/OC/config.plist`, copy it in, commit.
+5. Restore the backup, `--skip-worktree` again, check the hash, delete the backup.
+
+**Local-only assets (git-ignored):** `OpenCore-1.0.8-RELEASE/`, `OpenCore-1.0.8-DEBUG/`, `ProperTree-master/`, `SSDTTime/`.
+
+## Decisions
+- RELEASE over DEBUG (2026-12-19): DEBUG served for the first boot logs; RELEASE + file logging is enough for now.
+- `PickerMode=Builtin`, no OpenCanopy while debugging.
+
+## Open
+- [ ] Copy `EFI/` (local real-SMBIOS config) to the installer USB and boot; read `opencore-*.txt` / `panic-*.txt`.
+- [ ] Whether the installer USB carries its own OpenCore EFI (confirm before first boot).
+
+## Log
+- 2026-12-20 — SimpleHDA + BTLEAdvFixup added; parity 25 Add (24 enabled) / 21 bundles / 9 ACPI / 5 drivers; ocvalidate exit 0. Local config only (skip-worktree).
+- 2026-12-20 — Restructured to token-lean layout; config values split into config-plist.md, boot logs into troubleshooting.md.
+- 2026-12-20 — Audit cleanup applied (see config-plist.md); ocvalidate exit 0; parity 23 Add / 19 bundles / 9 ACPI / 5 drivers / 1 tool.
+- 2026-12-19 — File logging enabled on RELEASE (`Target=65`).
+- 2026-12-19 — Converted DEBUG → RELEASE 1.0.8 (SHA256 parity).
+- 2026-12-18 — Config fully built; local SMBIOS generated, skip-worktree set.
+- 2026-12-15 — Skeleton from OpenCore 1.0.8 + same-version Sample.plist (commit `e88a3a3`).
