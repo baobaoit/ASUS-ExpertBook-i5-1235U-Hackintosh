@@ -12,8 +12,7 @@ Updated: 2026-12-20 · Status: 22 bundles / 26 `Kernel > Add` entries (25 enable
 - CPU: `CpuTopologyRebuild` 2.0.2 (pairs with `ProvideCurrentCpuInfo`); `RestrictEvents` 1.1.6 + `revcpu=1` for the CPU name in About This Mac (off by default on Intel) [R README]. Also needs ProcessorType `0x0F01` (was `0x0605` → still "Unknown") [V 2026-12-20 USB boot] → [troubleshooting](troubleshooting.md)
 - Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.1 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort [R user booted Recovery with it]. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi. Joins 2.4 + 5 GHz [V 2026-12-20 user test]
 - **Before every macOS update:** boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
-- Touchpad: `VoodooI2C` 2.9.1 with **patched Info.plist** for I2C `8086:51C5` [V patch diff; R works]. Static chain verified 2026-12-20: `TPD0` (`ASUF1300`, `_CID PNP0C50`) on `I2C4`=`51C5`; with XOSI `OSYS=0x07DF` → `_CRS` gives I2C + GpioInt (`TPDM=0`) → VoodooGPIO `INTC1055` → VoodooI2CHID `PNP0C50` [V DSDT.dsl:97762 + Info.plists]. Final proof only in macOS
-- Removed 2026-12-20: `ECEnabler` (no EC-space fields, see [acpi-ssdts](acpi-ssdts.md))
+- Touchpad: `VoodooI2C` + `VoodooI2CHID` from **upstream master CI `f8371ef3`** (labelled 2.9.1). Release 2.9.1 lacks the `VoodooGPIOTigerLakeLP` class → no trackpad ([troubleshooting](troubleshooting.md)). Master has it and matches `51C5` natively. Chain: `TPD0`→XOSI GpioInt→VoodooGPIO `INTC1055`→VoodooI2CHID → `VoodooInput` [V 2026-12-20 USB boot, macOS 26.7.4 ioreg + user: trackpad works]
 
 ## Details
 Load order (all `Arch=Any`; Min/MaxKernel empty unless shown; exact values in `EFI/OC/config.plist`):
@@ -34,9 +33,9 @@ Load order (all `Arch=Any`; Min/MaxKernel empty unless shown; exact values in `E
 | 14 | IntelMausi | 1.0.8 | I219-V Ethernet (install fallback) |
 | 15–16 | VoodooPS2Controller + PlugIns/VoodooPS2Keyboard | 2.3.7 | keyboard only |
 | 17 | VoodooI2C/PlugIns/VoodooI2CServices | 1.0 | before GPIO/I2C |
-| 18 | VoodooI2C/PlugIns/VoodooGPIO | 1.1 | `TigerLakeLP` matches `INTC1055` |
-| 19 | VoodooI2C | 2.9.1 | patched |
-| 20 | VoodooI2C/PlugIns/VoodooInput | 1.1.6 | only one VoodooInput enabled |
+| 18 | VoodooI2C/PlugIns/VoodooGPIO | 1.1 (master) | `TigerLakeLP` matches `INTC1055` |
+| 19 | VoodooI2C | 2.9.1 (master `f8371ef3`) | stock, matches `51C5` |
+| 20 | VoodooI2C/PlugIns/VoodooInput | 1.1.7 | only one VoodooInput enabled |
 | 21 | VoodooI2CHID | 1.0 | `ASUF1300` |
 | 22 | IntelBluetoothFirmware | 2.4.0 | |
 | 23 | IntelBTPatcher | 2.4.0 | **Enabled=false** (rollback only) |
@@ -46,25 +45,26 @@ Load order (all `Arch=Any`; Min/MaxKernel empty unless shown; exact values in `E
 
 **ForbiddenItlwm:** fork of laobamac AirportItlwm on Apple's native WCL stack; AX201 `0x51f08086` is in its `IOPCIMatch` [V Info.plist]. Last in order per upstream `docs/INSTALL.md`. BTLEAdvFixup must be the same release's Tahoe build (patterns are per macOS build). Optional later: `-itlwmwpa3` (WPA3-only), `-btleadvlocalkeys -btleadvirklist` (Instant Hotspot). Rollback to Wi-Fi-only: disable BTLEAdvFixup, remove `-btleadv`, re-enable IntelBTPatcher. Links system `IOSkywalkFamily` — do **not** inject legacy IOSkywalk/IO80211FamilyLegacy or apply OCLP wireless patches. Never load with `itlwm` or `AirportItlwm`.
 
-**VoodooI2C patch:** stock 2.9.1 lacks `8086:51C5`. Added one personality `VoodooI2CPCIAlderLakeController` (`IOClass=VoodooI2CPCIController`, `IOProbeScore=9999`, `IOPCIMatch=0x51e88086&0xFFFCFFFF 0x51c58086 0x7acc8086&0xFFFCFFFF 0x54e88086&0xFFFCFFFF`); nothing else changed [V 2026-12-18 plistlib]. Re-apply after any VoodooI2C update.
+**VoodooI2C source:** `gh run download 49455138626 -R VoodooI2C/VoodooI2C` → `Release/VoodooI2C-2.9.1-RELEASE.zip` (artifacts expire; else build master). Don't revert to release 2.9.1. No local patches.
 
 ## Decisions
 - Excluded: WhateverGreen (conflicts), SMCSuperIO (desktop Super I/O chip; laptop fans/sensors are behind the EC, nothing to attach)/SMCDellSensors, IntelBluetoothInjector (obsolete), BrcmPatchRAM (Broadcom), HibernationFixup/FeatureUnlock/CPUFriend (not needed), UTBMap/USBToolBox (until mapped, [usb-mapping](usb-mapping.md)).
 - Don't copy same-model fork items: `-wex-*`, `-s0ix*`, `IOAudioHDA`, `TGLDmic`, patched WhateverXe fork, `AMFIPass`, `amfi=0x80`, `debug=0x100`.
-- ECEnabler removed (2026-12-20) — re-add only if battery status fails.
+- ECEnabler removed (2026-12-20; no EC-space fields, [acpi-ssdts](acpi-ssdts.md)) — re-add only if battery status fails.
 - RestrictEvents back (2026-12-20) only for the CPU name; add `revpatch=sbvmm` too if OTA updates aren't offered.
 - Wi-Fi fallbacks if no interface: try `DisableIoMapper=false` first, then laobamac AirportItlwm 2.4.0 (local staging), then stock `itlwm` 2.3.0 + HeliPort after install.
 - Touchpad fallback if HID won't attach: `-vi2c-force-polling`, then Movesxml VoodooI2C fork.
-- OpCore Simplify picks we skip on purpose [R its source 2026-12-20]: `AMFIPass` mod (outdated vs WhateverXe docs), `ForgedInvariant` (blanket rule for every ASUS laptop since 2024-10 with no stated reason; this CPU has invariant TSC → same rule as CpuTscSync, add only on "Non-monotonic time"/wake panics; its license also forbids AI-assisted use), `SMCLightSensor` (no real ALS; SSDT-ALS0 is a fake), `UTBDefault` (temporary all-ports map; use only if ports are missing before mapping), `ctrsmt=full` (only changes System Information to show P-cores; default topology preferred per CpuTopologyRebuild README). It does not patch VoodooI2C for `51C5` (uses `-vi2c-force-polling` instead).
+- OpCore Simplify picks we skip on purpose [R its source 2026-12-20]: `AMFIPass` mod (outdated vs WhateverXe docs), `ForgedInvariant` (blanket rule for every ASUS laptop since 2024-10 with no stated reason; this CPU has invariant TSC → same rule as CpuTscSync, add only on "Non-monotonic time"/wake panics; its license also forbids AI-assisted use), `SMCLightSensor` (no real ALS; SSDT-ALS0 is a fake), `UTBDefault` (temporary all-ports map; use only if ports are missing before mapping), `ctrsmt=full` (only changes System Information to show P-cores; default topology preferred per CpuTopologyRebuild README).
 - `-btlfxboardid` (BlueToolFixup, macOS 14+) not set; try it if Bluetooth stays off with MacBookPro16,2.
 
 ## Open
 - [ ] Boot test: load order, AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), WhateverXe + pkg.
-- [ ] Touchpad attach; NVMeFix with Micron 2400.
+- [ ] NVMeFix with Micron 2400.
 - [ ] Audio: `ioreg` `SimpleHDAALCProvider`=AppleALC id, `SimpleHDAState`; speakers/headphones on layout 41 (SimpleHDA real-hardware playback still unverified upstream).
 - [ ] Bluetooth on + `BTLEAdvHookRouted=1`; AirDrop on 26.7.x (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
+- 2026-12-20 — Trackpad fix: VoodooI2C + HID → master CI `f8371ef3`, plist patch dropped. Config unchanged. Verified on USB boot (ioreg chain + user).
 - 2026-12-20 — RestrictEvents 1.1.6 re-added (after CpuTopologyRebuild) + `revcpu=1` for "Unknown" CPU in About This Mac. 22/26, ocvalidate exit 0.
 - 2026-12-20 — User test: ForbiddenItlwm joins 2.4 + 5 GHz; Wi-Fi open item closed.
 - 2026-12-20 — Added SimpleHDA 1.0.3 + BTLEAdvFixup 0.9.14 Tahoe (sha256 match), disabled IntelBTPatcher, `-btleadv`, BT NVRAM keys. 21/25, ocvalidate exit 0.
