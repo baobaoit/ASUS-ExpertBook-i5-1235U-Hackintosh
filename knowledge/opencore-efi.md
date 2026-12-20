@@ -48,6 +48,7 @@ To commit a `config.plist` change:
 - [ ] Whether the installer USB carries its own OpenCore EFI (confirm before first boot).
 
 ## Log
+- 2026-12-20 — USB `/Volumes/OPENCORE/EFI` updated (RestrictEvents + `revcpu=1`): config byte-identical to local, ocvalidate exit 0, 26 entries on disk, SMBIOS unchanged; extra `OC/Resources/` on USB kept. Pre-change backup `~/OC-backups/EFI-usb-2026-12-20/` (real SMBIOS, never commit).
 - 2026-12-20 — SimpleHDA + BTLEAdvFixup added; parity 25 Add (24 enabled) / 21 bundles / 9 ACPI / 5 drivers; ocvalidate exit 0. Local config only (skip-worktree).
 - 2026-12-20 — Restructured to token-lean layout; config values split into config-plist.md, boot logs into troubleshooting.md.
 - 2026-12-20 — Audit cleanup applied (see config-plist.md); ocvalidate exit 0; parity 23 Add / 19 bundles / 9 ACPI / 5 drivers / 1 tool.
