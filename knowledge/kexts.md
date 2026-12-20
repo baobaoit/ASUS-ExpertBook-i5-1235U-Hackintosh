@@ -10,7 +10,7 @@ Updated: 2026-12-20 · Status: 21 bundles / 25 `Kernel > Add` entries (24 enable
 - Audio: `AppleALC` (layout 41) + `SimpleHDA` 1.0.3 (laobamac), which restores AppleHDA removed in Tahoe; with external AppleALC it runs in cooperation mode (AppleALC patches, SimpleHDA restores the stack). Needs `DisableLinkeditJettison=true` ✓ [R README]. Optional `SimpleHDA-HAL-1.0.3.pkg` inside macOS for AppleHDA controls; fallback `-shdavd` (generic backend)
 - Bluetooth: `IntelBluetoothFirmware` 2.4.0 + `BlueToolFixup` + `BTLEAdvFixup` 0.9.14 Tahoe (ForbiddenItlwm 0.8.0-alpha.1 release) + `-btleadv`; IntelBTPatcher disabled (same hook → Lilu panic); NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` (BrcmPatchRAM README: required for Intel BT) [R upstream INSTALL.md]
 - CPU: `CpuTopologyRebuild` 2.0.2 (pairs with `ProvideCurrentCpuInfo`)
-- Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.1 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort [R user booted Recovery with it]. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi
+- Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.1 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort [R user booted Recovery with it]. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi. Joins 2.4 + 5 GHz [V 2026-12-20 user test]
 - **Before every macOS update:** boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
 - Touchpad: `VoodooI2C` 2.9.1 with **patched Info.plist** for I2C `8086:51C5` [V patch diff; R works]. Static chain verified 2026-12-20: `TPD0` (`ASUF1300`, `_CID PNP0C50`) on `I2C4`=`51C5`; with XOSI `OSYS=0x07DF` → `_CRS` gives I2C + GpioInt (`TPDM=0`) → VoodooGPIO `INTC1055` → VoodooI2CHID `PNP0C50` [V DSDT.dsl:97762 + Info.plists]. Final proof only in macOS
 - Removed 2026-12-20: `ECEnabler` (no EC-space fields, see [acpi-ssdts](acpi-ssdts.md)), `RestrictEvents` (no-op on Intel + MBP16,2)
@@ -59,12 +59,12 @@ Load order (all `Arch=Any`; Min/MaxKernel empty unless shown; exact values in `E
 
 ## Open
 - [ ] Boot test: load order, AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), WhateverXe + pkg.
-- [ ] ForbiddenItlwm joins Wi-Fi from Recovery/Installer with this EFI (2.4/5 GHz).
 - [ ] Touchpad attach; NVMeFix with Micron 2400.
 - [ ] Audio: `ioreg` `SimpleHDAALCProvider`=AppleALC id, `SimpleHDAState`; speakers/headphones on layout 41 (SimpleHDA real-hardware playback still unverified upstream).
 - [ ] Bluetooth on + `BTLEAdvHookRouted=1`; AirDrop on 26.7.x (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
+- 2026-12-20 — User test: ForbiddenItlwm joins 2.4 + 5 GHz; Wi-Fi open item closed.
 - 2026-12-20 — Added SimpleHDA 1.0.3 + BTLEAdvFixup 0.9.14 Tahoe (sha256 match), disabled IntelBTPatcher, `-btleadv`, BT NVRAM keys. 21/25, ocvalidate exit 0.
 - 2026-12-20 — Cross-checked against OpCore Simplify source: 2 open gaps (SimpleHDA, BT NVRAM keys); rest matches or is a recorded decision. Disk parity re-verified (23 entries, 0 missing).
 - 2026-12-20 — Restructured to token-lean layout (61 lines, no split needed); upstream archive SHA256 table dropped (local staging only; see git history).
