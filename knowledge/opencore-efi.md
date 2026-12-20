@@ -17,10 +17,10 @@ Updated: 2026-12-20 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current
 |---|---|
 | `EFI/BOOT/BOOTx64.efi` | 1.0.8 RELEASE |
 | `EFI/OC/OpenCore.efi` | 1.0.8 RELEASE |
-| `EFI/OC/ACPI/` | 9 SSDTs |
+| `EFI/OC/ACPI/` | 9 SSDTs (8 enabled; USB-Reset = fallback) |
 | `EFI/OC/Drivers/` | `OpenRuntime`, `HfsPlus` (not OpenCorePkg), `Ps2KeyboardDxe` (needed with KeySupport), `ResetNvramEntry`, `FirmwareSettingsEntry` |
 | `EFI/OC/Tools/` | `OpenShell.efi` only (auxiliary, Space in picker) |
-| `EFI/OC/Kexts/` | 22 bundles |
+| `EFI/OC/Kexts/` | 24 bundles |
 
 Never mix OpenCore versions between binaries, drivers and `ocvalidate`.
 
@@ -37,6 +37,8 @@ To commit a `config.plist` change:
 4. `git update-index --no-skip-worktree EFI/OC/config.plist`, copy it in, commit.
 5. Restore the backup, `--skip-worktree` again, check the hash, delete the backup.
 
+Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/OC/config.plist`, then `git update-index --cacheinfo 100644,$(git hash-object -w <copy>),EFI/OC/config.plist`; the worktree is never touched. This **clears skip-worktree** — re-run `git update-index --skip-worktree EFI/OC/config.plist` and confirm `S` in `git ls-files -v` [V 2026-12-20].
+
 **Local-only assets (git-ignored):** `OpenCore-1.0.8-RELEASE/`, `OpenCore-1.0.8-DEBUG/`, `ProperTree-master/`, `SSDTTime/`. Absent from the working copy on 2026-12-20; get `ocvalidate` from the 1.0.8 release zip (`gh release download 1.0.8 -R acidanthera/OpenCorePkg`).
 
 ## Decisions
@@ -48,6 +50,7 @@ To commit a `config.plist` change:
 - [ ] Whether the installer USB carries its own OpenCore EFI (confirm before first boot).
 
 ## Log
+- 2026-12-20 — USBToolBox + UTBMap added, SSDT-USB-Reset disabled; parity 28 Add (27 enabled) / 24 bundles / 9 ACPI (8 enabled); ocvalidate exit 0 on local + committed copy. Not copied to USB/internal EFI yet.
 - 2026-12-20 — Internal SSD EFI (`/Volumes/SYSTEM`; `disk1s1` when booted from USB — disk numbers shift, check `diskutil info`) synced: VoodooI2C + VoodooI2CHID master `f8371ef3`, `ProvideCustomSlide`/`EnableSafeModeSlide`=true. Only diff vs local: `Target=3`. ocvalidate 1.0.8 exit 0. Backup `~/OC-backups/EFI-internal-2026-12-20-pre-trackpad/` (real SMBIOS, never commit). Not boot-tested from internal yet.
 - 2026-12-20 — USB `/Volumes/OPENCORE/EFI` got VoodooI2C + VoodooI2CHID master CI `f8371ef3` (trackpad fix, [kexts](kexts.md)); bundles identical to local, config unchanged. USB boot test passed (trackpad works).
 - 2026-12-20 — Internal SSD EFI (`disk0s1`, `/Volumes/SYSTEM/EFI/OC`) synced from USB: added `RestrictEvents.kext` + USB `config.plist`, then `Misc > Debug > Target` set back to 3 (USB keeps 65). Only diff vs USB: `Target`. SMBIOS unchanged, ocvalidate 1.0.8 exit 0. `Boot/`, `Microsoft/`, `Resources/` untouched. Backup `~/OC-backups/EFI-internal-2026-12-20-pre-restrictevents/` (real SMBIOS, never commit). Not boot-tested from internal yet.
@@ -57,4 +60,3 @@ To commit a `config.plist` change:
 - 2026-12-20 — Restructured to token-lean layout; config values split into config-plist.md, boot logs into troubleshooting.md.
 - 2026-12-20 — Audit cleanup applied (see config-plist.md); ocvalidate exit 0; parity 23 Add / 19 bundles / 9 ACPI / 5 drivers / 1 tool.
 - 2026-12-19 — File logging enabled on RELEASE (`Target=65`).
-- 2026-12-19 — Converted DEBUG → RELEASE 1.0.8 (SHA256 parity).

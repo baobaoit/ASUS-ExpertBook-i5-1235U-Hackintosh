@@ -1,9 +1,10 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-20 · Status: 22 bundles / 26 `Kernel > Add` entries (25 enabled), ocvalidate clean; untested in macOS
+Updated: 2026-12-20 · Status: 24 bundles / 28 `Kernel > Add` entries (27 enabled), ocvalidate clean; USB map untested in macOS
 
 ## Now
-- 22 top-level bundles in `EFI/OC/Kexts/`, 26 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-20 config.plist + ocvalidate]
+- 24 top-level bundles in `EFI/OC/Kexts/`, 28 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-20 config.plist + ocvalidate]
+- USB: `USBToolBox` 1.2.0 (Tahoe "WIP") + codeless `UTBMap`; SSDT-USB-Reset off = fallback → [usb-mapping](usb-mapping.md)
 - All from official upstream releases (2026-12-18; SimpleHDA + BTLEAdvFixup 2026-12-20) [R release metadata]
 - Graphics: `WhateverXe` 0.9.0 — **never load WhateverGreen with it**; needs `WhateverXe-Graphics-0.4.6.pkg` installed inside macOS
 - AMFI kept on via `AMFIAnchor` 0.1.2 + codeless `AMFIAnchorInjector` — the method WhateverXe 0.9.0 / Graphics 0.4.6 READMEs require; AMFIPass 1.4.1 Mod is the old path ("remove its entry") [R READMEs 2026-12-20]
@@ -37,18 +38,20 @@ Load order (all `Arch=Any`; Min/MaxKernel empty unless shown; exact values in `E
 | 19 | VoodooI2C | 2.9.1 (master `f8371ef3`) | stock, matches `51C5` |
 | 20 | VoodooI2C/PlugIns/VoodooInput | 1.1.7 | only one VoodooInput enabled |
 | 21 | VoodooI2CHID | 1.0 | `ASUF1300` |
-| 22 | IntelBluetoothFirmware | 2.4.0 | |
-| 23 | IntelBTPatcher | 2.4.0 | **Enabled=false** (rollback only) |
-| 24 | BlueToolFixup | 2.7.2 | Min 21.0.0 (upstream tested 2.7.3) |
-| 25 | BTLEAdvFixup | 0.9.14 Tahoe | Min 25.0.0, Max 25.99.99; after BlueToolFixup |
-| 26 | ForbiddenItlwm | 0.8.0 | Min 25.0.0, Max 25.99.99 |
+| 22 | USBToolBox | 1.2.0 | USB map driver, "Tahoe WIP"; before UTBMap |
+| 23 | UTBMap | 1.1 | codeless, `ExecutablePath=""`; owner-built map |
+| 24 | IntelBluetoothFirmware | 2.4.0 | |
+| 25 | IntelBTPatcher | 2.4.0 | **Enabled=false** (rollback only) |
+| 26 | BlueToolFixup | 2.7.2 | Min 21.0.0 (upstream tested 2.7.3) |
+| 27 | BTLEAdvFixup | 0.9.14 Tahoe | Min 25.0.0, Max 25.99.99; after BlueToolFixup |
+| 28 | ForbiddenItlwm | 0.8.0 | Min 25.0.0, Max 25.99.99 |
 
 **ForbiddenItlwm:** fork of laobamac AirportItlwm on Apple's native WCL stack; AX201 `0x51f08086` is in its `IOPCIMatch` [V Info.plist]. Last in order per upstream `docs/INSTALL.md`. BTLEAdvFixup must be the same release's Tahoe build (patterns are per macOS build). Optional later: `-itlwmwpa3` (WPA3-only), `-btleadvlocalkeys -btleadvirklist` (Instant Hotspot). Rollback to Wi-Fi-only: disable BTLEAdvFixup, remove `-btleadv`, re-enable IntelBTPatcher. Links system `IOSkywalkFamily` — do **not** inject legacy IOSkywalk/IO80211FamilyLegacy or apply OCLP wireless patches. Never load with `itlwm` or `AirportItlwm`.
 
 **VoodooI2C source:** `gh run download 49455138626 -R VoodooI2C/VoodooI2C` → `Release/VoodooI2C-2.9.1-RELEASE.zip` (artifacts expire; else build master). Don't revert to release 2.9.1. No local patches.
 
 ## Decisions
-- Excluded: WhateverGreen (conflicts), SMCSuperIO (desktop Super I/O chip; laptop fans/sensors are behind the EC, nothing to attach)/SMCDellSensors, IntelBluetoothInjector (obsolete), BrcmPatchRAM (Broadcom), HibernationFixup/FeatureUnlock/CPUFriend (not needed), UTBMap/USBToolBox (until mapped, [usb-mapping](usb-mapping.md)).
+- Excluded: WhateverGreen (conflicts), SMCSuperIO (desktop Super I/O chip; laptop fans/sensors are behind the EC, nothing to attach)/SMCDellSensors, IntelBluetoothInjector (obsolete), BrcmPatchRAM (Broadcom), HibernationFixup/FeatureUnlock/CPUFriend (not needed), UTBDefault (discovery-only; conflicts with UTBMap).
 - Don't copy same-model fork items: `-wex-*`, `-s0ix*`, `IOAudioHDA`, `TGLDmic`, patched WhateverXe fork, `AMFIPass`, `amfi=0x80`, `debug=0x100`.
 - ECEnabler removed (2026-12-20; no EC-space fields, [acpi-ssdts](acpi-ssdts.md)) — re-add only if battery status fails.
 - RestrictEvents back (2026-12-20) only for the CPU name; add `revpatch=sbvmm` too if OTA updates aren't offered.
@@ -64,11 +67,11 @@ Load order (all `Arch=Any`; Min/MaxKernel empty unless shown; exact values in `E
 - [ ] Bluetooth on + `BTLEAdvHookRouted=1`; AirDrop on 26.7.x (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
-- 2026-12-20 — Trackpad fix: VoodooI2C + HID → master CI `f8371ef3`, plist patch dropped. Config unchanged. Verified on USB boot (ioreg chain + user).
-- 2026-12-20 — RestrictEvents 1.1.6 re-added (after CpuTopologyRebuild) + `revcpu=1` for "Unknown" CPU in About This Mac. 22/26, ocvalidate exit 0.
+- 2026-12-20 — Added USBToolBox 1.2.0 + UTBMap (sha256 match), SSDT-USB-Reset off. 24/28, ocvalidate exit 0.
+- 2026-12-20 — VoodooI2C + HID → master CI `f8371ef3`; trackpad verified on USB boot.
+- 2026-12-20 — RestrictEvents 1.1.6 + `revcpu=1` re-added. 22/26.
 - 2026-12-20 — User test: ForbiddenItlwm joins 2.4 + 5 GHz; Wi-Fi open item closed.
-- 2026-12-20 — Added SimpleHDA 1.0.3 + BTLEAdvFixup 0.9.14 Tahoe (sha256 match), disabled IntelBTPatcher, `-btleadv`, BT NVRAM keys. 21/25, ocvalidate exit 0.
-- 2026-12-20 — Cross-checked vs OpCore Simplify source; parity re-verified.
-- 2026-12-20 — ECEnabler + RestrictEvents removed; ForbiddenItlwm moved to last. 19/23, ocvalidate exit 0, parity verified.
+- 2026-12-20 — Added SimpleHDA + BTLEAdvFixup, IntelBTPatcher off, BT NVRAM keys. 21/25.
+- 2026-12-20 — ECEnabler + RestrictEvents removed; ForbiddenItlwm last. 19/23.
 - 2026-12-18 — AirportItlwm 2.4.0 replaced by ForbiddenItlwm per user.
-- 2026-12-18 — Created: upstream bundles copied, VoodooI2C patched, ocvalidate exit 0.
+- 2026-12-18 — Created from upstream bundles.
