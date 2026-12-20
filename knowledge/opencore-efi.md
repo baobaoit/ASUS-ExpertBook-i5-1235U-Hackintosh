@@ -48,13 +48,13 @@ To commit a `config.plist` change:
 - [ ] Whether the installer USB carries its own OpenCore EFI (confirm before first boot).
 
 ## Log
+- 2026-12-20 — Internal SSD EFI (`/Volumes/SYSTEM`; `disk1s1` when booted from USB — disk numbers shift, check `diskutil info`) synced: VoodooI2C + VoodooI2CHID master `f8371ef3`, `ProvideCustomSlide`/`EnableSafeModeSlide`=true. Only diff vs local: `Target=3`. ocvalidate 1.0.8 exit 0. Backup `~/OC-backups/EFI-internal-2026-12-20-pre-trackpad/` (real SMBIOS, never commit). Not boot-tested from internal yet.
+- 2026-12-20 — USB `/Volumes/OPENCORE/EFI` got VoodooI2C + VoodooI2CHID master CI `f8371ef3` (trackpad fix, [kexts](kexts.md)); bundles identical to local, config unchanged. USB boot test passed (trackpad works).
 - 2026-12-20 — Internal SSD EFI (`disk0s1`, `/Volumes/SYSTEM/EFI/OC`) synced from USB: added `RestrictEvents.kext` + USB `config.plist`, then `Misc > Debug > Target` set back to 3 (USB keeps 65). Only diff vs USB: `Target`. SMBIOS unchanged, ocvalidate 1.0.8 exit 0. `Boot/`, `Microsoft/`, `Resources/` untouched. Backup `~/OC-backups/EFI-internal-2026-12-20-pre-restrictevents/` (real SMBIOS, never commit). Not boot-tested from internal yet.
-- 2026-12-20 — USB config updated (`ProcessorType=0x0F01`, ResetNvramEntry `--preserve-boot`): byte-identical to local, ocvalidate exit 0. Pre-change backup `~/OC-backups/config-usb-2026-12-20-pre-proctype.plist` (real SMBIOS, never commit). macOS 26.7.4 is installed and boots from this USB.
-- 2026-12-20 — USB `/Volumes/OPENCORE/EFI` updated (RestrictEvents + `revcpu=1`): config byte-identical to local, ocvalidate exit 0, 26 entries on disk, SMBIOS unchanged; extra `OC/Resources/` on USB kept. Pre-change backup `~/OC-backups/EFI-usb-2026-12-20/` (real SMBIOS, never commit).
+- 2026-12-20 — USB config updated (`ProcessorType=0x0F01`, ResetNvramEntry `--preserve-boot`): byte-identical to local, ocvalidate exit 0. macOS 26.7.4 is installed and boots from this USB.
+- 2026-12-20 — USB `/Volumes/OPENCORE/EFI` updated (RestrictEvents + `revcpu=1`): config byte-identical to local, ocvalidate exit 0, 26 entries on disk, SMBIOS unchanged; extra `OC/Resources/` on USB kept.
 - 2026-12-20 — SimpleHDA + BTLEAdvFixup added; parity 25 Add (24 enabled) / 21 bundles / 9 ACPI / 5 drivers; ocvalidate exit 0. Local config only (skip-worktree).
 - 2026-12-20 — Restructured to token-lean layout; config values split into config-plist.md, boot logs into troubleshooting.md.
 - 2026-12-20 — Audit cleanup applied (see config-plist.md); ocvalidate exit 0; parity 23 Add / 19 bundles / 9 ACPI / 5 drivers / 1 tool.
 - 2026-12-19 — File logging enabled on RELEASE (`Target=65`).
 - 2026-12-19 — Converted DEBUG → RELEASE 1.0.8 (SHA256 parity).
-- 2026-12-18 — Config fully built; local SMBIOS generated, skip-worktree set.
-- 2026-12-15 — Skeleton from OpenCore 1.0.8 + same-version Sample.plist (commit `e88a3a3`).
