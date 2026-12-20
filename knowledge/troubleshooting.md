@@ -12,6 +12,10 @@ Updated: 2026-12-20 · Status: 3 records (2 fixed, 1 not an EFI issue); first bo
 - **Auxiliary `OPENCORE` recovery entry fails** (`OCB: Unable to find any DMG`, `LoadImage failed - Unsupported`) → `com.apple.recovery.boot` on the USB lacks `BaseSystem.dmg` → USB content issue, not EFI; boot the macOS Base System entry · **not an EFI fault** · 2026-12-19
 - **Picker/keyboard language Russian** → Sample leftover `prev-lang:kbd=ru-RU:252` stored in NVRAM → set `en-US:0` and add the key to NVRAM Delete · **fixed in config, not boot-tested** · 2026-12-20
 
+- **About This Mac "Processor: Unknown" with RestrictEvents + `revcpu=1` loaded** → SMBIOS ProcessorType auto `0x0605`; RestrictEvents needs `0x0F01` (10 cores) → `ProcessorType=3841` ([config-plist](config-plist.md)) · **fixed** [V 2026-12-20 user booted macOS 26.7.4 from USB: About This Mac shows the CPU] · 2026-12-20
+- **Windows-added OpenCore boot entry gone after Reset NVRAM** → ResetNvramEntry clears BIOS boot options unless `--preserve-boot` → argument added; re-add the entry once (bcdedit/BIOS) · 2026-12-20
+- **`opencore-*.txt` has only `AAPL:` (boot.efi) lines** → RELEASE logs WARN/ERROR only; no OC lines means no OC warnings · normal · 2026-12-20
+
 Benign log noise (ignore): `OCPE: PeCoff has no SecDir`, `OCVAR: Locate emulated NVRAM protocol - Not Found`, `OCBP: Blessed file/folder is missing`, `OCAK: Patching invalid size`.
 
 Boot log `092955` (VT-d off) also showed `AppleIoMapper` patch `replace count - 1` and `AppleXcpmCfgLock` `EIST CFG Lock 1` → both kernel quirks apply.
@@ -23,4 +27,5 @@ Boot log `092955` (VT-d off) also showed `AppleIoMapper` patch `replace count - 
 - [ ] First boot of the current config: read `opencore-*.txt` / `panic-*.txt` and add records here.
 
 ## Log
+- 2026-12-20 — CPU-name, boot-entry, and RELEASE-log records added from log `083429` + live macOS 26.7.4.
 - 2026-12-20 — Created from opencore-efi.md boot-log findings and HANDOFF.md.
