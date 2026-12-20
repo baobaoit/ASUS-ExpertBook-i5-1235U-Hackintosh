@@ -16,7 +16,7 @@ OpenCore 1.0.8 EFI that boots and installs macOS Tahoe 26 (Comet Lake CPUID spoo
 1. Copy `EFI/` (local config) to the installer USB, boot, read `opencore-*.txt` / `panic-*.txt`; record results in [troubleshooting](knowledge/troubleshooting.md).
 2. Install from the 26.6 USB, update to 26.7.x (**boot without `-btleadv` for every update**), install WhateverXe-Graphics pkg (+ optional SimpleHDA HAL pkg), then test the open items in [kexts](knowledge/kexts.md) (WhateverXe pkg, AMFIAnchor, touchpad, audio, BT, Wi-Fi, battery) and brightness/sleep.
 3. Build the USB map if needed → [usb-mapping](knowledge/usb-mapping.md).
-4. Post-install options: RestrictEvents + `revpatch=sbvmm`, `DisableIoMapper=false` test, `Target=0` → [config-plist](knowledge/config-plist.md).
+4. Post-install options: `revpatch=sbvmm` (RestrictEvents already loaded), `DisableIoMapper=false` test, `Target=0` → [config-plist](knowledge/config-plist.md).
 
 ## Open decisions
 - macOS version: install from the 26.6 USB (unaccelerated; WhateverXe needs 26.7+) then update, or fetch a fresh recovery with `macrecovery` → [compatibility](knowledge/compatibility.md)

@@ -20,7 +20,7 @@ Updated: 2026-12-20 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current
 | `EFI/OC/ACPI/` | 9 SSDTs |
 | `EFI/OC/Drivers/` | `OpenRuntime`, `HfsPlus` (not OpenCorePkg), `Ps2KeyboardDxe` (needed with KeySupport), `ResetNvramEntry`, `FirmwareSettingsEntry` |
 | `EFI/OC/Tools/` | `OpenShell.efi` only (auxiliary, Space in picker) |
-| `EFI/OC/Kexts/` | 21 bundles |
+| `EFI/OC/Kexts/` | 22 bundles |
 
 Never mix OpenCore versions between binaries, drivers and `ocvalidate`.
 

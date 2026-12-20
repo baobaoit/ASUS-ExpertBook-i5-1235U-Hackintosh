@@ -9,7 +9,7 @@ Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 - Kernel > Patch: only `force HT enabled for Sequoia or later`
 - SMBIOS `MacBookPro16,2`, `UpdateSMBIOSMode=Create`, `CustomSMBIOSGuid=false`
 - `SecureBootModel=Disabled`, `HaltLevel=0`, `ScanPolicy=0`, `AllowSetDefault=true`
-- boot-args `-v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt -btleadv`; `csr-active-config=03080000`; `prev-lang:kbd=en-US:0`; BT NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` ([kexts](kexts.md))
+- boot-args `-v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt -btleadv revcpu=1` (`revcpu=1` → RestrictEvents CPU name, [kexts](kexts.md)); `csr-active-config=03080000`; `prev-lang:kbd=en-US:0`; BT NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` ([kexts](kexts.md))
 - iGPU `Pci(0x2,0x0)`: `framebuffer-patch-enable=01000000`, `framebuffer-stolenmem=0000C003`; audio `Pci(0x1F,0x3)`: `layout-id=29000000` (41)
 - Booter: `ProvideCustomSlide=false`, `EnableSafeModeSlide=false`, `SetupVirtualMap=true`, `DevirtualiseMmio=false`, `FixupAppleEfiImages=true`
 
@@ -42,6 +42,7 @@ Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 - [ ] Whether the 60 MB DVMT stolenmem fallback is needed on this unit.
 
 ## Log
+- 2026-12-20 — `revcpu=1` added (RestrictEvents CPU name); ocvalidate exit 0.
 - 2026-12-20 — `-btleadv` + BT NVRAM keys added (SimpleHDA/BTLEAdvFixup change); ocvalidate exit 0.
 - 2026-12-20 — Cross-checked against OpCore Simplify source; ocvalidate 1.0.8 still exit 0, no value changes.
 - 2026-12-20 — Created by splitting opencore-efi.md; values re-read from config.plist (CPUID EBX fix confirmed on disk).
