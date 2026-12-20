@@ -1,15 +1,16 @@
 # config.plist values — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-20 · Status: set and ocvalidate-clean; current values not booted yet
+Updated: 2026-12-20 · Status: set and ocvalidate-clean; macOS 26.7.4 boots from the USB
 
 ## Now
 Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 - CPUID: `Cpuid1Data=55060a00000080000000000000000000`, `Cpuid1Mask=ffffffff0000ff000000000000000000` → EAX Comet Lake `0x000A0655` + EBX[23:16]=0x80 (HT-on fix, see Details)
 - `ProvideCurrentCpuInfo=true`, `AppleXcpmCfgLock=true`, `DisableIoMapper=true`
 - Kernel > Patch: only `force HT enabled for Sequoia or later`
-- SMBIOS `MacBookPro16,2`, `UpdateSMBIOSMode=Create`, `CustomSMBIOSGuid=false`
+- SMBIOS `MacBookPro16,2`, `UpdateSMBIOSMode=Create`, `CustomSMBIOSGuid=false`, `Generic > ProcessorType=3841` (`0x0F01`; auto gave `0x0605`, RestrictEvents needs `0x0F01` for 8+ cores, see [kexts](kexts.md))
 - `SecureBootModel=Disabled`, `HaltLevel=0`, `ScanPolicy=0`, `AllowSetDefault=true`
-- boot-args `-v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt -btleadv`; `csr-active-config=03080000`; `prev-lang:kbd=en-US:0`; BT NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` ([kexts](kexts.md))
+- `ResetNvramEntry.efi` Arguments `--preserve-boot`: Reset NVRAM keeps BIOS boot entries (e.g. one added from Windows). `LauncherOption=Disabled`
+- boot-args `-v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt -btleadv revcpu=1` (`revcpu=1` → RestrictEvents CPU name, [kexts](kexts.md)); `csr-active-config=03080000`; `prev-lang:kbd=en-US:0`; BT NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` ([kexts](kexts.md))
 - iGPU `Pci(0x2,0x0)`: `framebuffer-patch-enable=01000000`, `framebuffer-stolenmem=0000C003`; audio `Pci(0x1F,0x3)`: `layout-id=29000000` (41)
 - Booter: `ProvideCustomSlide=false`, `EnableSafeModeSlide=false`, `SetupVirtualMap=true`, `DevirtualiseMmio=false`, `FixupAppleEfiImages=true`
 
@@ -42,10 +43,11 @@ Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 - [ ] Whether the 60 MB DVMT stolenmem fallback is needed on this unit.
 
 ## Log
+- 2026-12-20 — `ProcessorType=0x0F01` + ResetNvramEntry `--preserve-boot`; ocvalidate exit 0. CPU name shown after USB boot (user verified).
+- 2026-12-20 — `revcpu=1` added (RestrictEvents CPU name); ocvalidate exit 0.
 - 2026-12-20 — `-btleadv` + BT NVRAM keys added (SimpleHDA/BTLEAdvFixup change); ocvalidate exit 0.
 - 2026-12-20 — Cross-checked against OpCore Simplify source; ocvalidate 1.0.8 still exit 0, no value changes.
 - 2026-12-20 — Created by splitting opencore-efi.md; values re-read from config.plist (CPUID EBX fix confirmed on disk).
 - 2026-12-20 — Audit changes 1–11 applied except #3 (DisableIoMapper kept).
 - 2026-12-19 — CPUID EBX fix + file logging applied; thread_invoke patch removed.
 - 2026-12-19 — CPUID switched Ice Lake → Comet Lake.
-- 2026-12-18 — All sections built; ocvalidate exit 0.

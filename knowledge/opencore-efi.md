@@ -20,7 +20,7 @@ Updated: 2026-12-20 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current
 | `EFI/OC/ACPI/` | 9 SSDTs |
 | `EFI/OC/Drivers/` | `OpenRuntime`, `HfsPlus` (not OpenCorePkg), `Ps2KeyboardDxe` (needed with KeySupport), `ResetNvramEntry`, `FirmwareSettingsEntry` |
 | `EFI/OC/Tools/` | `OpenShell.efi` only (auxiliary, Space in picker) |
-| `EFI/OC/Kexts/` | 21 bundles |
+| `EFI/OC/Kexts/` | 22 bundles |
 
 Never mix OpenCore versions between binaries, drivers and `ocvalidate`.
 
@@ -37,7 +37,7 @@ To commit a `config.plist` change:
 4. `git update-index --no-skip-worktree EFI/OC/config.plist`, copy it in, commit.
 5. Restore the backup, `--skip-worktree` again, check the hash, delete the backup.
 
-**Local-only assets (git-ignored):** `OpenCore-1.0.8-RELEASE/`, `OpenCore-1.0.8-DEBUG/`, `ProperTree-master/`, `SSDTTime/`.
+**Local-only assets (git-ignored):** `OpenCore-1.0.8-RELEASE/`, `OpenCore-1.0.8-DEBUG/`, `ProperTree-master/`, `SSDTTime/`. Absent from the working copy on 2026-12-20; get `ocvalidate` from the 1.0.8 release zip (`gh release download 1.0.8 -R acidanthera/OpenCorePkg`).
 
 ## Decisions
 - RELEASE over DEBUG (2026-12-19): DEBUG served for the first boot logs; RELEASE + file logging is enough for now.
@@ -48,6 +48,9 @@ To commit a `config.plist` change:
 - [ ] Whether the installer USB carries its own OpenCore EFI (confirm before first boot).
 
 ## Log
+- 2026-12-20 — Internal SSD EFI (`disk0s1`, `/Volumes/SYSTEM/EFI/OC`) synced from USB: added `RestrictEvents.kext` + USB `config.plist`, then `Misc > Debug > Target` set back to 3 (USB keeps 65). Only diff vs USB: `Target`. SMBIOS unchanged, ocvalidate 1.0.8 exit 0. `Boot/`, `Microsoft/`, `Resources/` untouched. Backup `~/OC-backups/EFI-internal-2026-12-20-pre-restrictevents/` (real SMBIOS, never commit). Not boot-tested from internal yet.
+- 2026-12-20 — USB config updated (`ProcessorType=0x0F01`, ResetNvramEntry `--preserve-boot`): byte-identical to local, ocvalidate exit 0. Pre-change backup `~/OC-backups/config-usb-2026-12-20-pre-proctype.plist` (real SMBIOS, never commit). macOS 26.7.4 is installed and boots from this USB.
+- 2026-12-20 — USB `/Volumes/OPENCORE/EFI` updated (RestrictEvents + `revcpu=1`): config byte-identical to local, ocvalidate exit 0, 26 entries on disk, SMBIOS unchanged; extra `OC/Resources/` on USB kept. Pre-change backup `~/OC-backups/EFI-usb-2026-12-20/` (real SMBIOS, never commit).
 - 2026-12-20 — SimpleHDA + BTLEAdvFixup added; parity 25 Add (24 enabled) / 21 bundles / 9 ACPI / 5 drivers; ocvalidate exit 0. Local config only (skip-worktree).
 - 2026-12-20 — Restructured to token-lean layout; config values split into config-plist.md, boot logs into troubleshooting.md.
 - 2026-12-20 — Audit cleanup applied (see config-plist.md); ocvalidate exit 0; parity 23 Add / 19 bundles / 9 ACPI / 5 drivers / 1 tool.
