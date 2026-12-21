@@ -1,9 +1,9 @@
 # ACPI SSDTs — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-20 · Status: 9 SSDTs + 2 renames built and in config; untested in macOS
+Updated: 2026-12-20 · Status: 9 SSDTs (8 enabled) + 2 renames in config; untested in macOS
 
 ## Now
-- In `EFI/OC/ACPI/`, all enabled: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-USB-Reset`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0` [V 2026-12-20 config.plist]
+- In `EFI/OC/ACPI/`, enabled: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0`. `SSDT-USB-Reset` **disabled** (file kept) = fallback for USBToolBox, which removes RHUB itself [R README "Replaces SSDT-RHUB"] [V 2026-12-20 config.plist] → [usb-mapping](usb-mapping.md)
 - Renames: `PNLF→XNLF`, `_OSI→XOSI` (`5F4F5349→584F5349`) [V]
 - Built with SSDTTime from own firmware dump (`SSDTTime/Results/OEM/`, git-ignored) [V 2026-12-15]
 - **XOSI is required:** `TPD0._CRS` (DSDT.dsl:97762) returns no I2C resource when `OSYS < 0x07DC`; without XOSI VoodooI2CHID finds no touchpad [V 2026-12-20]
@@ -21,7 +21,7 @@ How it works: `ACPI→Add` injects SSDTs (most gate on `_OSI("Darwin")`); `ACPI�
 | EC (3, 125) | Darwin-only fake `EC`; real EC0 untouched | Installer EC hang, no VirtualSMC EC |
 | USBX (4, 216) | USB power props for Skylake+ SMBIOS | USB power/wake issues |
 | RTCAWAC (7, 78) | Sets `STAS=1` on Darwin → AWAC off, RTC on | Clock/wake problems |
-| USB-Reset (8, 110) | `XHCI.RHUB._STA=0` on Darwin (TXHC/TBDU RHUBs not covered) | Ports may not enumerate |
+| USB-Reset (8, 110) | `XHCI.RHUB._STA=0` on Darwin (TXHC/TBDU RHUBs not covered). **Disabled**: USBToolBox does this; re-enable only with both USB kexts off | Ports may not enumerate |
 | XOSI (A, 287) | Answers Windows `_OSI` strings up to 2015 on Darwin | Legacy ACPI paths; touchpad has no I2C resource |
 | SBUS-MCHC (C, 232) | Adds `MCHC` (if absent) + `SBUS.BUS0` | AppleSMBus won't attach |
 | PLUG-ALT (5, 4120) | 64 Darwin `Processor` C000–C03F + `plugin-type=1` (CPU is `ACPI0007` devices) | No native CPU PM |
@@ -39,6 +39,7 @@ Firmware facts: DSDT 712,040 bytes, OEM `_ASUS_`/`Notebook`; 30 tables dumped. `
 - [ ] If symptoms: TXHC.RHUB not reset, battery SSDT-BATC fixes, S0ix sleep SSDTs.
 
 ## Log
+- 2026-12-20 — SSDT-USB-Reset disabled (fallback for USBToolBox + UTBMap); 8 of 9 enabled, ocvalidate exit 0.
 - 2026-12-20 — Cross-checked SSDT set against OpCore Simplify source; GPI0 need re-checked in DSDT.
 - 2026-12-20 — Restructured to token-lean layout.
 - 2026-12-20 — Re-verified XOSI need and no `EmbeddedControl` region; ECEnabler removed; Sample ACPI leftovers deleted from config.

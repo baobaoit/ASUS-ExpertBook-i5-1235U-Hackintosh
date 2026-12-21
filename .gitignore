@@ -16,6 +16,7 @@ OpenCore-*-RELEASE.zip
 OpenCore-*-RELEASE/
 ProperTree-master.zip
 ProperTree-master/
+USBToolBox/
 
 # Python bytecode
 __pycache__/
