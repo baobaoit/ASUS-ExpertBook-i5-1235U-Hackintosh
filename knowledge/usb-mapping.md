@@ -1,6 +1,6 @@
 # USB mapping — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-20 · Status: map in EFI (`USBToolBox` + `UTBMap`), SSDT-USB-Reset disabled = fallback; untested in macOS
+Updated: 2026-12-21 · Status: map active in macOS from USB EFI; USB-C ports untested
 
 ## Now
 - All 4 external ports are on XHCI `8086:51ED` `PCI(1400)`; TXHC `PCI(0D00)` had no external device in any test [V 2026-12-15 `Get-PnpDevice` LocationPaths]
@@ -11,6 +11,7 @@ Updated: 2026-12-20 · Status: map in EFI (`USBToolBox` + `UTBMap`), SSDT-USB-Re
 - Internal: HS02 fingerprint (FocalTech FT9349), HS07 webcam, HS10 Bluetooth [V 2026-12-14/15]
 - USBToolBox companions (from ACPI, unproven by a SS device): HS05 ↔ **TXHC** port 2; HS06 ↔ SS02 (SS03 also claims HS06) [R USBToolBox 2026-12-20]
 - **Active:** `USBToolBox.kext` 1.2.0 + `UTBMap.kext` in `EFI/OC/Kexts/` (#22–23, [kexts](kexts.md)); `SSDT-USB-Reset` entry disabled, file kept — the driver removes RHUB itself (README "Replaces SSDT-RHUB") [V 2026-12-20 config.plist + ocvalidate]
+- **Verified in macOS** [V 2026-12-21 USB boot, kextstat + ioreg]: USBToolBox 1.2.0 loaded; XHCI shows only the 9 mapped ports, TXHC 1; ports carry Tahoe `usb-port-number`/`usb-port-type`. Live: left USB-A dongle on port 8, Cruzer Glide 3.0 on SS01 port 13 (SuperSpeed), webcam port 7, BT port 10, fingerprint port 2
 - **Fallback:** 1) add `-utbmapoff` (driver stays, map off ≈ old SSDT-only state); 2) full: `USBToolBox` + `UTBMap` `Enabled=false`, `SSDT-USB-Reset` `Enabled=true`. Never `-utboff` alone — with the SSDT off, nothing removes RHUB.
 
 ## Details
@@ -32,7 +33,7 @@ Dropped: all unused ports. HS02 (fingerprint) stayed in the build (toggle failed
 
 **Built 2026-12-20** [V plist read]: XHCI ports 1,2,5,6,7,8,10,13,14 (`port-count` 14) + TXHC port 2. USBToolBox **renames** them sequentially (HS01–HS07, SS01–SS02), so plist names ≠ ACPI names; the `port` number is what counts.
 
-**Kexts:** built with Windows USBToolBox → `UTBMap.kext` + `USBToolBox.kext` 1.2.0, Tahoe support "WIP" [R 1.2.0 release notes]; whether it maps `port`/`UsbConnector` to Tahoe's `usb-port-number`/`usb-port-type` [?] (not in README or release notes). Sources local in git-ignored `USBToolBox/`. Native `USBMap.kext` needs no companion but is SMBIOS-bound and untested on Tahoe.
+**Kexts:** built with Windows USBToolBox → `UTBMap.kext` + `USBToolBox.kext` 1.2.0, Tahoe support "WIP" [R 1.2.0 release notes]; it does map `port`/`UsbConnector` to Tahoe's `usb-port-number`/`usb-port-type` [V 2026-12-21 ioreg]. Sources local in git-ignored `USBToolBox/`. Native `USBMap.kext` needs no companion but is SMBIOS-bound and untested on Tahoe.
 
 ## Decisions
 - `UTBDefault.kext`: never in the final EFI — discovery-only helper, upstream says remove once mapped.
@@ -40,9 +41,10 @@ Dropped: all unused ports. HS02 (fingerprint) stayed in the build (toggle failed
 
 ## Open
 - [ ] Prove USB-C SS lanes (SS02/SS03/TXHC) — USB 3 device via USB-C, both orientations, in USBToolBox Discover.
-- [ ] Verify the map in macOS: 4/4 ports, SuperSpeed on right USB-A, webcam + Bluetooth, only mapped ports in `ioreg` (spec 002 T014).
+- [ ] Finish macOS check: both USB-C ports (USB 2 + SS lanes) and HS01 with a USB 2 device; sleep/wake (spec 002 T014). Rest verified 2026-12-21.
 
 ## Log
+- 2026-12-21 — USB boot: map active in macOS (ioreg/kextstat); USB-A, internal devices OK; Tahoe keys confirmed. USB-C untested.
 - 2026-12-20 — USBToolBox 1.2.0 + UTBMap added to EFI (sha256 match), SSDT-USB-Reset disabled as fallback; ocvalidate exit 0. Tahoe key-mapping claim downgraded to [?].
 - 2026-12-20 — Built UTBMap.kext (10 ports) with USBToolBox; USBToolBox 1.2.0 zip downloaded.
 - 2026-12-20 — USBToolBox scan: 16 XHCI ports, HS01 = right USB-A USB 2 lane, companions recorded.

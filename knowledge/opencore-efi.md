@@ -48,9 +48,9 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 **Copy to USB from Windows:** `core.autocrlf=true` makes working-copy plists CRLF (the USB has LF). Never copy `EFI/` straight over: stage with `git -c core.autocrlf=false archive HEAD EFI` (plain `git archive` still converts) + the local config.plist converted CRLF→LF, check by hash against the USB, copy only what differs [V 2026-12-21].
 
 ## Open
-- [ ] Boot the USB with USBToolBox + UTBMap; read `opencore-*.txt` / `panic-*.txt`.
 
 ## Log
+- 2026-12-21 — Booted USB with USBToolBox + UTBMap: macOS up, map active ([usb-mapping](usb-mapping.md)). `opencore-2026-12-21-125643.txt` held only the boot.efi part (no OC lines, no errors).
 - 2026-12-21 — USB `D:\EFI` (OPENCORE, from Windows) updated: +USBToolBox.kext, +UTBMap.kext, config.plist (SSDT-USB-Reset off). All 88 files match the staging copy by hash, 24 kexts, SMBIOS hash unchanged, ocvalidate 1.0.8 exit 0 on the USB. `OC/Resources/` kept. Backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-21-pre-usbtoolbox\` (real SMBIOS, never commit). Not booted yet.
 - 2026-12-20 — USBToolBox + UTBMap added, SSDT-USB-Reset disabled; parity 28 Add (27 enabled) / 24 bundles / 9 ACPI (8 enabled); ocvalidate exit 0 on local + committed copy. Internal EFI not updated yet.
 - 2026-12-20 — Internal SSD EFI (`/Volumes/SYSTEM`; `disk1s1` when booted from USB — disk numbers shift, check `diskutil info`) synced: VoodooI2C + VoodooI2CHID master `f8371ef3`, `ProvideCustomSlide`/`EnableSafeModeSlide`=true. Only diff vs local: `Target=3`. ocvalidate 1.0.8 exit 0. Backup `~/OC-backups/EFI-internal-2026-12-20-pre-trackpad/` (real SMBIOS, never commit). Not boot-tested from internal yet.
@@ -60,4 +60,3 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 - 2026-12-20 — USB `/Volumes/OPENCORE/EFI` updated (RestrictEvents + `revcpu=1`): config byte-identical to local, ocvalidate exit 0, 26 entries on disk, SMBIOS unchanged; extra `OC/Resources/` on USB kept.
 - 2026-12-20 — SimpleHDA + BTLEAdvFixup added; parity 25 Add (24 enabled) / 21 bundles / 9 ACPI / 5 drivers; ocvalidate exit 0. Local config only (skip-worktree).
 - 2026-12-20 — Restructured to token-lean layout; config values split into config-plist.md, boot logs into troubleshooting.md.
-- 2026-12-20 — Audit cleanup applied (see config-plist.md); ocvalidate exit 0; parity 23 Add / 19 bundles / 9 ACPI / 5 drivers / 1 tool.

@@ -4,7 +4,7 @@ Updated: 2026-12-20 · Status: 24 bundles / 28 `Kernel > Add` entries (27 enable
 
 ## Now
 - 24 top-level bundles in `EFI/OC/Kexts/`, 28 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-20 config.plist + ocvalidate]
-- USB: `USBToolBox` 1.2.0 (Tahoe "WIP") + codeless `UTBMap`; SSDT-USB-Reset off = fallback → [usb-mapping](usb-mapping.md)
+- USB: `USBToolBox` 1.2.0 (works on 26.x [V 2026-12-21]) + codeless `UTBMap`; SSDT-USB-Reset off = fallback → [usb-mapping](usb-mapping.md)
 - All from official upstream releases (2026-12-18; SimpleHDA + BTLEAdvFixup 2026-12-20) [R release metadata]
 - Graphics: `WhateverXe` 0.9.0 — **never load WhateverGreen with it**; needs `WhateverXe-Graphics-0.4.6.pkg` installed inside macOS
 - AMFI kept on via `AMFIAnchor` 0.1.2 + codeless `AMFIAnchorInjector` — the method WhateverXe 0.9.0 / Graphics 0.4.6 READMEs require; AMFIPass 1.4.1 Mod is the old path ("remove its entry") [R READMEs 2026-12-20]
