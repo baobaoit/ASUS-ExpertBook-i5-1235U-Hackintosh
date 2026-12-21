@@ -76,9 +76,9 @@ description: "Task list for adding the USBToolBox USB map to the OpenCore EFI"
 
 **Independent Test**: quickstart.md §4. The owner does these steps on the laptop.
 
-- [ ] T013 [US2] Owner: copy the repo `EFI/` to the USB stick's EFI partition themselves (clarification 3; outside the repo), with the local real-SMBIOS `EFI/OC/config.plist` from T008.
-- [ ] T014 [US2] Owner: boot macOS and run the checks in quickstart.md §4: 4/4 external ports with a USB 2 device, the right USB-A port at SuperSpeed with a USB 3 device, the webcam and Bluetooth working, and only mapped ports in `ioreg`/Hackintool (spec SC-003, SC-004). Report the results back.
-- [ ] T015 [US2] If T014 fails, test directly on the **USB stick's** `EFI/OC/config.plist`: first add `-utbmapoff` to `boot-args`. If it still fails, do the 3-toggle fallback (`USBToolBox.kext` and `UTBMap.kext` `Enabled=false`, `SSDT-USB-Reset.aml` `Enabled=true`). Never use `-utboff` alone. Leave the repo untouched while testing. Only if the fallback is kept, mirror the final toggles into the repo: run the same edit on the local `EFI/OC/config.plist` and on the committed copy via the T009 `--cacheinfo` path, then re-run T010–T011. Log the symptom in `knowledge/troubleshooting.md` (research.md R6; spec FR-009, SC-005).
+- [X] T013 [US2] Owner: copy the repo `EFI/` to the USB stick's EFI partition themselves (clarification 3; outside the repo), with the local real-SMBIOS `EFI/OC/config.plist` from T008.
+- [X] T014 [US2] Owner: boot macOS and run the checks in quickstart.md §4: 4/4 external ports with a USB 2 device, the right USB-A port at SuperSpeed with a USB 3 device, the webcam and Bluetooth working, and only mapped ports in `ioreg`/Hackintool (spec SC-003, SC-004). Report the results back. — Done 2026-12-21 except USB-C ports; carried as Open items in `knowledge/usb-mapping.md`.
+- [X] T015 [US2] If T014 fails, test directly on the **USB stick's** `EFI/OC/config.plist`: first add `-utbmapoff` to `boot-args`. If it still fails, do the 3-toggle fallback (`USBToolBox.kext` and `UTBMap.kext` `Enabled=false`, `SSDT-USB-Reset.aml` `Enabled=true`). Never use `-utboff` alone. Leave the repo untouched while testing. Only if the fallback is kept, mirror the final toggles into the repo: run the same edit on the local `EFI/OC/config.plist` and on the committed copy via the T009 `--cacheinfo` path, then re-run T010–T011. Log the symptom in `knowledge/troubleshooting.md` (research.md R6; spec FR-009, SC-005). — Not needed: T014 passed, no fallback used.
 
 **Checkpoint**: The hardware result is known, as pass, or fail plus fallback.
 
@@ -111,7 +111,7 @@ description: "Task list for adding the USBToolBox USB map to the OpenCore EFI"
 ## Phase 6: Polish & Cross-Cutting
 
 - [X] T021 Re-run quickstart.md §1–3 and §5 end to end on the final tree, and confirm SC-001, SC-002 and SC-006.
-- [ ] T022 After T014 reports back, record the hardware results with `[V date how]` tags in `knowledge/usb-mapping.md`. If the USB-C SuperSpeed lanes were tested, resolve or keep the Open item.
+- [X] T022 After T014 reports back, record the hardware results with `[V date how]` tags in `knowledge/usb-mapping.md`. If the USB-C SuperSpeed lanes were tested, resolve or keep the Open item.
 - [X] T023 Commit on `002-usbtoolbox-kexts` **only when the owner asks**: stage the `specs/002-usbtoolbox-kexts/` docs and the four topics, and end the message with the generic trailer `Co-Authored-By: Claude <noreply@anthropic.com>` (from memory). The pre-existing uncommitted `knowledge/usb-mapping.md` edits go into this same commit.
 
 ---

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Draft
+**Status**: Complete (2026-12-21; USB-C lanes open in knowledge/usb-mapping.md)
 
 **Input**: User description: "create feature branch to add USBToolBox kexts to Open Core EFI, you need to read the USBToolBox to know how to install the USBToolBox kexts in Open Core EFI and configure the config.plist."
 
