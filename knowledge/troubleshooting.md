@@ -1,10 +1,10 @@
 # Troubleshooting — symptom → cause → fix
 
-Updated: 2026-12-20 · Status: 7 records (3 fixed, 1 not an EFI issue); first boot of current config pending
+Updated: 2026-12-21 · Status: 8 records (3 fixed, 1 not an EFI issue, 1 firmware limit)
 
 ## Now
 - Last real boot: 2026-12-19, DEBUG build, earlier config → **macOS Base System** reached, no panic [V boot logs `092231`, `092955`]
-- Open issues: none known. Next data: first boot of the current RELEASE config (logs on the EFI partition).
+- Open issues: none. Sleep is disabled on purpose (no working S3) → [sleep-s0ix](sleep-s0ix.md)
 - Format: `symptom → cause → fix · status · date`. Link from the affected topic; don't copy.
 
 ## Details
@@ -17,6 +17,8 @@ Updated: 2026-12-20 · Status: 7 records (3 fixed, 1 not an EFI issue); first bo
 - **Trackpad not detected (Settings shows no trackpad)** → VoodooI2C release 2.9.1 VoodooGPIO has no `VoodooGPIOTigerLakeLP` class (`Couldn't alloc class` in kernel log) → GPI0 `INTC1055` unbound → no TPD0 device nub → swapped to upstream master CI build ([kexts](kexts.md)) · **fixed** [V 2026-12-20 USB boot macOS 26.7.4: ioreg `VoodooGPIOTigerLakeLP` + `TPD0`→`VoodooI2CHIDDevice`→`VoodooInput`; user: trackpad works] · 2026-12-20
 - **`opencore-*.txt` has only `AAPL:` (boot.efi) lines** → RELEASE logs WARN/ERROR only; no OC lines means no OC warnings · normal · 2026-12-20
 
+- **Apple menu → Sleep, key to wake → laptop reboots** → macOS uses S3 because DSDT has an unconditional `_S3_` (SLP_TYP 5), but the firmware is Modern Standby only (FADT `LOW_POWER_S0_IDLE_CAPABLE=1`, Windows `powercfg /a` has no S3, [hardware](hardware.md)) and has no S3 resume path → cold boot on wake. Evidence [V 2026-12-21 USB boot]: `pmset -g log` `Failure during sleep: 0x1F : EFI/Bootrom Failure after last point of entry to sleep`, `Sleep Wake Failure…diag` "Sleep Wake failure in EFI"; sleep 20:07:58 → boot 20:09:00. Not USB-map related. Fix: sleep disabled with `pmset` (S0ix rejected: GPU wake risk) → [sleep-s0ix](sleep-s0ix.md) · **firmware limit; workaround**  · 2026-12-21
+
 Benign log noise (ignore): `OCPE: PeCoff has no SecDir`, `OCVAR: Locate emulated NVRAM protocol - Not Found`, `OCBP: Blessed file/folder is missing`, `OCAK: Patching invalid size`.
 
 Boot log `092955` (VT-d off) also showed `AppleIoMapper` patch `replace count - 1` and `AppleXcpmCfgLock` `EIST CFG Lock 1` → both kernel quirks apply.
@@ -25,9 +27,9 @@ Boot log `092955` (VT-d off) also showed `AppleIoMapper` patch `replace count - 
 - None yet.
 
 ## Open
-- [ ] First boot of the current config: read `opencore-*.txt` / `panic-*.txt` and add records here.
 
 ## Log
+- 2026-12-21 — Sleep→reboot root-caused: S3 advertised in DSDT, not implemented (S0ix-only firmware).
 - 2026-12-20 — Trackpad fix verified on USB boot.
 - 2026-12-20 — Trackpad record added from live macOS 26.7.4 kernel log + ioreg.
 - 2026-12-20 — CPU-name, boot-entry, and RELEASE-log records added from log `083429` + live macOS 26.7.4.

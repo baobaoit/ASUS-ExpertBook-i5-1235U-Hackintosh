@@ -41,7 +41,7 @@ Dropped: all unused ports. HS02 (fingerprint) stayed in the build (toggle failed
 
 ## Open
 - [ ] Prove USB-C SS lanes (SS02/SS03/TXHC) — USB 3 device via USB-C, both orientations, in USBToolBox Discover.
-- [ ] Finish macOS check: both USB-C ports (USB 2 + SS lanes) and HS01 with a USB 2 device; sleep/wake (spec 002 T014). Rest verified 2026-12-21.
+- [ ] Finish macOS check: both USB-C ports (USB 2 + SS lanes) and HS01 with a USB 2 device. Sleep/wake (spec 002 T014) fails for a firmware reason, not USB → [troubleshooting](troubleshooting.md). Rest verified 2026-12-21.
 
 ## Log
 - 2026-12-21 — USB boot: map active in macOS (ioreg/kextstat); USB-A, internal devices OK; Tahoe keys confirmed. USB-C untested.
