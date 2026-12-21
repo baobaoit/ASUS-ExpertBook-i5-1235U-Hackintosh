@@ -50,6 +50,7 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 ## Open
 
 ## Log
+- 2026-12-21 — Internal SSD EFI (`disk0s1`, `/Volumes/SYSTEM/EFI/OC`) synced from USB: +USBToolBox.kext, +UTBMap.kext (identical to USB), USB config with `Target=3`; only diff vs USB: `Target`. SMBIOS unchanged, 28 entries/9 ACPI on disk, ocvalidate 1.0.8 exit 0. `Boot/`, `Microsoft/`, `Resources/` untouched. Backup `~/OC-backups/EFI-internal-2026-12-21-pre-usbtoolbox/` (82 files hash-verified; real SMBIOS, never commit). Not boot-tested from internal yet.
 - 2026-12-21 — Booted USB with USBToolBox + UTBMap: macOS up, map active ([usb-mapping](usb-mapping.md)). `opencore-2026-12-21-125643.txt` held only the boot.efi part (no OC lines, no errors).
 - 2026-12-21 — USB `D:\EFI` (OPENCORE, from Windows) updated: +USBToolBox.kext, +UTBMap.kext, config.plist (SSDT-USB-Reset off). All 88 files match the staging copy by hash, 24 kexts, SMBIOS hash unchanged, ocvalidate 1.0.8 exit 0 on the USB. `OC/Resources/` kept. Backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-21-pre-usbtoolbox\` (real SMBIOS, never commit). Not booted yet.
 - 2026-12-20 — USBToolBox + UTBMap added, SSDT-USB-Reset disabled; parity 28 Add (27 enabled) / 24 bundles / 9 ACPI (8 enabled); ocvalidate exit 0 on local + committed copy. Internal EFI not updated yet.
@@ -59,4 +60,3 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 - 2026-12-20 — USB config updated (`ProcessorType=0x0F01`, ResetNvramEntry `--preserve-boot`): byte-identical to local, ocvalidate exit 0. macOS 26.7.4 is installed and boots from this USB.
 - 2026-12-20 — USB `/Volumes/OPENCORE/EFI` updated (RestrictEvents + `revcpu=1`): config byte-identical to local, ocvalidate exit 0, 26 entries on disk, SMBIOS unchanged; extra `OC/Resources/` on USB kept.
 - 2026-12-20 — SimpleHDA + BTLEAdvFixup added; parity 25 Add (24 enabled) / 21 bundles / 9 ACPI / 5 drivers; ocvalidate exit 0. Local config only (skip-worktree).
-- 2026-12-20 — Restructured to token-lean layout; config values split into config-plist.md, boot logs into troubleshooting.md.

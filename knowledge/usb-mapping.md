@@ -40,6 +40,7 @@ Dropped: all unused ports. HS02 (fingerprint) stayed in the build (toggle failed
 - `XhciPortLimit=false`: stopgap on 11.3+, OpenCore docs say avoid.
 
 ## Open
+- [ ] Boot from internal EFI (map synced 2026-12-21 → [opencore-efi](opencore-efi.md)): `kextstat | grep USBToolBox`, ports work.
 - [ ] Prove USB-C SS lanes (SS02/SS03/TXHC) — USB 3 device via USB-C, both orientations, in USBToolBox Discover.
 - [ ] Finish macOS check: both USB-C ports (USB 2 + SS lanes) and HS01 with a USB 2 device. Sleep/wake (spec 002 T014) fails for a firmware reason, not USB → [troubleshooting](troubleshooting.md). Rest verified 2026-12-21.
 
