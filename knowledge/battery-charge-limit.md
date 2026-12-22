@@ -1,17 +1,18 @@
 # Battery charge limit (80 %)
 
-Updated: 2026-12-22 · Status: renamed build in the repo EFI, not booted yet; with the previous build `set 80`/`set 100` verified in the EC, charging stops at 80 % real charge (macOS shows 84 %); restarts and removal untested
+Updated: 2026-12-22 · Status: renamed build runs from USB and is installed; `set 80`/`set 100` verified in the EC, charging stops at 80 % real charge (macOS shows 84 %); restarts and removal untested
 
 ## Now
 - The EC does the limiting; the OS only sends one command. Firmware path: `ATKD.WMNB(DEVS, 0x00120057, n)` → `ATKD.SRSC(n)` → EC writes [V 2026-12-22 DSDT.dsl:136633, 139227]
 - `SRSC` fully handles only `0x50` (80 %), `0x64` (100 %) and `0x80` (extra mode, meaning [?]). Any other value only writes `0x038F` [V 2026-12-22 DSDT]
-- **Tool:** [tools/charge-limit](../tools/charge-limit/README.md) = SSDT-CHGLIMIT (`SETL`/`GETL`) + `BBAsusChargeLimit.kext` + `chargelimit` CLI, 80 or 100 only; every write goes through `SRSC`. Repo EFI copy = GitHub run 51085315545, commit `c732223`, hashes checked [V 2026-12-22]; USB EFI still has the previous build, `ChargeLimit.kext` (`org.b1402cba`)
+- **Tool:** [tools/charge-limit](../tools/charge-limit/README.md) = SSDT-CHGLIMIT (`SETL`/`GETL`) + `BBAsusChargeLimit.kext` + `chargelimit` CLI, 80 or 100 only; every write goes through `SRSC`. Repo and USB EFI copy = GitHub run 51085315545, commit `c732223`, hashes checked [V 2026-12-22]
 - **Stock AsusSMC 1.4.1 should not work here:** it passes an 8-byte buffer, `WMNB` reads fields up to byte 20 → `AE_AML_BUFFER_LIMIT` before any command [V 2026-12-22 source + DSDT; runtime error R misaka5202 commit `b6ac52b`, other model]
 - macOS 26.4+ Charge Limit slider: Apple silicon only [R support.apple.com/102338]. bclm: broken on macOS 15+ [R README]; VirtualSMC has no `BCLM`/`CH0B`/`CHWA` handling, so such apps cannot reach this EC [V 2026-12-22 source grep]
 - MyASUS on Windows is set to 80 (`ChargingRate=80`) [V 2026-12-22 registry]
 - `set 80` → `50805050`, `set 100` → `64005f64`, each under 0.1 s; all four registers read back as written [V 2026-12-22 CLI in macOS]
 - Values other than 80/100 and callers without root are refused, by the CLI and by the kext itself; limit and saved choice unchanged [V 2026-12-22 CLI + `rootcheck`]
 - With 80 set, charging stops by itself at 2234/2806 mAh = 79.6 %, 0 mA, but macOS displays **84 %** [V 2026-12-22 `ioreg AppleSmartBattery`, `pmset`]. Why the display is higher: [?] (ratio fits macOS showing 100 % at about 95 % real charge)
+- 100 % (`64005f64`) was still set after a warm restart with no start-up job [V 2026-12-22 `chargelimit get`]; 80 % and power-off: [?]
 - First macOS start from USB, before any `set`: raw `50805f64` = limit and mode registers at 80 %, start/stop (`07E5`/`07E6`) at their 100 % values, so the tool says `unknown` [V 2026-12-22 `sudo chargelimit get`]. Cause, and whether charging stops at 80 % in this state: [?]
 
 ## Details
@@ -37,7 +38,7 @@ Updated: 2026-12-22 · Status: renamed build in the repo EFI, not booted yet; wi
 - Don't load AsusSMC with it: its `INIT` sets `ATKP`, which lets `_QAE` force 80 %, and it sends 80 at start.
 
 ## Open
-- [ ] Switch USB and macOS to the renamed build, then `sudo chargelimit set 80` and restart once.
+- [ ] Not tested (owner skipped it, 2026-12-22): 80 % applied again after a restart. Check with `sudo chargelimit get`.
 - Remaining hardware tests skipped by the owner 2026-12-22 (T034-T036 in [tasks](../specs/003-charge-limit-cli/tasks.md)); run the matching one if a problem appears.
 - [ ] Does macOS stop at 80 % with no change, after a warm reboot from Windows? After a full shutdown?
 

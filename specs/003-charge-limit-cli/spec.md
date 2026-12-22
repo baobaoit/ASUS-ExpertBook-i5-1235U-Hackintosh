@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: In use, not fully accepted (2026-12-22). SC-003 and SC-005 passed. The owner skipped the remaining hardware tests and will fix problems if they appear: SC-001 seen for 18 minutes instead of 2 hours; SC-002, SC-004, SC-006 and SC-007 not tested. SC-008: repeat the secret scan before each push.
+**Status**: In use, not fully accepted (2026-12-22). SC-003 and SC-005 passed. The owner skipped the remaining hardware tests and will fix problems if they appear: SC-001 seen for 18 minutes instead of 2 hours; SC-002 seen charging to 84.7 % real charge, not to 99 %; SC-004, SC-006 and SC-007 not fully tested (the limit after a restart with 80 saved is unchecked). SC-008: repeat the secret scan before each push.
 
 **Input**: User description: "from above I want a spec to manage the feature support charging limit 80, 100 and adjust through a cli"
 

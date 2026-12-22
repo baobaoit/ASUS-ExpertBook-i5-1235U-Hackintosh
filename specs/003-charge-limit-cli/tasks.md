@@ -133,7 +133,25 @@ description: "Task list for the 80/100 % battery charge limit (SSDT + kext + CLI
 
 **Purpose**: Prove the success criteria. Follow `specs/003-charge-limit-cli/quickstart.md`, and report raw output, not only pass or fail.
 
-### Start here in macOS
+### T039, switch to the renamed build
+
+State on 2026-12-22: the old version is uninstalled (limit left at 100). The USB EFI has `BBAsusChargeLimit.kext`, from GitHub run 51085315545, commit `c732223`; hash, `ocvalidate` and SMBIOS checked. It booted on 2026-12-22 21:50. The internal EFI is unchanged. The new macOS files are in `~/charge-limit-new`. Only names changed; the function is the same.
+
+- [ ] T039 OWNER: start the renamed build and install it.
+  - [X] Uninstall the old version, back up the USB EFI to `~/OC-backups/EFI-usb-2026-12-22-pre-rename` (real SMBIOS, never commit), update the USB EFI
+  - [X] Restart from the USB disk. If macOS does not start, start from the internal disk and restore that backup to the USB
+  - [X] Install, set 80 and check:
+    ```sh
+    kmutil showloaded | grep -i chargelimit      # io.github.baobaoit.BBAsusChargeLimit
+    sudo sh ~/charge-limit-new/install.sh install
+    sudo chargelimit set 80
+    sudo chargelimit get                         # limit: 80%, EC: 50805050
+    ```
+  - [ ] Restart from the USB disk again, then only `sudo chargelimit get`: still 80 % (the start-up job works; this also counts as restart 1 of T035)
+  - [X] Agent: record the results here and in `knowledge/battery-charge-limit.md`, `knowledge/kexts.md` and `knowledge/opencore-efi.md` ("not booted yet" notes), run `python3 scripts/kb_lint.py`, then ask the owner about commit, push and a pull request to `main`
+  - Result: 2026-12-22 21:50 start: `io.github.baobaoit.BBAsusChargeLimit (1.0.0)` loaded, no new panic report. Before installing, `EC: 64005f64`: the 100 % limit was still there after the restart, with no start-up job. Install: no errors. `set 80`: `limit set to 80% (EC verified, saved)`, then `limit: 80%`, `EC: 50805050`. The start-up job is registered (last exit code 0). Second restart: SKIPPED by the owner 2026-12-22, not tested.
+
+### First test session (2026-12-22, old names)
 
 State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS files are in the folder `charge-limit` on its OPENCORE partition. The first start from USB worked the same day; T032 and T033 passed. The owner then skipped the rest of T034-T036; they stay open below in case of problems.
 
