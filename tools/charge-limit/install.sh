@@ -4,7 +4,7 @@
 #   sudo sh install.sh uninstall [--force]
 # The kext and the SSDT are in the EFI and are not touched.
 # Exit codes: 0 ok, 1 failed, 2 usage, 4 needs root; uninstall also passes on chargelimit's own code
-LABEL=org.b1402cba.chargelimit
+LABEL=io.github.baobaoit.chargelimit
 PROGRAM=/Library/PrivilegedHelperTools/$LABEL
 LINK=/usr/local/bin/chargelimit
 DAEMON=/Library/LaunchDaemons/$LABEL.plist

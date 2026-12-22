@@ -11,7 +11,7 @@ KFLAGS := -arch x86_64 -mmacosx-version-min=11.0 -std=c++17 -O2 -Wall -Wextra -W
 CLICC   := xcrun clang -arch x86_64 -mmacosx-version-min=12.0 -O2 -Wall -Wextra
 CLILIBS := -framework IOKit -framework CoreFoundation
 
-all: $(KEXT) $(OUT)/chargelimit $(OUT)/install.sh $(OUT)/org.b1402cba.chargelimit.plist
+all: $(KEXT) $(OUT)/chargelimit $(OUT)/install.sh $(OUT)/io.github.baobaoit.chargelimit.plist
 
 $(SDK):
 	git clone https://github.com/acidanthera/MacKernelSDK $@
@@ -35,7 +35,7 @@ $(OUT)/install.sh: install.sh
 	mkdir -p $(OUT)
 	cp $< $@
 
-$(OUT)/org.b1402cba.chargelimit.plist: cli/org.b1402cba.chargelimit.plist
+$(OUT)/io.github.baobaoit.chargelimit.plist: cli/io.github.baobaoit.chargelimit.plist
 	mkdir -p $(OUT)
 	plutil -lint $<
 	cp $< $@

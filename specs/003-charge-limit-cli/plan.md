@@ -14,7 +14,7 @@ The `chargelimit` command asks a small kext to call the laptop's own firmware me
 
 **Primary Dependencies**: MacKernelSDK at `3f75008`; IOKit and CoreFoundation; OpenCore 1.0.8
 
-**Storage**: One-line text file `/Library/Preferences/org.b1402cba.chargelimit`
+**Storage**: One-line text file `/Library/Preferences/io.github.baobaoit.chargelimit`
 
 **Testing**: CLI exit-code checks in the remote build; `iasl`; `ocvalidate` 1.0.8; entry/disk parity check; `scripts/kb_lint.py`; owner's hardware tests ([quickstart.md](quickstart.md))
 
@@ -73,7 +73,7 @@ tools/charge-limit/
 ├── kext/ChargeLimit.cpp                 # G1, G2
 ├── kext/Info.plist                      # unchanged
 ├── cli/chargelimit.c                    # G3, G4, G5
-├── cli/org.b1402cba.chargelimit.plist   # G6: root-owned path
+├── cli/io.github.baobaoit.chargelimit.plist   # G6: root-owned path
 ├── install.sh                           # NEW, G6 and G7
 ├── tests/cli.sh                         # NEW, G8: checks without the kext
 ├── tests/rootcheck.c                    # NEW: root check in the kext, without the CLI

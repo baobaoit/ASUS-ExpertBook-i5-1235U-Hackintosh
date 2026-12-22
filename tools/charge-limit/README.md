@@ -25,7 +25,7 @@ kmutil libraries -p build/ChargeLimit.kext   # should list no unresolved symbols
 ```sh
 sudo sh install.sh install
 ```
-This installs the root-owned program `/Library/PrivilegedHelperTools/org.b1402cba.chargelimit`, the link
+This installs the root-owned program `/Library/PrivilegedHelperTools/io.github.baobaoit.chargelimit`, the link
 `/usr/local/bin/chargelimit`, and a LaunchDaemon that applies the saved limit at each start.
 (`make install` runs the same script on `build/`.)
 

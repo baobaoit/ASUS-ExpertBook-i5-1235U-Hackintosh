@@ -44,7 +44,7 @@ description: "Task list for the 80/100 % battery charge limit (SSDT + kext + CLI
 
 - [X] T002 [P] In `tools/charge-limit/kext/ChargeLimit.cpp`, make `decode()` match all four registers for both values (G1, research.md R4). Definitions: `data-model.md` `Charge limit.0x038F`, `data-model.md` `Charge limit.0x07E7 bits 7:6`, `data-model.md` `Charge limit.0x07E5`, `data-model.md` `Charge limit.0x07E6`.
 - [X] T003 In `tools/charge-limit/kext/ChargeLimit.cpp`, make `apply()` call `refresh()` after every `SETL` attempt, including when `evaluateInteger` fails or the status is not 0 (G2). Return the `SETL` error first if there is one, then the read error, then `kIOReturnIOError` on a mismatch. Keep every result in contracts/kext-acpi.md, and still write nothing at load. Depends on T002.
-- [X] T004 [P] Create `tools/charge-limit/tests/cli.sh` (POSIX sh, takes the program path as its argument): a helper that runs a command, compares its exit code, prints each mismatch and makes the script exit 1 at the end. First refuse to run if the `ChargeLimit` service is present (`ioreg -c ChargeLimit`) or `/Library/Preferences/org.b1402cba.chargelimit` exists, so it can never change a real limit or saved choice. First case: no arguments exits 2.
+- [X] T004 [P] Create `tools/charge-limit/tests/cli.sh` (POSIX sh, takes the program path as its argument): a helper that runs a command, compares its exit code, prints each mismatch and makes the script exit 1 at the end. First refuse to run if the `ChargeLimit` service is present (`ioreg -c ChargeLimit`) or `/Library/Preferences/io.github.baobaoit.chargelimit` exists, so it can never change a real limit or saved choice. First case: no arguments exits 2.
 - [X] T005 Update `.github/workflows/charge-limit.yml` per contracts/build-artifact.md (G8, research.md R8): runner `macos-26-intel`; run `sh tests/cli.sh build/chargelimit` after `make`; run `kmutil libraries -p build/ChargeLimit.kext` as an informational step (`continue-on-error: true`); write `build/BUILD-INFO.txt` (commit, Xcode version, SHA-256 of both programs) and pack it. Keep the read-only permission and the existing `file` and `nm` checks. Depends on T004.
 
 **Checkpoint**: The kext source matches its contract, and the workflow can check a build.
@@ -86,7 +86,7 @@ description: "Task list for the 80/100 % battery charge limit (SSDT + kext + CLI
 **Independent Test**: In the build, the `apply` cases return the contract's exit codes. On the laptop, quickstart.md section 6 passes.
 
 - [X] T012 [US3] In `tools/charge-limit/cli/chargelimit.c`, make saving atomic and reading strict (G5, research.md R5). Definitions: `data-model.md` `Saved choice.Path`, `data-model.md` `Saved choice.Content`, `data-model.md` `Saved choice.Owner, mode`, `data-model.md` `Saved choice.Write`. Read the whole file, so extra lines or NUL bytes count as damaged. Set owner and mode explicitly, not through umask. Remove the temporary file on any error. Delete the old `strtol` parser. Print the success line of `set` only after saving; if saving fails, exit 1 and say that the limit is active but not saved. Depends on T010 (same file).
-- [X] T013 [P] [US3] In `tools/charge-limit/cli/org.b1402cba.chargelimit.plist`, change the program to `/Library/PrivilegedHelperTools/org.b1402cba.chargelimit` with argument `apply` (G6, research.md R6).
+- [X] T013 [P] [US3] In `tools/charge-limit/cli/io.github.baobaoit.chargelimit.plist`, change the program to `/Library/PrivilegedHelperTools/io.github.baobaoit.chargelimit` with argument `apply` (G6, research.md R6).
 - [X] T014 [US3] Create `tools/charge-limit/install.sh` (POSIX sh) with `install`: require root (exit 4) and a known argument (exit 2); take `chargelimit` and the plist from the script's own directory; create the files, link, owners and modes under "Installed files" in contracts/build-artifact.md; unload an old job if there is one, then `launchctl bootstrap system`. Create missing parent folders without changing existing ones. Never touch the saved choice, and use no developer tools. Depends on T013.
 - [X] T015 [US3] Add the four `apply` rows from contracts/build-artifact.md to `tools/charge-limit/tests/cli.sh`: no saved choice exits 0; empty, `85`, and `80` plus extra text exit 1; `80` exits 3 after the 30 s wait. Remove the test's saved choice on every exit path with `trap`. Depends on T011, T012.
 
@@ -159,7 +159,7 @@ State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS fi
   - [X] `sudo chargelimit set 80`, then `sudo chargelimit set` with `79`, `85`, `101`, `abc` and `080`; `echo $?` after each shows 2
   - [X] `chargelimit set 100` without sudo: exit 4
   - [X] In `~/charge-limit`: `./rootcheck; echo $?`, then `sudo ./rootcheck; echo $?`: both 0
-  - [X] `sudo chargelimit get` and `cat /Library/Preferences/org.b1402cba.chargelimit` still say 80
+  - [X] `sudo chargelimit get` and `cat /Library/Preferences/io.github.baobaoit.chargelimit` still say 80
   - Result: 2026-12-22, all as expected. `79`, `85`, `101`, `abc`, `080`: "the limit must be 80 or 100", exit 2. `set 100` without sudo: exit 4. `rootcheck` without sudo: both requests `0xe00002c1`, exit 0; with sudo: 79 gives `0xe00002c2`, exit 0. Afterwards `limit: 80%`, `EC: 50805050`, saved choice `80`.
 - [ ] T034 OWNER: US1 - `specs/003-charge-limit-cli/quickstart.md` section 5, charging (SC-001, SC-002). If charging does not stop near 80 %, the feature is not finished; use plan.md "Risks".
   - [X] Battery below 78 %, `sudo chargelimit set 80`, connect AC power; `pmset -g batt` shows that charging stops near 80 %
@@ -175,7 +175,7 @@ State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS fi
   - [ ] 80 set: full power-off 2
   - [ ] 100 set: restart, still 100
   - [ ] 80 set in macOS, 100 set with MyASUS in Windows (started from the BIOS boot menu), then macOS shows 80
-  - [ ] Damaged choice: `echo 85 | sudo tee /Library/Preferences/org.b1402cba.chargelimit`, restart; `sudo launchctl print system/org.b1402cba.chargelimit` shows last exit code 1 and the limit is unchanged; then set 80 again
+  - [ ] Damaged choice: `echo 85 | sudo tee /Library/Preferences/io.github.baobaoit.chargelimit`, restart; `sudo launchctl print system/io.github.baobaoit.chargelimit` shows last exit code 1 and the limit is unchanged; then set 80 again
   - Result (`EC:` value after each start): SKIPPED by the owner 2026-12-22, not tested.
 - [ ] T036 OWNER: US4 - `specs/003-charge-limit-cli/quickstart.md` section 7, way back through the internal disk, removal and reinstall (SC-007).
   - [ ] Start from the internal disk: macOS works as before, `chargelimit get` exits 3

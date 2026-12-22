@@ -6,10 +6,10 @@ Artifact `charge-limit` holds `charge-limit.tar.gz` (tar keeps the executable bi
 
 | Path | Content |
 |---|---|
-| `ChargeLimit.kext/Contents/Info.plist` | ID `org.b1402cba.ChargeLimit` |
+| `ChargeLimit.kext/Contents/Info.plist` | ID `io.github.baobaoit.ChargeLimit` |
 | `ChargeLimit.kext/Contents/MacOS/ChargeLimit` | x86_64 kext bundle |
 | `chargelimit` | x86_64 program |
-| `org.b1402cba.chargelimit.plist` | LaunchDaemon |
+| `io.github.baobaoit.chargelimit.plist` | LaunchDaemon |
 | `install.sh` | `install`, `uninstall [--force]`; needs no developer tools |
 | `BUILD-INFO.txt` | Commit, Xcode version, SHA-256 of `ChargeLimit`, `chargelimit` and `rootcheck` |
 
@@ -33,8 +33,8 @@ The build fails unless all of these pass:
 
 | Path | Owner, mode |
 |---|---|
-| `/Library/PrivilegedHelperTools/org.b1402cba.chargelimit` | root:wheel 755 |
+| `/Library/PrivilegedHelperTools/io.github.baobaoit.chargelimit` | root:wheel 755 |
 | `/usr/local/bin/chargelimit` | link to the file above |
-| `/Library/LaunchDaemons/org.b1402cba.chargelimit.plist` | root:wheel 644, runs the first path with `apply` |
+| `/Library/LaunchDaemons/io.github.baobaoit.chargelimit.plist` | root:wheel 644, runs the first path with `apply` |
 
 `uninstall` sets 100 first and stops if that fails, unless `--force` is given. It then removes these files and the saved choice.

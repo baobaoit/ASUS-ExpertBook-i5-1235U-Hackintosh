@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>ChargeLimit</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.b1402cba.ChargeLimit</string>
+	<string>io.github.baobaoit.ChargeLimit</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -23,7 +23,7 @@
 		<key>ChargeLimit</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>org.b1402cba.ChargeLimit</string>
+			<string>io.github.baobaoit.ChargeLimit</string>
 			<key>IOClass</key>
 			<string>ChargeLimit</string>
 			<key>IONameMatch</key>

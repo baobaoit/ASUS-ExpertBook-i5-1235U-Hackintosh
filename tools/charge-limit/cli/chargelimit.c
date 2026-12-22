@@ -13,7 +13,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define CONFIG "/Library/Preferences/org.b1402cba.chargelimit"
+#define CONFIG "/Library/Preferences/io.github.baobaoit.chargelimit"
 
 enum { OK, FAILED, USAGE, NO_KEXT, NEED_ROOT };
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Checks the exit codes of chargelimit on a Mac WITHOUT the kext (the build runner).
 # Usage: sh tests/cli.sh <path to chargelimit>   (as a normal user with sudo)
-CHOICE=/Library/Preferences/org.b1402cba.chargelimit
+CHOICE=/Library/Preferences/io.github.baobaoit.chargelimit
 CLI=$1
 failed=0
 

@@ -62,7 +62,7 @@ Percentages here are real charge, not what macOS displays (84 % shown = 79.6 % r
 1. Set 80. Restart 3 times and power off fully 2 times, always from USB. Each time, within 1 minute of login, `sudo chargelimit get` shows 80, and there is no new panic report.
 2. Set 100 and restart: it still shows 100.
 3. Set 80 in macOS. Start Windows from the BIOS boot menu, never through OpenCore, and let MyASUS set 100: it still works as before. Then start macOS: it shows 80.
-4. Put `85` in the saved choice and restart. `sudo launchctl print system/org.b1402cba.chargelimit` shows last exit code 1, and the limit is not changed by the feature. Then set 80 again.
+4. Put `85` in the saved choice and restart. `sudo launchctl print system/io.github.baobaoit.chargelimit` shows last exit code 1, and the limit is not changed by the feature. Then set 80 again.
 
 ## 7. Way back and removal (SC-007)
 

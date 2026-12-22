@@ -1,6 +1,6 @@
 # Contract: kext and ACPI
 
-## `ChargeLimit.kext` (`org.b1402cba.ChargeLimit`)
+## `ChargeLimit.kext` (`io.github.baobaoit.ChargeLimit`)
 
 IOService class `ChargeLimit`, matched on the ACPI device `CHGL0000`.
 

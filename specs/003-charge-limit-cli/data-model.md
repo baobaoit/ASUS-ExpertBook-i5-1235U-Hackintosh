@@ -28,7 +28,7 @@ The kext keeps the last reading. It takes one at load and after every request, i
 
 | Property | Value |
 |---|---|
-| Path | `/Library/Preferences/org.b1402cba.chargelimit` |
+| Path | `/Library/Preferences/io.github.baobaoit.chargelimit` |
 | Content | `80` or `100`, optionally one final newline; anything else is damaged |
 | Owner, mode | root:wheel, 0644 |
 | Write | Temporary file in the same directory, `fsync`, `rename` |

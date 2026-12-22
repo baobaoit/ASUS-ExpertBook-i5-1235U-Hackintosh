@@ -37,11 +37,11 @@ jobs:
           } > build/BUILD-INFO.txt
           cat build/BUILD-INFO.txt
           tar -czf charge-limit.tar.gz -C build \
-            ChargeLimit.kext chargelimit org.b1402cba.chargelimit.plist install.sh BUILD-INFO.txt
+            ChargeLimit.kext chargelimit io.github.baobaoit.chargelimit.plist install.sh BUILD-INFO.txt
           tar -czf charge-limit-tests.tar.gz -C build rootcheck
           tar -tzf charge-limit.tar.gz > build/packed.txt
           for item in ChargeLimit.kext/Contents/Info.plist ChargeLimit.kext/Contents/MacOS/ChargeLimit \
-              chargelimit org.b1402cba.chargelimit.plist install.sh BUILD-INFO.txt; do
+              chargelimit io.github.baobaoit.chargelimit.plist install.sh BUILD-INFO.txt; do
             grep -qxF "$item" build/packed.txt || { echo "not packed: $item"; exit 1; }
           done
       - uses: actions/upload-artifact@v7

@@ -37,7 +37,7 @@ Date: 2026-12-22. Background facts: [battery-charge-limit](../../knowledge/batte
 
 ## R6 - Applying at start, and where the program lives
 
-- **Decision**: Keep the run-once LaunchDaemon. Install the program as `/Library/PrivilegedHelperTools/org.b1402cba.chargelimit`, owned by root, and make `/usr/local/bin/chargelimit` a link to it. The daemon runs the root-owned path.
+- **Decision**: Keep the run-once LaunchDaemon. Install the program as `/Library/PrivilegedHelperTools/io.github.baobaoit.chargelimit`, owned by root, and make `/usr/local/bin/chargelimit` a link to it. The daemon runs the root-owned path.
 - **Rationale**: On Intel Macs Homebrew makes `/usr/local/bin` writable by the user. A root daemon that runs a file from there would let any user program gain root, which defeats FR-005.
 - **Note**: The daemon lives in macOS, not in the EFI. Starting from the unchanged internal EFI runs it without the kext: it waits 30 s, exits 3 and changes nothing.
 - **Alternatives considered**: Applying from the kext at load: breaks FR-011. Retrying in the daemon: add only if SC-004 fails.
