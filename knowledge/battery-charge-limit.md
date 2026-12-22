@@ -1,11 +1,11 @@
 # Battery charge limit (80 %)
 
-Updated: 2026-12-22 · Status: G1-G9 fixed in source; not built on macOS or booted; EFI unchanged
+Updated: 2026-12-22 · Status: built and in the repo EFI; not booted yet, effect on charging [?]
 
 ## Now
 - The EC does the limiting; the OS only sends one command. Firmware path: `ATKD.WMNB(DEVS, 0x00120057, n)` → `ATKD.SRSC(n)` → EC writes [V 2026-12-22 DSDT.dsl:136633, 139227]
 - `SRSC` fully handles only `0x50` (80 %), `0x64` (100 %) and `0x80` (extra mode, meaning [?]). Any other value only writes `0x038F` [V 2026-12-22 DSDT]
-- **Tool:** [tools/charge-limit](../tools/charge-limit/README.md) = SSDT-CHGLIMIT (`SETL`/`GETL`) + `ChargeLimit.kext` + `chargelimit` CLI, 80 or 100 only; every write goes through `SRSC`
+- **Tool:** [tools/charge-limit](../tools/charge-limit/README.md) = SSDT-CHGLIMIT (`SETL`/`GETL`) + `ChargeLimit.kext` + `chargelimit` CLI, 80 or 100 only; every write goes through `SRSC`. EFI copy = GitHub run 51065850175, commit `251c577`, hashes checked [V 2026-12-22]
 - **Stock AsusSMC 1.4.1 should not work here:** it passes an 8-byte buffer, `WMNB` reads fields up to byte 20 → `AE_AML_BUFFER_LIMIT` before any command [V 2026-12-22 source + DSDT; runtime error R misaka5202 commit `b6ac52b`, other model]
 - macOS 26.4+ Charge Limit slider: Apple silicon only [R support.apple.com/102338]. bclm: broken on macOS 15+ [R README]; VirtualSMC has no `BCLM`/`CH0B`/`CHWA` handling, so such apps cannot reach this EC [V 2026-12-22 source grep]
 - MyASUS on Windows is set to 80 (`ChargingRate=80`) [V 2026-12-22 registry]
@@ -23,7 +23,7 @@ Updated: 2026-12-22 · Status: G1-G9 fixed in source; not built on macOS or boot
 - `_BST` sets bit 3 when capped (`0x0390`>=80 and `0x038F`==80); VirtualSMC masks it → "not charging" expected [V source; display untested]
 - `WMNB` DSTS for this device returns presence bit but not the threshold; `GETL` reads the four registers instead [V DSDT]
 
-**Checked in Windows 2026-12-22:** SSDT compiles (iasl 20251212, 0 warnings); kext source compiles for x86_64 macOS against MacKernelSDK (0 warnings; not linked or loaded). Linking needs Apple's `ld -kext` (Zig refuses it) → `.github/workflows/charge-limit.yml` builds on a Mac runner, not run yet; CLI logic tested against a mock kext.
+**Checked in Windows 2026-12-22:** SSDT compiles (iasl 20251212, 0 warnings); kext source compiles for x86_64 macOS against MacKernelSDK (0 warnings). Linking needs Apple's `ld -kext` (Zig refuses it) → `.github/workflows/charge-limit.yml` builds on a Mac runner; CLI logic tested against a mock kext.
 
 **AsusSMC fork** [misaka5202/AsusSMC](https://github.com/misaka5202/AsusSMC) 1.4.2: 24-byte buffer fix, still sends 80 at start and 100 when macOS key `BDVT`=1 [V source]; untested on this model. The same-model repo's patch does not fix the buffer.
 
@@ -34,9 +34,10 @@ Updated: 2026-12-22 · Status: G1-G9 fixed in source; not built on macOS or boot
 
 ## Open
 - [ ] Does macOS stop at 80 % with no change, after a warm reboot from Windows? After a full shutdown?
-- [ ] Build (Actions or macOS), add SSDT + kext to the EFI, boot from USB; run the [quickstart](../specs/003-charge-limit-cli/quickstart.md) tests.
+- [ ] Copy the EFI to USB, boot; run the [quickstart](../specs/003-charge-limit-cli/quickstart.md) tests.
 
 ## Log
+- 2026-12-22 — Remote build passed; SSDT + kext added to the repo EFI.
 - 2026-12-22 — Draft gaps G1-G9 fixed ([research R11](../specs/003-charge-limit-cli/research.md)); CLI re-tested against a mock kext.
 - 2026-12-22 — Kext, SSDT and CLI written in `tools/charge-limit/`.
 - 2026-12-22 — Created from DSDT trace, AsusSMC/VirtualSMC source and Apple docs.

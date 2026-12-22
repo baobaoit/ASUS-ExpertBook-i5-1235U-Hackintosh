@@ -1,26 +1,26 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-20 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config not booted yet
+Updated: 2026-12-22 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config not booted yet
 
 ## Now
 - OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
-- `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-20]
-- Last real boot (2026-12-19, DEBUG build, earlier config) reached **macOS Base System** → [troubleshooting](troubleshooting.md). Current config **not booted yet**.
+- `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-22]
+- Last boot 2026-12-21 from USB (before ChargeLimit): macOS up. Config with ChargeLimit + SSDT-CHGLIMIT **not booted yet**.
 - File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
 - Committed `config.plist` has placeholder SMBIOS; real values only in the local copy (skip-worktree) [V]
 - Config values and why → [config-plist](config-plist.md); kexts → [kexts](kexts.md); SSDTs → [acpi-ssdts](acpi-ssdts.md)
 
 ## Details
-**EFI layout (on disk 2026-12-20)**
+**EFI layout (on disk 2026-12-22)**
 
 | Path | Contents |
 |---|---|
 | `EFI/BOOT/BOOTx64.efi` | 1.0.8 RELEASE |
 | `EFI/OC/OpenCore.efi` | 1.0.8 RELEASE |
-| `EFI/OC/ACPI/` | 9 SSDTs (8 enabled; USB-Reset = fallback) |
+| `EFI/OC/ACPI/` | 10 SSDTs (9 enabled; USB-Reset = fallback) |
 | `EFI/OC/Drivers/` | `OpenRuntime`, `HfsPlus` (not OpenCorePkg), `Ps2KeyboardDxe` (needed with KeySupport), `ResetNvramEntry`, `FirmwareSettingsEntry` |
 | `EFI/OC/Tools/` | `OpenShell.efi` only (auxiliary, Space in picker) |
-| `EFI/OC/Kexts/` | 24 bundles |
+| `EFI/OC/Kexts/` | 25 bundles |
 
 Never mix OpenCore versions between binaries, drivers and `ocvalidate`.
 
@@ -50,6 +50,7 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 ## Open
 
 ## Log
+- 2026-12-22 — SSDT-CHGLIMIT + ChargeLimit.kext added to the repo EFI; parity 29 Add (28 enabled) / 25 bundles / 10 ACPI (9 enabled); ocvalidate exit 0 on local + committed copy. USB and internal EFI not updated yet.
 - 2026-12-21 — Internal SSD EFI (`disk0s1`, `/Volumes/SYSTEM/EFI/OC`) synced from USB: +USBToolBox.kext, +UTBMap.kext (identical to USB), USB config with `Target=3`; only diff vs USB: `Target`. SMBIOS unchanged, 28 entries/9 ACPI on disk, ocvalidate 1.0.8 exit 0. `Boot/`, `Microsoft/`, `Resources/` untouched. Backup `~/OC-backups/EFI-internal-2026-12-21-pre-usbtoolbox/` (82 files hash-verified; real SMBIOS, never commit). Not boot-tested from internal yet.
 - 2026-12-21 — Booted USB with USBToolBox + UTBMap: macOS up, map active ([usb-mapping](usb-mapping.md)). `opencore-2026-12-21-125643.txt` held only the boot.efi part (no OC lines, no errors).
 - 2026-12-21 — USB `D:\EFI` (OPENCORE, from Windows) updated: +USBToolBox.kext, +UTBMap.kext, config.plist (SSDT-USB-Reset off). All 88 files match the staging copy by hash, 24 kexts, SMBIOS hash unchanged, ocvalidate 1.0.8 exit 0 on the USB. `OC/Resources/` kept. Backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-21-pre-usbtoolbox\` (real SMBIOS, never commit). Not booted yet.
@@ -59,4 +60,3 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 - 2026-12-20 — Internal SSD EFI (`disk0s1`, `/Volumes/SYSTEM/EFI/OC`) synced from USB: added `RestrictEvents.kext` + USB `config.plist`, then `Misc > Debug > Target` set back to 3 (USB keeps 65). Only diff vs USB: `Target`. SMBIOS unchanged, ocvalidate 1.0.8 exit 0. `Boot/`, `Microsoft/`, `Resources/` untouched. Backup `~/OC-backups/EFI-internal-2026-12-20-pre-restrictevents/` (real SMBIOS, never commit). Not boot-tested from internal yet.
 - 2026-12-20 — USB config updated (`ProcessorType=0x0F01`, ResetNvramEntry `--preserve-boot`): byte-identical to local, ocvalidate exit 0. macOS 26.7.4 is installed and boots from this USB.
 - 2026-12-20 — USB `/Volumes/OPENCORE/EFI` updated (RestrictEvents + `revcpu=1`): config byte-identical to local, ocvalidate exit 0, 26 entries on disk, SMBIOS unchanged; extra `OC/Resources/` on USB kept.
-- 2026-12-20 — SimpleHDA + BTLEAdvFixup added; parity 25 Add (24 enabled) / 21 bundles / 9 ACPI / 5 drivers; ocvalidate exit 0. Local config only (skip-worktree).
