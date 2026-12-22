@@ -31,7 +31,7 @@ Verified with PowerShell CIM/PnP (`Win32_*`, `Get-PnpDevice -PresentOnly`, `Get-
 | Touchpad | Collection `HID\ASUF1300&COL02` (AsusPTPDrv); no PS/2 mouse/Synaptics/ELAN → VoodooI2C |
 | Internal USB | Webcam Azurewave `13D3:5463` (HS07), FocalTech fingerprint `2808:A959` (HS02, unsupported in macOS), BT (HS10); no card reader |
 | Physical ports | Left: 1× USB-A (USB 2.0). Right: USB-C ⚡ (charging mark, not TB), USB-C SS, USB-A SS, HDMI, RJ45 |
-| Battery | `X421-35`, design 42,068 mWh, full 33,026 mWh (~78.5%) [V 2026-12-15 batteryreport] |
+| Battery | `X421-35`, design 42,068 mWh, full 33,026 mWh (~78.5%) [V 2026-12-15 batteryreport]. macOS shows the same pack in mAh: design 3550, full 2806 (~79.0%; at 11.85 V = about 33,250 mWh) [V 2026-12-22 ioreg]; 11.85 V is derived (42,068/3550). SMCBatteryManager converts mWh to mAh and, with `_BIF` only, makes up the cycle count from wear: ignore it [V 2026-12-22 DSDT + VirtualSMC source] |
 
 ## Decisions
 - Second NVMe/M.2 slot: not checked — excluded by user (2026-12-15).
