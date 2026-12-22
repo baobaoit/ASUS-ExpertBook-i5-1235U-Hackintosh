@@ -137,7 +137,7 @@ description: "Task list for the 80/100 % battery charge limit (SSDT + kext + CLI
 
 State on 2026-12-22: the old version is uninstalled (limit left at 100). The USB EFI has `BBAsusChargeLimit.kext`, from GitHub run 51085315545, commit `c732223`; hash, `ocvalidate` and SMBIOS checked. It booted on 2026-12-22 21:50. The internal EFI is unchanged. The new macOS files are in `~/charge-limit-new`. Only names changed; the function is the same.
 
-- [ ] T039 OWNER: start the renamed build and install it.
+- [X] T039 OWNER (second restart SKIPPED): start the renamed build and install it.
   - [X] Uninstall the old version, back up the USB EFI to `~/OC-backups/EFI-usb-2026-12-22-pre-rename` (real SMBIOS, never commit), update the USB EFI
   - [X] Restart from the USB disk. If macOS does not start, start from the internal disk and restore that backup to the USB
   - [X] Install, set 80 and check:
@@ -179,12 +179,12 @@ State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS fi
   - [X] In `~/charge-limit`: `./rootcheck; echo $?`, then `sudo ./rootcheck; echo $?`: both 0
   - [X] `sudo chargelimit get` and `cat /Library/Preferences/io.github.baobaoit.chargelimit` still say 80
   - Result: 2026-12-22, all as expected. `79`, `85`, `101`, `abc`, `080`: "the limit must be 80 or 100", exit 2. `set 100` without sudo: exit 4. `rootcheck` without sudo: both requests `0xe00002c1`, exit 0; with sudo: 79 gives `0xe00002c2`, exit 0. Afterwards `limit: 80%`, `EC: 50805050`, saved choice `80`.
-- [ ] T034 OWNER: US1 - `specs/003-charge-limit-cli/quickstart.md` section 5, charging (SC-001, SC-002). If charging does not stop near 80 %, the feature is not finished; use plan.md "Risks".
+- [ ] T034 OWNER (rest SKIPPED, not passed): US1 - `specs/003-charge-limit-cli/quickstart.md` section 5, charging (SC-001, SC-002). If charging does not stop near 80 %, the feature is not finished; use plan.md "Risks".
   - [X] Battery below 78 %, `sudo chargelimit set 80`, connect AC power; `pmset -g batt` shows that charging stops near 80 %
   - [ ] Stays between 78 % and 82 % for 2 hours
   - [ ] `sudo chargelimit set 100`: charges past 82 % and reaches at least 99 %
   - Result (times and percentages): 2026-12-22, 80 set, AC connected about 21:05 at 70 %. `pmset` showed 83 % charging at 21:15:54 and 84 % "not charging" from 21:16:54. Battery's own values while stopped: 2234/2806 mAh = 79.6 %, 0 mA. SC-001 uses real charge (owner's decision). It held at exactly 79.6 % for 18 minutes (to 21:35), then the owner ended the test: the 2-hour hold and the 100 % charge are SKIPPED, not passed.
-- [ ] T035 OWNER: US3 - `specs/003-charge-limit-cli/quickstart.md` section 6, 3 restarts, 2 power-offs, the 100 % restart, the Windows change (started from the BIOS boot menu) and the damaged choice (SC-004, SC-006).
+- [ ] T035 OWNER (SKIPPED, not passed): US3 - `specs/003-charge-limit-cli/quickstart.md` section 6, 3 restarts, 2 power-offs, the 100 % restart, the Windows change (started from the BIOS boot menu) and the damaged choice (SC-004, SC-006).
   - After each start: `sudo chargelimit get` within 1 minute of login, and no new panic report.
   - [ ] 80 set: restart 1
   - [ ] 80 set: restart 2
@@ -195,7 +195,7 @@ State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS fi
   - [ ] 80 set in macOS, 100 set with MyASUS in Windows (started from the BIOS boot menu), then macOS shows 80
   - [ ] Damaged choice: `echo 85 | sudo tee /Library/Preferences/io.github.baobaoit.chargelimit`, restart; `sudo launchctl print system/io.github.baobaoit.chargelimit` shows last exit code 1 and the limit is unchanged; then set 80 again
   - Result (`EC:` value after each start): SKIPPED by the owner 2026-12-22, not tested.
-- [ ] T036 OWNER: US4 - `specs/003-charge-limit-cli/quickstart.md` section 7, way back through the internal disk, removal and reinstall (SC-007).
+- [ ] T036 OWNER (SKIPPED, not passed): US4 - `specs/003-charge-limit-cli/quickstart.md` section 7, way back through the internal disk, removal and reinstall (SC-007).
   - [ ] Start from the internal disk: macOS works as before, `chargelimit get` exits 3
   - [ ] Start from USB, in `~/charge-limit`: `sudo sh install.sh uninstall` sets 100 first and removes the files
   - [ ] On the **USB** config only, set the `SSDT-CHGLIMIT.aml` and `BBAsusChargeLimit.kext` entries to `Enabled=false` and restart: kext not listed, no `chargelimit` job, battery reaches at least 99 %
@@ -206,8 +206,9 @@ State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS fi
 
 ## Phase 9: Polish
 
-- [ ] T037 Record the results in `knowledge/battery-charge-limit.md` as `[V date how]` facts: raw value left by MyASUS, whether the limit survives a restart and a power-off, time per change, charging behaviour. Resolve its `## Open` items, and update `knowledge/kexts.md`, `knowledge/acpi-ssdts.md` and `knowledge/opencore-efi.md`. `python scripts/kb_lint.py` exits 0 (FR-017).
-- [ ] T038 Set the status in `specs/003-charge-limit-cli/spec.md` to complete only if SC-001 to SC-008 all passed; otherwise list what is missing there. Repeat the secret scan, then commit.
+- [X] T037 Record the results in `knowledge/battery-charge-limit.md` as `[V date how]` facts: raw value left by MyASUS, whether the limit survives a restart and a power-off, time per change, charging behaviour. Resolve its `## Open` items, and update `knowledge/kexts.md`, `knowledge/acpi-ssdts.md` and `knowledge/opencore-efi.md`. `python scripts/kb_lint.py` exits 0 (FR-017).
+- [X] T038 Set the status in `specs/003-charge-limit-cli/spec.md` to complete only if SC-001 to SC-008 all passed; otherwise list what is missing there. Repeat the secret scan, then commit.
+  - Closed 2026-12-22 by the owner's decision, although not every criterion passed; the skipped tests are listed in the spec status.
   - Do T037 and T038 only after T032-T036 have results. The secret scan needs the real SMBIOS values from a local `EFI/OC/config.plist`; if the macOS copy holds placeholders, do the scan in Windows before pushing.
 
 ---

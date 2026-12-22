@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: In use, not fully accepted (2026-12-22). SC-003 and SC-005 passed. The owner skipped the remaining hardware tests and will fix problems if they appear: SC-001 seen for 18 minutes instead of 2 hours; SC-002 seen charging to 84.7 % real charge, not to 99 %; SC-004, SC-006 and SC-007 not fully tested (the limit after a restart with 80 saved is unchecked). SC-008: repeat the secret scan before each push.
+**Status**: Complete (2026-12-22), with tests skipped by the owner, who will fix problems if they appear. Passed: SC-003, SC-005, SC-008. Partly seen: SC-001 (80 % held for 18 minutes, not 2 hours), SC-002 (charged to 84.7 % real charge, not 99 %), SC-006 (2 normal starts, not 5). Not tested: SC-004 (80 % applied again after a restart or power-off), SC-007 (full charge after removal; the uninstall itself worked).
 
 **Input**: User description: "from above I want a spec to manage the feature support charging limit 80, 100 and adjust through a cli"
 
