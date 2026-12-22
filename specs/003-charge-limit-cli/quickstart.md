@@ -52,7 +52,9 @@ To check the kext without the command, run `./rootcheck`, then `sudo ./rootcheck
 
 ## 5. Charging (SC-001, SC-002)
 
-1. With the battery below 78 %, set 80 and connect AC power. Watch `pmset -g batt`: charging stops near 80 %, and stays between 78 % and 82 % for 2 hours.
+Percentages here are real charge, not what macOS displays (84 % shown = 79.6 % real). Command: "Use" in the [README](../../tools/charge-limit/README.md).
+
+1. With the battery below 78 %, set 80 and connect AC power. Watch the real charge: charging stops near 80 %, and stays between 78 % and 82 % for 2 hours.
 2. Set 100: charging continues past 82 % and reaches at least 99 %.
 
 ## 6. Restarts (SC-004, SC-006)

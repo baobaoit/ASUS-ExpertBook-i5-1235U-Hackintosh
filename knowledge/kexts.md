@@ -1,6 +1,6 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-22 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enabled), ocvalidate clean; ChargeLimit not booted yet
+Updated: 2026-12-22 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enabled), ocvalidate clean; ChargeLimit loads from USB boot
 
 ## Now
 - 25 top-level bundles in `EFI/OC/Kexts/`, 29 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-22 config.plist + ocvalidate]

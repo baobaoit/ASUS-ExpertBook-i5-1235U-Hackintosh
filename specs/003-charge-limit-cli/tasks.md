@@ -135,7 +135,7 @@ description: "Task list for the 80/100 % battery charge limit (SSDT + kext + CLI
 
 ### Start here in macOS
 
-State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS files are in the folder `charge-limit` on its OPENCORE partition. Nothing has been booted yet.
+State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS files are in the folder `charge-limit` on its OPENCORE partition. The first start from USB worked the same day; T032 and T033 passed. The owner then skipped the rest of T034-T036; they stay open below in case of problems.
 
 1. Start macOS **from the USB disk**. If it does not start, start from the unchanged internal disk; the old USB EFI is in the Windows backup named in `knowledge/opencore-efi.md`.
 2. The tests need only the USB files, not this repo. To record results in macOS, use branch `003-charge-limit-cli` and pull. If git says `EFI/OC/config.plist` would be overwritten, do not discard it, because it may hold real SMBIOS values: `git update-index --no-skip-worktree EFI/OC/config.plist`, `git stash`, pull, `git stash pop`, `git update-index --skip-worktree EFI/OC/config.plist`.
@@ -143,29 +143,29 @@ State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS fi
 4. Put raw output under "Result". Never add serial, MLB, ROM or UUID.
 
 - [X] T031 OWNER: Back up the USB EFI, then copy the repo EFI to the **USB** disk with "Copy to USB" in `knowledge/opencore-efi.md`. Copy both unpacked build results too. An agent may prepare and hash-check the staging copy.
-- [ ] T032 OWNER: US1, US2 - `specs/003-charge-limit-cli/quickstart.md` section 3, first start. Write down the raw value from step 2 **before** any `set`. If a `set` is reported as not kept, stop and use research.md R4; a kext change means repeating T020-T023, T025 and T029-T031. The EFI entries are already in both configs, so repeat T026-T028 only if an entry itself changes.
-  - [ ] Copy the files (mount the USB's OPENCORE partition first if it is missing). Step 0 of section 3 is not needed, because `kmutil libraries` passed on the runner.
+- [X] T032 OWNER: US1, US2 - `specs/003-charge-limit-cli/quickstart.md` section 3, first start. Write down the raw value from step 2 **before** any `set`. If a `set` is reported as not kept, stop and use research.md R4; a kext change means repeating T020-T023, T025 and T029-T031. The EFI entries are already in both configs, so repeat T026-T028 only if an entry itself changes.
+  - [X] Copy the files (mount the USB's OPENCORE partition first if it is missing). Step 0 of section 3 is not needed, because `kmutil libraries` passed on the runner.
     ```sh
     cp -R /Volumes/OPENCORE/charge-limit ~/ && cd ~/charge-limit && chmod +x chargelimit rootcheck
     ```
-  - [ ] `kmutil showloaded | grep -i chargelimit` lists the kext
-  - [ ] `sudo ./chargelimit get`: note the `EC:` value **before any `set`**
-  - [ ] `sudo sh install.sh install`: no errors
-  - [ ] `time sudo chargelimit set 80`, then `time sudo chargelimit set 100`: both "EC verified, saved", each under 5 s
-  - [ ] `chargelimit get`, then `chargelimit get --json`: 100, marked as last known
+  - [X] `kmutil showloaded | grep -i chargelimit` lists the kext
+  - [X] `sudo ./chargelimit get`: note the `EC:` value **before any `set`**
+  - [X] `sudo sh install.sh install`: no errors
+  - [X] `time sudo chargelimit set 80`, then `time sudo chargelimit set 100`: both "EC verified, saved", each under 5 s
+  - [X] `chargelimit get`, then `chargelimit get --json`: 100, marked as last known
   - **Stop** if a `set` says the EC did not keep the value: run `sudo chargelimit get`, record `EC:`, and do not go on.
-  - Result (first `EC:` value, times, output):
-- [ ] T033 OWNER: US1 - `specs/003-charge-limit-cli/quickstart.md` section 4, refused input (SC-005). Run `./rootcheck` without sudo, then with sudo: both exit 0, and the limit and saved choice are unchanged.
-  - [ ] `sudo chargelimit set 80`, then `sudo chargelimit set` with `79`, `85`, `101`, `abc` and `080`; `echo $?` after each shows 2
-  - [ ] `chargelimit set 100` without sudo: exit 4
-  - [ ] In `~/charge-limit`: `./rootcheck; echo $?`, then `sudo ./rootcheck; echo $?`: both 0
-  - [ ] `sudo chargelimit get` and `cat /Library/Preferences/org.b1402cba.chargelimit` still say 80
-  - Result:
+  - Result (first `EC:` value, times, output): 2026-12-22, started from USB, kext 1.0.0 loaded, hashes match `BUILD-INFO.txt`. Before any `set`: `limit: unknown`, `EC: 50805f64` (same cached at kext load and re-read with sudo). Install: no errors. `set 80`: `limit set to 80% (EC verified, saved)`, 0.065 s, then `EC: 50805050`. `set 100`: `limit set to 100% (EC verified, saved)`, 0.082 s. `get`: `limit: 100% (last known; use sudo to re-read)`, `EC: 64005f64`; JSON `{"limit":100,"raw":"64005f64","fresh":false}`.
+- [X] T033 OWNER: US1 - `specs/003-charge-limit-cli/quickstart.md` section 4, refused input (SC-005). Run `./rootcheck` without sudo, then with sudo: both exit 0, and the limit and saved choice are unchanged.
+  - [X] `sudo chargelimit set 80`, then `sudo chargelimit set` with `79`, `85`, `101`, `abc` and `080`; `echo $?` after each shows 2
+  - [X] `chargelimit set 100` without sudo: exit 4
+  - [X] In `~/charge-limit`: `./rootcheck; echo $?`, then `sudo ./rootcheck; echo $?`: both 0
+  - [X] `sudo chargelimit get` and `cat /Library/Preferences/org.b1402cba.chargelimit` still say 80
+  - Result: 2026-12-22, all as expected. `79`, `85`, `101`, `abc`, `080`: "the limit must be 80 or 100", exit 2. `set 100` without sudo: exit 4. `rootcheck` without sudo: both requests `0xe00002c1`, exit 0; with sudo: 79 gives `0xe00002c2`, exit 0. Afterwards `limit: 80%`, `EC: 50805050`, saved choice `80`.
 - [ ] T034 OWNER: US1 - `specs/003-charge-limit-cli/quickstart.md` section 5, charging (SC-001, SC-002). If charging does not stop near 80 %, the feature is not finished; use plan.md "Risks".
-  - [ ] Battery below 78 %, `sudo chargelimit set 80`, connect AC power; `pmset -g batt` shows that charging stops near 80 %
+  - [X] Battery below 78 %, `sudo chargelimit set 80`, connect AC power; `pmset -g batt` shows that charging stops near 80 %
   - [ ] Stays between 78 % and 82 % for 2 hours
   - [ ] `sudo chargelimit set 100`: charges past 82 % and reaches at least 99 %
-  - Result (times and percentages):
+  - Result (times and percentages): 2026-12-22, 80 set, AC connected about 21:05 at 70 %. `pmset` showed 83 % charging at 21:15:54 and 84 % "not charging" from 21:16:54. Battery's own values while stopped: 2234/2806 mAh = 79.6 %, 0 mA. SC-001 uses real charge (owner's decision). It held at exactly 79.6 % for 18 minutes (to 21:35), then the owner ended the test: the 2-hour hold and the 100 % charge are SKIPPED, not passed.
 - [ ] T035 OWNER: US3 - `specs/003-charge-limit-cli/quickstart.md` section 6, 3 restarts, 2 power-offs, the 100 % restart, the Windows change (started from the BIOS boot menu) and the damaged choice (SC-004, SC-006).
   - After each start: `sudo chargelimit get` within 1 minute of login, and no new panic report.
   - [ ] 80 set: restart 1
@@ -176,13 +176,13 @@ State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS fi
   - [ ] 100 set: restart, still 100
   - [ ] 80 set in macOS, 100 set with MyASUS in Windows (started from the BIOS boot menu), then macOS shows 80
   - [ ] Damaged choice: `echo 85 | sudo tee /Library/Preferences/org.b1402cba.chargelimit`, restart; `sudo launchctl print system/org.b1402cba.chargelimit` shows last exit code 1 and the limit is unchanged; then set 80 again
-  - Result (`EC:` value after each start):
+  - Result (`EC:` value after each start): SKIPPED by the owner 2026-12-22, not tested.
 - [ ] T036 OWNER: US4 - `specs/003-charge-limit-cli/quickstart.md` section 7, way back through the internal disk, removal and reinstall (SC-007).
   - [ ] Start from the internal disk: macOS works as before, `chargelimit get` exits 3
   - [ ] Start from USB, in `~/charge-limit`: `sudo sh install.sh uninstall` sets 100 first and removes the files
   - [ ] On the **USB** config only, set the `SSDT-CHGLIMIT.aml` and `ChargeLimit.kext` entries to `Enabled=false` and restart: kext not listed, no `chargelimit` job, battery reaches at least 99 %
   - [ ] To keep the feature: turn both entries on, restart, `sudo sh install.sh install`, `sudo chargelimit set 80`
-  - Result:
+  - Result: SKIPPED by the owner 2026-12-22, not tested.
 
 ---
 

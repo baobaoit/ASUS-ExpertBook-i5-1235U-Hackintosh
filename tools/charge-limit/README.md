@@ -37,6 +37,10 @@ sudo chargelimit get            # limit + raw EC registers
 sudo chargelimit set 80         # or 100; verified in the EC, then saved
 chargelimit get --json          # {"limit":80,"raw":"50805050","fresh":false}; last known value without sudo
 ```
+With 80 set, macOS shows about **84 %** and "not charging". This is normal: the real charge is about 80 %. To see it:
+```sh
+ioreg -rw0 -c AppleSmartBattery | awk -F' = ' '/^ *"CurrentCapacity"/{c=$2} /^ *"MaxCapacity"/{m=$2} END{printf "%.1f%%\n",100*c/m}'
+```
 JSON `limit` is `null` for an unknown setting. Exit codes and output: [contract](../../specs/003-charge-limit-cli/contracts/cli.md).
 
 ## For the app

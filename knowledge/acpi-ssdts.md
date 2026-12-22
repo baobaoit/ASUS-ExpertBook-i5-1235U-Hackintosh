@@ -1,6 +1,6 @@
 # ACPI SSDTs — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-22 · Status: 10 SSDTs (9 enabled) + 2 renames in config; SSDT-CHGLIMIT not booted yet
+Updated: 2026-12-22 · Status: 10 SSDTs (9 enabled) + 2 renames in config; SSDT-CHGLIMIT works from USB boot (`GETL` read)
 
 ## Now
 - In `EFI/OC/ACPI/`, enabled: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0`, `SSDT-CHGLIMIT`. `SSDT-USB-Reset` **disabled** (file kept) = fallback for USBToolBox, which removes RHUB itself [R README "Replaces SSDT-RHUB"] [V 2026-12-22 config.plist] → [usb-mapping](usb-mapping.md)

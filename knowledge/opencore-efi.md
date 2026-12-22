@@ -1,11 +1,11 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-22 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config not booted yet
+Updated: 2026-12-22 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config boots from USB
 
 ## Now
 - OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
 - `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-22]
-- Last boot 2026-12-21 from USB (before ChargeLimit): macOS up. Config with ChargeLimit + SSDT-CHGLIMIT **not booted yet**.
+- Last boot 2026-12-22 from USB, with ChargeLimit + SSDT-CHGLIMIT: macOS up, kext loaded [V 2026-12-22 `kmutil showloaded`]. Internal EFI does not have them.
 - File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
 - Committed `config.plist` has placeholder SMBIOS; real values only in the local copy (skip-worktree) [V]
 - Config values and why → [config-plist](config-plist.md); kexts → [kexts](kexts.md); SSDTs → [acpi-ssdts](acpi-ssdts.md)
@@ -50,7 +50,7 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 ## Open
 
 ## Log
-- 2026-12-22 — SSDT-CHGLIMIT + ChargeLimit.kext added to the repo EFI; parity 29 Add (28 enabled) / 25 bundles / 10 ACPI (9 enabled); ocvalidate exit 0 on local + committed copy. USB `D:\EFI` updated the same day: all 91 files match staging by hash, SMBIOS unchanged, ocvalidate exit 0; macOS files in `D:\charge-limit`. USB backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-22-pre-chargelimit\` (88 files; real SMBIOS, never commit). Internal EFI unchanged. Not booted yet.
+- 2026-12-22 — SSDT-CHGLIMIT + ChargeLimit.kext added to the repo EFI; parity 29 Add (28 enabled) / 25 bundles / 10 ACPI (9 enabled); ocvalidate exit 0 on local + committed copy. USB `D:\EFI` updated the same day: all 91 files match staging by hash, SMBIOS unchanged, ocvalidate exit 0; macOS files in `D:\charge-limit`. USB backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-22-pre-chargelimit\` (88 files; real SMBIOS, never commit). Internal EFI unchanged. Booted the same day.
 - 2026-12-21 — Internal SSD EFI (`disk0s1`, `/Volumes/SYSTEM/EFI/OC`) synced from USB: +USBToolBox.kext, +UTBMap.kext (identical to USB), USB config with `Target=3`; only diff vs USB: `Target`. SMBIOS unchanged, 28 entries/9 ACPI on disk, ocvalidate 1.0.8 exit 0. `Boot/`, `Microsoft/`, `Resources/` untouched. Backup `~/OC-backups/EFI-internal-2026-12-21-pre-usbtoolbox/` (82 files hash-verified; real SMBIOS, never commit). Not boot-tested from internal yet.
 - 2026-12-21 — Booted USB with USBToolBox + UTBMap: macOS up, map active ([usb-mapping](usb-mapping.md)). `opencore-2026-12-21-125643.txt` held only the boot.efi part (no OC lines, no errors).
 - 2026-12-21 — USB `D:\EFI` (OPENCORE, from Windows) updated: +USBToolBox.kext, +UTBMap.kext, config.plist (SSDT-USB-Reset off). All 88 files match the staging copy by hash, 24 kexts, SMBIOS hash unchanged, ocvalidate 1.0.8 exit 0 on the USB. `OC/Resources/` kept. Backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-21-pre-usbtoolbox\` (real SMBIOS, never commit). Not booted yet.

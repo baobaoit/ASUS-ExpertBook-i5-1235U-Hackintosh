@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: In use, not fully accepted (2026-12-22). SC-003 and SC-005 passed. The owner skipped the remaining hardware tests and will fix problems if they appear: SC-001 seen for 18 minutes instead of 2 hours; SC-002, SC-004, SC-006 and SC-007 not tested. SC-008: repeat the secret scan before each push.
 
 **Input**: User description: "from above I want a spec to manage the feature support charging limit 80, 100 and adjust through a cli"
 
@@ -139,8 +139,8 @@ The owner tries the feature from the USB boot disk first, and can remove it with
 
 ### Measurable Outcomes
 
-- **SC-001**: With 80 set and AC power connected, the battery stays between 78 % and 82 % for at least 2 hours.
-- **SC-002**: With 100 set, the same battery charges past 82 % and reaches at least 99 %.
+- **SC-001**: With 80 set and AC power connected, the battery's real charge stays between 78 % and 82 % for at least 2 hours.
+- **SC-002**: With 100 set, the same battery charges past 82 % and reaches at least 99 % real charge.
 - **SC-003**: The owner can change the limit with one command, and gets a verified result within 5 seconds.
 - **SC-004**: The saved limit is active within 1 minute of login in 3 of 3 restarts and 2 of 2 full power-offs.
 - **SC-005**: 100 % of tested invalid values are refused, with the limit and the saved choice unchanged.
@@ -155,6 +155,7 @@ The owner tries the feature from the USB boot disk first, and can remove it with
 - The graphical app is out of scope and comes later. This feature only gives it a stable command, readable output and exit codes. The app will need its own helper with administrator rights, approved once by the owner.
 - A temporary "charge to full once" mode is out of scope. The app may add it later.
 - Sleep stays disabled on this laptop, so applying the limit again after wake is out of scope.
+- "Real charge" is `CurrentCapacity` / `MaxCapacity` of `AppleSmartBattery`, not the percentage macOS displays (owner's decision, 2026-12-22, after the first charging test). The controller stopped at 79.6 % real charge while macOS displayed 84 %. Real charge is what the controller limits; the 78-82 % range is unchanged.
 - "Stops at 80 %" allows a tolerance of 2 points, because the battery controller and macOS may round differently.
 - A first draft of the components exists in `tools/charge-limit/`. It is checked only in Windows, never loaded in macOS, and is not yet part of the EFI. Planning should review it against this spec, not assume it is finished.
 - The macOS components cannot be fully built in Windows, so the source becomes public through the remote build (approved by the owner, 2026-12-22). The owner is told before the first push. Building in macOS stays the fallback if the remote build fails.
