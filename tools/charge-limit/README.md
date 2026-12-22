@@ -1,6 +1,6 @@
-# ChargeLimit - battery limit 80 or 100 % for ASUS B1402CBA on macOS
+# BBAsusChargeLimit - battery limit 80 or 100 % for ASUS B1402CBA on macOS
 
-`chargelimit` (CLI) -> `ChargeLimit.kext` -> `SSDT-CHGLIMIT` -> EC. Background and register facts: [battery-charge-limit](../../knowledge/battery-charge-limit.md).
+`chargelimit` (CLI) -> `BBAsusChargeLimit.kext` -> `SSDT-CHGLIMIT` -> EC. Background and register facts: [battery-charge-limit](../../knowledge/battery-charge-limit.md).
 
 Only 80 and 100: the two values ASUS' own firmware method (`SRSC`) handles. All writes go through it.
 Never load together with AsusSMC (it also sets the limit).
@@ -14,11 +14,11 @@ Push a branch that contains this folder, then download and check the result:
 ```sh
 xcode-select --install          # once
 cd tools/charge-limit && make
-kmutil libraries -p build/ChargeLimit.kext   # should list no unresolved symbols
+kmutil libraries -p build/BBAsusChargeLimit.kext   # should list no unresolved symbols
 ```
 
 ## Install
-1. EFI: compile `acpi/SSDT-CHGLIMIT.dsl` with iasl, copy the `.aml` and `ChargeLimit.kext` to `EFI/OC/`, and add
+1. EFI: compile `acpi/SSDT-CHGLIMIT.dsl` with iasl, copy the `.aml` and `BBAsusChargeLimit.kext` to `EFI/OC/`, and add
    [these two entries](../../specs/003-charge-limit-cli/contracts/efi-entries.md) (Darwin 25 only). Run `ocvalidate`, then boot from the **USB** first.
    The kext only reads the EC until you use `set`.
 2. macOS, from the unpacked build result; needs no developer tools:
@@ -44,7 +44,7 @@ ioreg -rw0 -c AppleSmartBattery | awk -F' = ' '/^ *"CurrentCapacity"/{c=$2} /^ *
 JSON `limit` is `null` for an unknown setting. Exit codes and output: [contract](../../specs/003-charge-limit-cli/contracts/cli.md).
 
 ## For the app
-Run the CLI, or call IOKit directly: service class `ChargeLimit`, read properties `ChargeLimit` (0 = unknown; the CLI prints `null` in JSON) and
+Run the CLI, or call IOKit directly: service class `BBAsusChargeLimit`, read properties `ChargeLimit` (0 = unknown; the CLI prints `null` in JSON) and
 `ECRaw`, write `SetChargeLimit` (number 80 or 100) with `IORegistryEntrySetCFProperty`. Writing needs root, so the app
 needs a privileged helper (`SMAppService` daemon).
 

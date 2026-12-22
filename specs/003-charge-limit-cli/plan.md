@@ -70,7 +70,7 @@ specs/003-charge-limit-cli/
 ```text
 tools/charge-limit/
 ├── acpi/SSDT-CHGLIMIT.dsl               # unchanged
-├── kext/ChargeLimit.cpp                 # G1, G2
+├── kext/BBAsusChargeLimit.cpp                 # G1, G2
 ├── kext/Info.plist                      # unchanged
 ├── cli/chargelimit.c                    # G3, G4, G5
 ├── cli/io.github.baobaoit.chargelimit.plist   # G6: root-owned path
@@ -82,7 +82,7 @@ tools/charge-limit/
 .github/workflows/charge-limit.yml       # G8
 EFI/OC/
 ├── ACPI/SSDT-CHGLIMIT.aml               # NEW
-├── Kexts/ChargeLimit.kext/              # NEW, from the checked build
+├── Kexts/BBAsusChargeLimit.kext/              # NEW, from the checked build
 └── config.plist                         # +2 entries, local and committed copies
 knowledge/                               # battery-charge-limit, kexts, acpi-ssdts, opencore-efi
 ```

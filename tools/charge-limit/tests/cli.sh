@@ -11,7 +11,7 @@ refuse() { echo "refusing to run: $1" >&2; exit 1; }
 [ "$(id -u)" -ne 0 ] || refuse "run as a normal user; the script calls sudo itself"
 command -v ioreg >/dev/null || refuse "ioreg not found, cannot tell if the kext is running"
 # Never touch a real limit or a real saved choice
-[ -z "$(ioreg -r -c ChargeLimit)" ] || refuse "ChargeLimit.kext is running"
+[ -z "$(ioreg -r -c BBAsusChargeLimit)" ] || refuse "BBAsusChargeLimit.kext is running"
 if [ -e "$CHOICE" ] || [ -L "$CHOICE" ]; then refuse "$CHOICE exists"; fi
 sudo -n true || refuse "sudo needs a password"
 

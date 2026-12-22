@@ -6,12 +6,12 @@ Artifact `charge-limit` holds `charge-limit.tar.gz` (tar keeps the executable bi
 
 | Path | Content |
 |---|---|
-| `ChargeLimit.kext/Contents/Info.plist` | ID `io.github.baobaoit.ChargeLimit` |
-| `ChargeLimit.kext/Contents/MacOS/ChargeLimit` | x86_64 kext bundle |
+| `BBAsusChargeLimit.kext/Contents/Info.plist` | ID `io.github.baobaoit.BBAsusChargeLimit` |
+| `BBAsusChargeLimit.kext/Contents/MacOS/BBAsusChargeLimit` | x86_64 kext bundle |
 | `chargelimit` | x86_64 program |
 | `io.github.baobaoit.chargelimit.plist` | LaunchDaemon |
 | `install.sh` | `install`, `uninstall [--force]`; needs no developer tools |
-| `BUILD-INFO.txt` | Commit, Xcode version, SHA-256 of `ChargeLimit`, `chargelimit` and `rootcheck` |
+| `BUILD-INFO.txt` | Commit, Xcode version, SHA-256 of `BBAsusChargeLimit`, `chargelimit` and `rootcheck` |
 
 A second artifact, `charge-limit-tests`, holds `charge-limit-tests.tar.gz` with `rootcheck` (x86_64), a test program that is never installed.
 

@@ -1,4 +1,4 @@
-// rootcheck - checks that ChargeLimit.kext itself refuses bad requests, without the chargelimit command.
+// rootcheck - checks that BBAsusChargeLimit.kext itself refuses bad requests, without the chargelimit command.
 //   ./rootcheck        a normal user may neither set nor refresh
 //   sudo ./rootcheck   root may not set 79; never sends an accepted value
 // Exit codes: 0 all refused as expected, 1 not, 3 kext not running
@@ -19,9 +19,9 @@ static int expect(io_service_t s, const char *key, int value, kern_return_t want
 }
 
 int main(void) {
-    io_service_t s = IOServiceGetMatchingService(MACH_PORT_NULL, IOServiceMatching("ChargeLimit"));
+    io_service_t s = IOServiceGetMatchingService(MACH_PORT_NULL, IOServiceMatching("BBAsusChargeLimit"));
     if (!s) {
-        fprintf(stderr, "ChargeLimit.kext is not running\n");
+        fprintf(stderr, "BBAsusChargeLimit.kext is not running\n");
         return 3;
     }
     int ok;

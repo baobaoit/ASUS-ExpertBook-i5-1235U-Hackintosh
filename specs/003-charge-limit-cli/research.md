@@ -4,7 +4,7 @@ Date: 2026-12-22. Background facts: [battery-charge-limit](../../knowledge/batte
 
 ## R1 - How macOS reaches the firmware
 
-- **Decision**: Keep the draft's path: CLI -> `ChargeLimit.kext` -> `SSDT-CHGLIMIT` (`SETL`/`GETL`) -> `ATKD.SRSC` -> EC.
+- **Decision**: Keep the draft's path: CLI -> `BBAsusChargeLimit.kext` -> `SSDT-CHGLIMIT` (`SETL`/`GETL`) -> `ATKD.SRSC` -> EC.
 - **Rationale**: `SRSC` is what `WMNB(DEVS, 0x00120057)` calls (DSDT:136633), so it is the vendor's method behind MyASUS (FR-003). Calling it directly skips only the 24-byte buffer decoding and one extra battery notification. Checked for this plan:
   - `SRSC` ends with `Notify (^^PC00.BAT0)`. That device exists and is the real battery (DSDT:132756), so the method does not abort there. `LPCB.BAT0` is a stub with `_STA` = 0.
   - OpenCore applies `Patch` before `Add` ([manual](../../knowledge/opencore-reference/04-acpi.md)), so `_OSI ("Darwin")` in the added SSDT is not renamed to `XOSI`.

@@ -1,4 +1,4 @@
-# Builds ChargeLimit.kext + the chargelimit CLI on a Mac runner, so Windows can fetch them.
+# Builds BBAsusChargeLimit.kext + the chargelimit CLI on a Mac runner, so Windows can fetch them.
 # Contract: specs/003-charge-limit-cli/contracts/build-artifact.md
 name: charge-limit
 on:
@@ -20,27 +20,27 @@ jobs:
       - run: make all rootcheck
       - name: Show what was built
         run: |
-          file build/ChargeLimit.kext/Contents/MacOS/ChargeLimit build/chargelimit build/rootcheck
-          file build/ChargeLimit.kext/Contents/MacOS/ChargeLimit | grep -q 'kext bundle x86_64'
-          nm -u build/ChargeLimit.kext/Contents/MacOS/ChargeLimit
+          file build/BBAsusChargeLimit.kext/Contents/MacOS/BBAsusChargeLimit build/chargelimit build/rootcheck
+          file build/BBAsusChargeLimit.kext/Contents/MacOS/BBAsusChargeLimit | grep -q 'kext bundle x86_64'
+          nm -u build/BBAsusChargeLimit.kext/Contents/MacOS/BBAsusChargeLimit
       - name: Check the CLI without the kext
         run: sh tests/cli.sh build/chargelimit
       - name: List kext dependencies (informational)
         continue-on-error: true
-        run: kmutil libraries -p build/ChargeLimit.kext
+        run: kmutil libraries -p build/BBAsusChargeLimit.kext
       - name: Pack (tar keeps the executable bits)
         run: |
           {
             echo "commit: $GITHUB_SHA"
             xcodebuild -version
-            (cd build && shasum -a 256 ChargeLimit.kext/Contents/MacOS/ChargeLimit chargelimit rootcheck)
+            (cd build && shasum -a 256 BBAsusChargeLimit.kext/Contents/MacOS/BBAsusChargeLimit chargelimit rootcheck)
           } > build/BUILD-INFO.txt
           cat build/BUILD-INFO.txt
           tar -czf charge-limit.tar.gz -C build \
-            ChargeLimit.kext chargelimit io.github.baobaoit.chargelimit.plist install.sh BUILD-INFO.txt
+            BBAsusChargeLimit.kext chargelimit io.github.baobaoit.chargelimit.plist install.sh BUILD-INFO.txt
           tar -czf charge-limit-tests.tar.gz -C build rootcheck
           tar -tzf charge-limit.tar.gz > build/packed.txt
-          for item in ChargeLimit.kext/Contents/Info.plist ChargeLimit.kext/Contents/MacOS/ChargeLimit \
+          for item in BBAsusChargeLimit.kext/Contents/Info.plist BBAsusChargeLimit.kext/Contents/MacOS/BBAsusChargeLimit \
               chargelimit io.github.baobaoit.chargelimit.plist install.sh BUILD-INFO.txt; do
             grep -qxF "$item" build/packed.txt || { echo "not packed: $item"; exit 1; }
           done

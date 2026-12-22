@@ -35,7 +35,7 @@ The owner then copies the EFI to the **USB** disk only, following "Copy to USB" 
 
 | # | Step | Expected |
 |---|---|---|
-| 0 | Only if `kmutil libraries` failed on the runner: start from the internal disk and run `kmutil libraries -p ChargeLimit.kext` | No unresolved symbols; otherwise do not start from USB |
+| 0 | Only if `kmutil libraries` failed on the runner: start from the internal disk and run `kmutil libraries -p BBAsusChargeLimit.kext` | No unresolved symbols; otherwise do not start from USB |
 | 1 | Start macOS; `kmutil showloaded \| grep -i chargelimit` | Starts normally, kext listed |
 | 2 | `sudo ./chargelimit get` | A limit and a raw value. **Write down the raw value** |
 | 3 | `sudo sh install.sh install` | No errors; no limit set yet, so nothing changes |

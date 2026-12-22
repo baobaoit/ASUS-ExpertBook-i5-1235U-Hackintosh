@@ -1,5 +1,5 @@
 // Battery charge limit for ASUS B1402CBA (BIOS 317). Darwin only.
-// Does nothing by itself: ChargeLimit.kext calls SETL/GETL on request.
+// Does nothing by itself: BBAsusChargeLimit.kext calls SETL/GETL on request.
 // EC registers (from DSDT ATKD.SRSC): 038F limit, 07E7 mode bits 7:6, 07E5 start, 07E6 stop.
 DefinitionBlock ("", "SSDT", 2, "B1402", "CHGLIMIT", 0x00000000)
 {

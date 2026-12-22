@@ -1,8 +1,8 @@
 # Contract: kext and ACPI
 
-## `ChargeLimit.kext` (`io.github.baobaoit.ChargeLimit`)
+## `BBAsusChargeLimit.kext` (`io.github.baobaoit.BBAsusChargeLimit`)
 
-IOService class `ChargeLimit`, matched on the ACPI device `CHGL0000`.
+IOService class `BBAsusChargeLimit`, matched on the ACPI device `CHGL0000`.
 
 | Property | Direction | Type | Meaning |
 |---|---|---|---|

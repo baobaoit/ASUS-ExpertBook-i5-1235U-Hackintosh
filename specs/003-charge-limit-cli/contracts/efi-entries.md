@@ -4,7 +4,7 @@
 
 | Key | Value |
 |---|---|
-| Comment | `Battery charge limit methods for ChargeLimit.kext` |
+| Comment | `Battery charge limit methods for BBAsusChargeLimit.kext` |
 | Enabled | `true` |
 | Path | `SSDT-CHGLIMIT.aml` |
 
@@ -13,10 +13,10 @@
 | Key | Value |
 |---|---|
 | Arch | `x86_64` |
-| BundlePath | `ChargeLimit.kext` |
+| BundlePath | `BBAsusChargeLimit.kext` |
 | Comment | `Battery charge limit 80/100; do not load with AsusSMC` |
 | Enabled | `true` |
-| ExecutablePath | `Contents/MacOS/ChargeLimit` |
+| ExecutablePath | `Contents/MacOS/BBAsusChargeLimit` |
 | MinKernel | `25.0.0` |
 | MaxKernel | `25.99.99` |
 | PlistPath | `Contents/Info.plist` |

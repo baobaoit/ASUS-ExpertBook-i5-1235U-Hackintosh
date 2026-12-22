@@ -1,4 +1,4 @@
-// ChargeLimit.kext - bridge from user space to the SSDT-CHGLIMIT methods.
+// BBAsusChargeLimit.kext - bridge from user space to the SSDT-CHGLIMIT methods.
 // Writes to the EC only when a root process sets "SetChargeLimit" (80 or 100).
 #include <IOKit/IOService.h>
 #include <IOKit/IOLib.h>
@@ -7,8 +7,8 @@
 #include <sys/kauth.h>
 #include <mach/kmod.h>
 
-class ChargeLimit : public IOService {
-    OSDeclareDefaultStructors(ChargeLimit)
+class BBAsusChargeLimit : public IOService {
+    OSDeclareDefaultStructors(BBAsusChargeLimit)
 
     IOACPIPlatformDevice *acpi {nullptr};
     IOLock *lock {nullptr};
@@ -22,7 +22,7 @@ public:
     IOReturn setProperties(OSObject *properties) override;
 };
 
-OSDefineMetaClassAndStructors(ChargeLimit, IOService)
+OSDefineMetaClassAndStructors(BBAsusChargeLimit, IOService)
 
 // Percentage the EC registers stand for, or 0 when they match no known setting.
 // All four must match what SRSC writes; bits 5:0 of the mode register are not part of the limit.
@@ -34,7 +34,7 @@ static UInt32 decode(UInt32 raw) {
     }
 }
 
-bool ChargeLimit::start(IOService *provider) {
+bool BBAsusChargeLimit::start(IOService *provider) {
     acpi = OSDynamicCast(IOACPIPlatformDevice, provider);
     if (!acpi || !IOService::start(provider))
         return false;
@@ -42,7 +42,7 @@ bool ChargeLimit::start(IOService *provider) {
     lock = IOLockAlloc();
     if (!lock || acpi->validateObject("GETL") != kIOReturnSuccess ||
         acpi->validateObject("SETL") != kIOReturnSuccess) {
-        IOLog("ChargeLimit: SSDT-CHGLIMIT methods not found\n");
+        IOLog("BBAsusChargeLimit: SSDT-CHGLIMIT methods not found\n");
         stop(provider);
         return false;
     }
@@ -53,7 +53,7 @@ bool ChargeLimit::start(IOService *provider) {
     return true;
 }
 
-void ChargeLimit::free() {
+void BBAsusChargeLimit::free() {
     if (lock) {
         IOLockFree(lock);
         lock = nullptr;
@@ -61,7 +61,7 @@ void ChargeLimit::free() {
     IOService::free();
 }
 
-IOReturn ChargeLimit::refresh(UInt32 &raw) {
+IOReturn BBAsusChargeLimit::refresh(UInt32 &raw) {
     IOReturn ret = acpi->evaluateInteger("GETL", &raw);
     if (ret == kIOReturnSuccess && raw == 0xFFFFFFFF)
         ret = kIOReturnTimeout;
@@ -75,7 +75,7 @@ IOReturn ChargeLimit::refresh(UInt32 &raw) {
     return kIOReturnSuccess;
 }
 
-IOReturn ChargeLimit::apply(UInt32 percent) {
+IOReturn BBAsusChargeLimit::apply(UInt32 percent) {
     OSNumber *arg = OSNumber::withNumber(percent, 32);
     if (!arg)
         return kIOReturnNoMemory;
@@ -94,11 +94,11 @@ IOReturn ChargeLimit::apply(UInt32 percent) {
         ret = readBack;
     if (ret == kIOReturnSuccess && decode(raw) != percent)
         ret = kIOReturnIOError;
-    IOLog("ChargeLimit: set %u -> 0x%x, EC 0x%08x\n", percent, ret, raw);
+    IOLog("BBAsusChargeLimit: set %u -> 0x%x, EC 0x%08x\n", percent, ret, raw);
     return ret;
 }
 
-IOReturn ChargeLimit::setProperties(OSObject *properties) {
+IOReturn BBAsusChargeLimit::setProperties(OSObject *properties) {
     OSDictionary *dict = OSDynamicCast(OSDictionary, properties);
     if (!dict)
         return kIOReturnBadArgument;
@@ -127,7 +127,7 @@ IOReturn ChargeLimit::setProperties(OSObject *properties) {
 extern "C" {
 extern kern_return_t _start(kmod_info_t *ki, void *data);
 extern kern_return_t _stop(kmod_info_t *ki, void *data);
-__attribute__((visibility("default"))) KMOD_EXPLICIT_DECL(io.github.baobaoit.ChargeLimit, "1.0.0", _start, _stop)
+__attribute__((visibility("default"))) KMOD_EXPLICIT_DECL(io.github.baobaoit.BBAsusChargeLimit, "1.0.0", _start, _stop)
 __private_extern__ kmod_start_func_t *_realmain = 0;
 __private_extern__ kmod_stop_func_t *_antimain = 0;
 __private_extern__ int _kext_apple_cc = __APPLE_CC__;

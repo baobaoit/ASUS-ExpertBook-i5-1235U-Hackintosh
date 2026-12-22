@@ -42,10 +42,10 @@ description: "Task list for the 80/100 % battery charge limit (SSDT + kext + CLI
 
 **Purpose**: The kext every story talks to, and the build that proves it links.
 
-- [X] T002 [P] In `tools/charge-limit/kext/ChargeLimit.cpp`, make `decode()` match all four registers for both values (G1, research.md R4). Definitions: `data-model.md` `Charge limit.0x038F`, `data-model.md` `Charge limit.0x07E7 bits 7:6`, `data-model.md` `Charge limit.0x07E5`, `data-model.md` `Charge limit.0x07E6`.
-- [X] T003 In `tools/charge-limit/kext/ChargeLimit.cpp`, make `apply()` call `refresh()` after every `SETL` attempt, including when `evaluateInteger` fails or the status is not 0 (G2). Return the `SETL` error first if there is one, then the read error, then `kIOReturnIOError` on a mismatch. Keep every result in contracts/kext-acpi.md, and still write nothing at load. Depends on T002.
-- [X] T004 [P] Create `tools/charge-limit/tests/cli.sh` (POSIX sh, takes the program path as its argument): a helper that runs a command, compares its exit code, prints each mismatch and makes the script exit 1 at the end. First refuse to run if the `ChargeLimit` service is present (`ioreg -c ChargeLimit`) or `/Library/Preferences/io.github.baobaoit.chargelimit` exists, so it can never change a real limit or saved choice. First case: no arguments exits 2.
-- [X] T005 Update `.github/workflows/charge-limit.yml` per contracts/build-artifact.md (G8, research.md R8): runner `macos-26-intel`; run `sh tests/cli.sh build/chargelimit` after `make`; run `kmutil libraries -p build/ChargeLimit.kext` as an informational step (`continue-on-error: true`); write `build/BUILD-INFO.txt` (commit, Xcode version, SHA-256 of both programs) and pack it. Keep the read-only permission and the existing `file` and `nm` checks. Depends on T004.
+- [X] T002 [P] In `tools/charge-limit/kext/BBAsusChargeLimit.cpp`, make `decode()` match all four registers for both values (G1, research.md R4). Definitions: `data-model.md` `Charge limit.0x038F`, `data-model.md` `Charge limit.0x07E7 bits 7:6`, `data-model.md` `Charge limit.0x07E5`, `data-model.md` `Charge limit.0x07E6`.
+- [X] T003 In `tools/charge-limit/kext/BBAsusChargeLimit.cpp`, make `apply()` call `refresh()` after every `SETL` attempt, including when `evaluateInteger` fails or the status is not 0 (G2). Return the `SETL` error first if there is one, then the read error, then `kIOReturnIOError` on a mismatch. Keep every result in contracts/kext-acpi.md, and still write nothing at load. Depends on T002.
+- [X] T004 [P] Create `tools/charge-limit/tests/cli.sh` (POSIX sh, takes the program path as its argument): a helper that runs a command, compares its exit code, prints each mismatch and makes the script exit 1 at the end. First refuse to run if the `BBAsusChargeLimit` service is present (`ioreg -c BBAsusChargeLimit`) or `/Library/Preferences/io.github.baobaoit.chargelimit` exists, so it can never change a real limit or saved choice. First case: no arguments exits 2.
+- [X] T005 Update `.github/workflows/charge-limit.yml` per contracts/build-artifact.md (G8, research.md R8): runner `macos-26-intel`; run `sh tests/cli.sh build/chargelimit` after `make`; run `kmutil libraries -p build/BBAsusChargeLimit.kext` as an informational step (`continue-on-error: true`); write `build/BUILD-INFO.txt` (commit, Xcode version, SHA-256 of both programs) and pack it. Keep the read-only permission and the existing `file` and `nm` checks. Depends on T004.
 
 **Checkpoint**: The kext source matches its contract, and the workflow can check a build.
 
@@ -118,12 +118,12 @@ description: "Task list for the 80/100 % battery charge limit (SSDT + kext + CLI
 - [X] T022 Tell the owner that the push makes the source in `tools/charge-limit/` public, then run `git push -u origin 003-charge-limit-cli`. If `.github/workflows/charge-limit.yml` fails, read the log, fix the cause, and repeat T021-T022. If `ld -kext` cannot link on the runner, use the fallback in plan.md "Risks".
 - [X] T023 Download both artifacts into the git-ignored `tools/charge-limit/build/` and make every check in research.md R9 and quickstart.md section 1: run succeeded, run commit equals the pushed commit, hashes match `BUILD-INFO.txt`, 64-bit x86 kext bundle, expected ID and version in `Info.plist`. Note the run ID and commit for T029. Read the output of the `kmutil libraries` step and stop if it lists unresolved symbols; if the tool itself failed on the runner, note that for T032. Fallback build in macOS: build from a clean checkout of the pushed commit, run `tests/cli.sh`, and write the commit and SHA-256 values to `BUILD-INFO.txt`. Then make the same checks, except those about the run.
 - [X] T024 [P] Compile `tools/charge-limit/acpi/SSDT-CHGLIMIT.dsl` with `SSDTTime/Scripts/iasl.exe` (0 errors, 0 warnings) and copy the result to `EFI/OC/ACPI/SSDT-CHGLIMIT.aml`.
-- [X] T025 Copy the checked `ChargeLimit.kext` to `EFI/OC/Kexts/ChargeLimit.kext` and confirm that both files match the download by SHA-256. Depends on T023.
+- [X] T025 Copy the checked `BBAsusChargeLimit.kext` to `EFI/OC/Kexts/BBAsusChargeLimit.kext` and confirm that both files match the download by SHA-256. Depends on T023.
 - [X] T026 [P] Write `$TMP/edit_config.py <in.plist> <out.plist>`, which inserts the two entries of contracts/efi-entries.md at the positions given there. Edit as text, keeping tabs and line endings; do not re-serialize with plistlib. Fail if an entry already exists or an anchor is not found exactly once. Then parse input and output with plistlib and confirm that the two entries are the only difference.
 - [X] T027 Back up the local `EFI/OC/config.plist` to `$TMP`, run the script on it, and replace it only if `ocvalidate` 1.0.8 exits 0 on the output. Depends on T024, T025, T026.
 - [X] T028 Run the same script on `git show HEAD:EFI/OC/config.plist`, check it with `ocvalidate`, and stage it with the `--cacheinfo` procedure in `knowledge/opencore-efi.md`. Confirm that the staged and local configs differ only in the four SMBIOS secrets, no real value is staged, and all invariants in contracts/efi-entries.md hold, including that every entry exists on disk and nothing on disk is unlisted. Restore skip-worktree and confirm `S`. Depends on T027.
 - [X] T029 Update `knowledge/battery-charge-limit.md` (status, build run and commit), `knowledge/kexts.md`, `knowledge/acpi-ssdts.md` and `knowledge/opencore-efi.md` to the new counts and entries. Delete replaced facts and keep hardware claims `[?]`. `knowledge/kexts.md` is already 53 bytes over its 8 KB budget, so trim it too. `python scripts/kb_lint.py` exits 0. Depends on T028.
-- [X] T030 Stage `EFI/OC/ACPI/SSDT-CHGLIMIT.aml`, `EFI/OC/Kexts/ChargeLimit.kext/` and the four topics. Commit with the staged config using plain `git commit` (no `-a`, no paths, because either could commit the real config). Repeat the T021 secret scan before pushing, confirm `S` again, and delete the config backup in `$TMP`. Depends on T029.
+- [X] T030 Stage `EFI/OC/ACPI/SSDT-CHGLIMIT.aml`, `EFI/OC/Kexts/BBAsusChargeLimit.kext/` and the four topics. Commit with the staged config using plain `git commit` (no `-a`, no paths, because either could commit the real config). Repeat the T021 secret scan before pushing, confirm `S` again, and delete the config backup in `$TMP`. Depends on T029.
 
 **Checkpoint**: The repo EFI is ready for the USB disk.
 
@@ -180,7 +180,7 @@ State on 2026-12-22: the USB disk has the new EFI, checked by hash. The macOS fi
 - [ ] T036 OWNER: US4 - `specs/003-charge-limit-cli/quickstart.md` section 7, way back through the internal disk, removal and reinstall (SC-007).
   - [ ] Start from the internal disk: macOS works as before, `chargelimit get` exits 3
   - [ ] Start from USB, in `~/charge-limit`: `sudo sh install.sh uninstall` sets 100 first and removes the files
-  - [ ] On the **USB** config only, set the `SSDT-CHGLIMIT.aml` and `ChargeLimit.kext` entries to `Enabled=false` and restart: kext not listed, no `chargelimit` job, battery reaches at least 99 %
+  - [ ] On the **USB** config only, set the `SSDT-CHGLIMIT.aml` and `BBAsusChargeLimit.kext` entries to `Enabled=false` and restart: kext not listed, no `chargelimit` job, battery reaches at least 99 %
   - [ ] To keep the feature: turn both entries on, restart, `sudo sh install.sh install`, `sudo chargelimit set 80`
   - Result: SKIPPED by the owner 2026-12-22, not tested.
 
@@ -209,7 +209,7 @@ Phase 1 -> Phase 2 -> US1 (P1) -> US2 (P2) -> US3 (P3) -> US4 (P3) -> Phase 7 ->
 
 ## Parallel Examples
 
-- **Phase 2**: T002 (`ChargeLimit.cpp`) with T004 (`tests/cli.sh`).
+- **Phase 2**: T002 (`BBAsusChargeLimit.cpp`) with T004 (`tests/cli.sh`).
 - **US1**: T006 (`chargelimit.c`) with T008 (`tests/rootcheck.c`).
 - **US2**: none; both tasks depend on earlier edits to the same files.
 - **US3**: T012 (`chargelimit.c`) with T013 (daemon plist).

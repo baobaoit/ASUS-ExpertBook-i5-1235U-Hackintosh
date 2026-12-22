@@ -1,4 +1,4 @@
-// chargelimit - command line control for ChargeLimit.kext
+// chargelimit - command line control for BBAsusChargeLimit.kext
 //   chargelimit get [--json]     read the limit (refreshes from the EC when run as root)
 //   sudo chargelimit set <80|100>  set, verify and save the limit
 //   sudo chargelimit apply       re-apply the saved limit (used by the LaunchDaemon)
@@ -62,7 +62,7 @@ static int saveChoice(int percent) {
 
 static io_service_t findKext(int waitSeconds) {
     for (;;) {
-        io_service_t s = IOServiceGetMatchingService(MACH_PORT_NULL, IOServiceMatching("ChargeLimit"));
+        io_service_t s = IOServiceGetMatchingService(MACH_PORT_NULL, IOServiceMatching("BBAsusChargeLimit"));
         if (s || waitSeconds-- <= 0) return s;
         sleep(1);
     }
@@ -143,7 +143,7 @@ int main(int argc, char **argv) {
 
     io_service_t s = findKext(isApply ? 30 : 0);
     if (!s) {
-        fprintf(stderr, "ChargeLimit.kext is not running (check the kext and SSDT-CHGLIMIT)\n");
+        fprintf(stderr, "BBAsusChargeLimit.kext is not running (check the kext and SSDT-CHGLIMIT)\n");
         return NO_KEXT;
     }
     int result = isGet ? get(s, json) : set(s, percent);

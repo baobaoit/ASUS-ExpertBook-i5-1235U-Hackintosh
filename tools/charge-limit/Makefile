@@ -2,7 +2,7 @@
 SDK    ?= MacKernelSDK
 SDKREV := 3f750085caa17ec3a7880f11c11bf4f48cd6a164
 OUT    := build
-KEXT   := $(OUT)/ChargeLimit.kext
+KEXT   := $(OUT)/BBAsusChargeLimit.kext
 
 KFLAGS := -arch x86_64 -mmacosx-version-min=11.0 -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter \
           -mkernel -fapple-kext -fno-builtin -fno-common -fno-exceptions -fno-rtti -fno-use-cxa-atexit -nostdinc \
@@ -17,12 +17,12 @@ $(SDK):
 	git clone https://github.com/acidanthera/MacKernelSDK $@
 	git -C $@ checkout -q $(SDKREV)
 
-$(KEXT): kext/ChargeLimit.cpp kext/Info.plist | $(SDK)
+$(KEXT): kext/BBAsusChargeLimit.cpp kext/Info.plist | $(SDK)
 	rm -rf $@ && mkdir -p $@/Contents/MacOS
-	xcrun clang++ $(KFLAGS) -c kext/ChargeLimit.cpp -o $(OUT)/ChargeLimit.o
+	xcrun clang++ $(KFLAGS) -c kext/BBAsusChargeLimit.cpp -o $(OUT)/BBAsusChargeLimit.o
 	xcrun clang++ -arch x86_64 -mmacosx-version-min=11.0 -nostdlib -Xlinker -kext \
-		-L$(SDK)/Library/x86_64 $(OUT)/ChargeLimit.o -lkmod -o $@/Contents/MacOS/ChargeLimit
-	@! xcrun nm -u $@/Contents/MacOS/ChargeLimit | grep cxa_atexit || { echo "not loadable in the kernel:" \
+		-L$(SDK)/Library/x86_64 $(OUT)/BBAsusChargeLimit.o -lkmod -o $@/Contents/MacOS/BBAsusChargeLimit
+	@! xcrun nm -u $@/Contents/MacOS/BBAsusChargeLimit | grep cxa_atexit || { echo "not loadable in the kernel:" \
 		"add '-mllvm -disable-atexit-based-global-dtor-lowering' to KFLAGS and rebuild"; rm -rf $@; exit 1; }
 	cp kext/Info.plist $@/Contents/
 	plutil -lint $@/Contents/Info.plist
