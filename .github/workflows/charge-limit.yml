@@ -1,0 +1,56 @@
+# Builds ChargeLimit.kext + the chargelimit CLI on a Mac runner, so Windows can fetch them.
+# Contract: specs/003-charge-limit-cli/contracts/build-artifact.md
+name: charge-limit
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/charge-limit/**', '.github/workflows/charge-limit.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/charge-limit
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh -n install.sh
+      - run: make all rootcheck
+      - name: Show what was built
+        run: |
+          file build/ChargeLimit.kext/Contents/MacOS/ChargeLimit build/chargelimit build/rootcheck
+          file build/ChargeLimit.kext/Contents/MacOS/ChargeLimit | grep -q 'kext bundle x86_64'
+          nm -u build/ChargeLimit.kext/Contents/MacOS/ChargeLimit
+      - name: Check the CLI without the kext
+        run: sh tests/cli.sh build/chargelimit
+      - name: List kext dependencies (informational)
+        continue-on-error: true
+        run: kmutil libraries -p build/ChargeLimit.kext
+      - name: Pack (tar keeps the executable bits)
+        run: |
+          {
+            echo "commit: $GITHUB_SHA"
+            xcodebuild -version
+            (cd build && shasum -a 256 ChargeLimit.kext/Contents/MacOS/ChargeLimit chargelimit rootcheck)
+          } > build/BUILD-INFO.txt
+          cat build/BUILD-INFO.txt
+          tar -czf charge-limit.tar.gz -C build \
+            ChargeLimit.kext chargelimit org.b1402cba.chargelimit.plist install.sh BUILD-INFO.txt
+          tar -czf charge-limit-tests.tar.gz -C build rootcheck
+          tar -tzf charge-limit.tar.gz > build/packed.txt
+          for item in ChargeLimit.kext/Contents/Info.plist ChargeLimit.kext/Contents/MacOS/ChargeLimit \
+              chargelimit org.b1402cba.chargelimit.plist install.sh BUILD-INFO.txt; do
+            grep -qxF "$item" build/packed.txt || { echo "not packed: $item"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: charge-limit
+          path: tools/charge-limit/charge-limit.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: charge-limit-tests
+          path: tools/charge-limit/charge-limit-tests.tar.gz
+          if-no-files-found: error
