@@ -1,11 +1,11 @@
 # Battery charge limit (80 %)
 
-Updated: 2026-12-22 · Status: installed; `set 80`/`set 100` verified in the EC, charging stops at 80 % real charge (macOS shows 84 %); restarts and removal untested
+Updated: 2026-12-22 · Status: renamed build in the repo EFI, not booted yet; with the previous build `set 80`/`set 100` verified in the EC, charging stops at 80 % real charge (macOS shows 84 %); restarts and removal untested
 
 ## Now
 - The EC does the limiting; the OS only sends one command. Firmware path: `ATKD.WMNB(DEVS, 0x00120057, n)` → `ATKD.SRSC(n)` → EC writes [V 2026-12-22 DSDT.dsl:136633, 139227]
 - `SRSC` fully handles only `0x50` (80 %), `0x64` (100 %) and `0x80` (extra mode, meaning [?]). Any other value only writes `0x038F` [V 2026-12-22 DSDT]
-- **Tool:** [tools/charge-limit](../tools/charge-limit/README.md) = SSDT-CHGLIMIT (`SETL`/`GETL`) + `ChargeLimit.kext` + `chargelimit` CLI, 80 or 100 only; every write goes through `SRSC`. EFI copy = GitHub run 51065850175, commit `251c577`, hashes checked [V 2026-12-22]
+- **Tool:** [tools/charge-limit](../tools/charge-limit/README.md) = SSDT-CHGLIMIT (`SETL`/`GETL`) + `BBAsusChargeLimit.kext` + `chargelimit` CLI, 80 or 100 only; every write goes through `SRSC`. Repo EFI copy = GitHub run 51085315545, commit `c732223`, hashes checked [V 2026-12-22]; USB EFI still has the previous build, `ChargeLimit.kext` (`org.b1402cba`)
 - **Stock AsusSMC 1.4.1 should not work here:** it passes an 8-byte buffer, `WMNB` reads fields up to byte 20 → `AE_AML_BUFFER_LIMIT` before any command [V 2026-12-22 source + DSDT; runtime error R misaka5202 commit `b6ac52b`, other model]
 - macOS 26.4+ Charge Limit slider: Apple silicon only [R support.apple.com/102338]. bclm: broken on macOS 15+ [R README]; VirtualSMC has no `BCLM`/`CH0B`/`CHWA` handling, so such apps cannot reach this EC [V 2026-12-22 source grep]
 - MyASUS on Windows is set to 80 (`ChargingRate=80`) [V 2026-12-22 registry]
@@ -33,13 +33,16 @@ Updated: 2026-12-22 · Status: installed; `set 80`/`set 100` verified in the EC,
 ## Decisions
 - Own kext + CLI over AsusSMC fork or a fixed-80 SSDT (user, 2026-12-22): switchable from macOS, app planned on top.
 - 80/100 only, 81–99 dropped (user, 2026-12-22): ASUS' method does not handle other values.
+- Names (user, 2026-12-22): IDs `io.github.baobaoit.*`, kext `BBAsusChargeLimit` (BB = baobaoit). The command and the kext find each other by class name, so old and new builds don't mix; uninstall the old one while its kext still runs.
 - Don't load AsusSMC with it: its `INIT` sets `ATKP`, which lets `_QAE` force 80 %, and it sends 80 at start.
 
 ## Open
+- [ ] Switch USB and macOS to the renamed build, then `sudo chargelimit set 80` and restart once.
 - Remaining hardware tests skipped by the owner 2026-12-22 (T034-T036 in [tasks](../specs/003-charge-limit-cli/tasks.md)); run the matching one if a problem appears.
 - [ ] Does macOS stop at 80 % with no change, after a warm reboot from Windows? After a full shutdown?
 
 ## Log
+- 2026-12-22 — Renamed from `org.b1402cba` / `ChargeLimit.kext`; only names changed in the source.
 - 2026-12-22 — First tests in macOS passed (set, refused input, stop at 79.6 %, held 18 min); 80 % is judged by real charge.
 - 2026-12-22 — Remote build passed; SSDT + kext added to the repo EFI.
 - 2026-12-22 — Draft gaps G1-G9 fixed ([research R11](../specs/003-charge-limit-cli/research.md)); CLI re-tested against a mock kext.

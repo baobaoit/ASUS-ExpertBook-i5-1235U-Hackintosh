@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>ChargeLimit</string>
+	<string>BBAsusChargeLimit</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.b1402cba.ChargeLimit</string>
+	<string>io.github.baobaoit.BBAsusChargeLimit</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>ChargeLimit</string>
+	<string>BBAsusChargeLimit</string>
 	<key>CFBundlePackageType</key>
 	<string>KEXT</string>
 	<key>CFBundleShortVersionString</key>
@@ -20,12 +20,12 @@
 	<string>1.0.0</string>
 	<key>IOKitPersonalities</key>
 	<dict>
-		<key>ChargeLimit</key>
+		<key>BBAsusChargeLimit</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>org.b1402cba.ChargeLimit</string>
+			<string>io.github.baobaoit.BBAsusChargeLimit</string>
 			<key>IOClass</key>
-			<string>ChargeLimit</string>
+			<string>BBAsusChargeLimit</string>
 			<key>IONameMatch</key>
 			<string>CHGL0000</string>
 			<key>IOProviderClass</key>

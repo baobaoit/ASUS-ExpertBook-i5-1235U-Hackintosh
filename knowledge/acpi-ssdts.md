@@ -26,7 +26,7 @@ How it works: `ACPI→Add` injects SSDTs (most gate on `_OSI("Darwin")`); `ACPI�
 | SBUS-MCHC (C, 232) | Adds `MCHC` (if absent) + `SBUS.BUS0` | AppleSMBus won't attach |
 | PLUG-ALT (5, 4120) | 64 Darwin `Processor` C000–C03F + `plugin-type=1` (CPU is `ACPI0007` devices) | No native CPU PM |
 | ALS0 (F, 132) | Fake ambient light sensor | No auto-brightness option |
-| CHGLIMIT (own, 436) | `CHGL` device with `SETL`/`GETL` for ChargeLimit.kext, Darwin only | No charge limit → [battery-charge-limit](battery-charge-limit.md) |
+| CHGLIMIT (own, 436) | `CHGL` device with `SETL`/`GETL` for BBAsusChargeLimit.kext, Darwin only | No charge limit → [battery-charge-limit](battery-charge-limit.md) |
 
 Firmware facts: DSDT 712,040 bytes, OEM `_ASUS_`/`Notebook`; 30 tables dumped. `DD1F` defines `_BCL/_BCM/_BQC`. DMAR present in the dump (taken with VT-d on). Decompile: all-tables `iasl -da` fails (`_SB.UBTC` duplicate in SSDT9); DSDT alone decompiles. Search the git-ignored dump with `grep -a` in Bash (Grep tool skips ignored folders).
 

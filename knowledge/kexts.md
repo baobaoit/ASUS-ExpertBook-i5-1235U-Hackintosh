@@ -1,11 +1,11 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-22 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enabled), ocvalidate clean; ChargeLimit loads from USB boot
+Updated: 2026-12-22 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enabled), ocvalidate clean; BBAsusChargeLimit not booted yet
 
 ## Now
 - 25 top-level bundles in `EFI/OC/Kexts/`, 29 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-22 config.plist + ocvalidate]
 - USB: `USBToolBox` 1.2.0 (works on 26.x [V 2026-12-21]) + codeless `UTBMap`; SSDT-USB-Reset off = fallback → [usb-mapping](usb-mapping.md)
-- All from upstream, except our own `ChargeLimit` 1.0.0 → [battery-charge-limit](battery-charge-limit.md); never load it with AsusSMC
+- All from upstream, except our own `BBAsusChargeLimit` 1.0.0 → [battery-charge-limit](battery-charge-limit.md); never load it with AsusSMC
 - Graphics: `WhateverXe` 0.9.0 — **never load WhateverGreen with it**; needs `WhateverXe-Graphics-0.4.6.pkg` installed inside macOS
 - AMFI kept on via `AMFIAnchor` 0.1.2 + codeless `AMFIAnchorInjector` — the method WhateverXe 0.9.0 / Graphics 0.4.6 READMEs require; AMFIPass 1.4.1 Mod is the old path ("remove its entry") [R READMEs 2026-12-20]
 - Audio: `AppleALC` (layout 41) + `SimpleHDA` 1.0.3 (laobamac), which restores AppleHDA removed in Tahoe; with external AppleALC it runs in cooperation mode (AppleALC patches, SimpleHDA restores the stack). Needs `DisableLinkeditJettison=true` ✓ [R README]. Optional `SimpleHDA-HAL-1.0.3.pkg` inside macOS for AppleHDA controls; fallback `-shdavd` (generic backend)
@@ -40,7 +40,7 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 | 21 | VoodooI2CHID | 1.0 | `ASUF1300` |
 | 22 | USBToolBox | 1.2.0 | USB map driver, "Tahoe WIP"; before UTBMap |
 | 23 | UTBMap | 1.1 | codeless, `ExecutablePath=""`; owner-built map |
-| 24 | ChargeLimit | 1.0.0 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99; needs SSDT-CHGLIMIT |
+| 24 | BBAsusChargeLimit | 1.0.0 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99; needs SSDT-CHGLIMIT |
 | 25 | IntelBluetoothFirmware | 2.4.0 | |
 | 26 | IntelBTPatcher | 2.4.0 | **Enabled=false** (rollback only) |
 | 27 | BlueToolFixup | 2.7.2 | Min 21.0.0 (upstream tested 2.7.3) |
@@ -68,7 +68,7 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - [ ] Bluetooth on + `BTLEAdvHookRouted=1`; AirDrop on 26.7.x (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
-- 2026-12-22 — ChargeLimit 1.0.0 added. 25/29, ocvalidate exit 0.
+- 2026-12-22 — BBAsusChargeLimit 1.0.0 added (first as ChargeLimit). 25/29, ocvalidate exit 0.
 - 2026-12-20 — Added USBToolBox 1.2.0 + UTBMap (sha256 match), SSDT-USB-Reset off. 24/28, ocvalidate exit 0.
 - 2026-12-20 — VoodooI2C + HID → master CI `f8371ef3`; trackpad verified on USB boot.
 - 2026-12-20 — RestrictEvents 1.1.6 + `revcpu=1` re-added. 22/26.
