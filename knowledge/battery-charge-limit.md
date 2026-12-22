@@ -1,6 +1,6 @@
 # Battery charge limit (80 %)
 
-Updated: 2026-12-22 · Status: built and in the repo EFI; not booted yet, effect on charging [?]
+Updated: 2026-12-22 · Status: built, in the repo and USB EFI; not booted yet, effect on charging [?]
 
 ## Now
 - The EC does the limiting; the OS only sends one command. Firmware path: `ATKD.WMNB(DEVS, 0x00120057, n)` → `ATKD.SRSC(n)` → EC writes [V 2026-12-22 DSDT.dsl:136633, 139227]
@@ -34,7 +34,7 @@ Updated: 2026-12-22 · Status: built and in the repo EFI; not booted yet, effect
 
 ## Open
 - [ ] Does macOS stop at 80 % with no change, after a warm reboot from Windows? After a full shutdown?
-- [ ] Copy the EFI to USB, boot; run the [quickstart](../specs/003-charge-limit-cli/quickstart.md) tests.
+- [ ] Boot from USB; run the [quickstart](../specs/003-charge-limit-cli/quickstart.md) tests.
 
 ## Log
 - 2026-12-22 — Remote build passed; SSDT + kext added to the repo EFI.
