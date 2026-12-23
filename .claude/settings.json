@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Monitor|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$(uname)\" = Darwin ] || exit 0; python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/efi_guard.py\" || exit 2",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

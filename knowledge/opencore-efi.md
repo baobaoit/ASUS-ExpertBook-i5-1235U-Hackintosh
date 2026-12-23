@@ -7,7 +7,7 @@ Updated: 2026-12-23 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current
 - `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-22]
 - Last boot 2026-12-22 from USB, with BBAsusChargeLimit + SSDT-CHGLIMIT: macOS up, kext loaded [V 2026-12-22 `kmutil showloaded`].
 - Internal EFI (`disk0s1`) = `main` EFI + real SMBIOS + `Target=3`; repaired from Windows: `chkdsk` clean, 88 files match by hash, ocvalidate exit 0 [V 2026-12-23]. Not boot-tested from internal yet.
-- **Never write to the internal EFI from macOS**: its FAT driver fails to flush dirty data and corrupts the partition [V 2026-12-23 user, macOS logs]. Windows only → Details.
+- **Never write to the internal EFI from macOS**: its FAT driver fails to flush dirty data and corrupts the partition [V 2026-12-23 user, macOS logs]. Even a normal mount writes metadata; to look: `sudo diskutil mount readOnly <id>`. Windows only → Details. Claude Code hook `.claude/hooks/efi_guard.py` blocks likely writes on macOS (simulated tests only, not run on macOS yet).
 - File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
 - Committed `config.plist` has placeholder SMBIOS; real values only in the local copy (skip-worktree) [V]
 - Config values and why → [config-plist](config-plist.md); kexts → [kexts](kexts.md); SSDTs → [acpi-ssdts](acpi-ssdts.md)
