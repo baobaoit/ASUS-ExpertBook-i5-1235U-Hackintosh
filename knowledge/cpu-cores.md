@@ -58,12 +58,13 @@ Upstream lists 26.7.2 (25G332) and 26.7.3 (25G342) [V 2026-12-23 README]. 26.7.4
 
 ## Open
 - Steps to continue in macOS: [tasks.md, "Continue here"](../specs/004-intel-hybrid-cores/tasks.md)
-- [ ] First USB start after the rollback: `sh hctest.sh info` prints `feature: not loaded`.
-- [ ] Retest when upstream releases a version newer than 0.5.1: replace the bundle, swap the two entries, then `info`, `place`, `speed 20.26`. A P-core frequency fix ([issue #6](https://github.com/rodgod-rr/IntelHybridCores/issues/6)) is the most relevant change.
+- [ ] First USB start after the rollback: `sh tools/hybrid-cores/hctest.sh info` prints `feature: not loaded`.
+- [ ] Retest when upstream releases a version newer than 0.5.1: replace the bundle, copy `hctest.sh` and `hcoff.nsh` to the USB root again (not there since 2026-12-23), swap the two entries, then `info`, `place`, `speed 20.26`. A P-core frequency fix ([issue #6](https://github.com/rodgod-rr/IntelHybridCores/issues/6)) is the most relevant change.
 - [ ] Not tested: placement, off switch, rollback, 10 starts (T023-T028).
 - [ ] P-cores may stay below full turbo: macOS sends one frequency request to both core types [R issue #6]. Out of scope.
 
 ## Log
+- 2026-12-23 - Spec 004 closed as blocked, not complete.
 - 2026-12-23 - Rolled back to CpuTopologyRebuild in the project and USB EFI; IntelHybridCores kept, disabled.
 - 2026-12-23 - Modes 0 and 4 measured to find the cause: both also fail the +5 % limit.
 - 2026-12-23 - Speed measured on both setups (charger, idle check passed): IntelHybridCores fails SC-004.
