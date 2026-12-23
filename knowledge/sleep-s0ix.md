@@ -1,10 +1,10 @@
 # Sleep (S0ix / Deep Idle)
 
-Updated: 2026-12-21 · Status: sleep disabled by choice; S0ix not installed
+Updated: 2026-12-23 · Status: sleep disabled by choice; S0ix not installed
 
 ## Now
 - Firmware has no working S3: sleep → wake = reboot (`0x1F` EFI failure) → [troubleshooting](troubleshooting.md)
-- **Chosen fix: sleep off in macOS** (user, 2026-12-21): `sudo pmset -a sleep 0 standby 0 hibernatemode 0 powernap 0 disablesleep 1`; display still sleeps (`displaysleep`). Applied [V 2026-12-21 USB boot `pmset -g`: SleepDisabled 1, sleep 0, standby 0, hibernatemode 0, powernap 0]. Re-apply on the internal install
+- **Chosen fix: sleep off in macOS** (user, 2026-12-21): `sudo pmset -a sleep 0 standby 0 hibernatemode 0 powernap 0 disablesleep 1`; display still sleeps (`displaysleep`). Applied [V 2026-12-21 USB boot `pmset -g`: SleepDisabled 1, sleep 0, standby 0, hibernatemode 0, powernap 0]. Applies to starts from either EFI: there is only one macOS ([compatibility](compatibility.md))
 - No S0ix kext/SSDT/patch in the EFI (Stage 1 was built, never booted, reverted; configs back to prior hashes) [V 2026-12-21 diff + ocvalidate exit 0]
 
 ## Details

@@ -1,6 +1,6 @@
 # Compatibility & decisions
 
-Updated: 2026-12-20 · Status: path decided (experimental Tahoe 26 + WhateverXe); disk plan open
+Updated: 2026-12-23 · Status: path decided (experimental Tahoe 26 + WhateverXe); macOS shares the SSD with Windows
 
 ## Now
 - Path: **experimental Alder Lake build, macOS Tahoe 26 + WhateverXe** [decided by user 2026-12-16]
@@ -9,6 +9,7 @@ Updated: 2026-12-20 · Status: path decided (experimental Tahoe 26 + WhateverXe)
 - CPU: CPUID spoofed to Comet Lake + hybrid topology handling → [config-plist](config-plist.md)
 - Wi-Fi: ForbiddenItlwm native WCL (joins from Recovery, no HeliPort) → [kexts](kexts.md)
 - Expected unsupported: internal mic (Intel SST), fingerprint; sleep usually broken (S0ix only)
+- Disks: one macOS, on the internal Micron 2400 beside Windows (APFS 239 GB, `C:` 238 GB) [V 2026-12-23 `Get-Partition`]; the USB boot disk supplies only the EFI [R user 2026-12-23]
 - Installer USB exists (Tahoe 26.6; method not recorded) [R user 2026-12-16]; BitLocker OFF on C: [V 2026-12-14 `manage-bde`]
 - **Never use as reference:** `baobaoit` ExpertBook repo and `USB.OC.EFI-BACKUP` — both are the user's own OpCore Simplify (automation) output.
 - Sources in order: OpenCore manual / Dortania → upstream kext READMEs → independent same-hardware repos (Reported only).
@@ -36,10 +37,10 @@ Updated: 2026-12-20 · Status: path decided (experimental Tahoe 26 + WhateverXe)
 - Wi-Fi: laobamac AirportItlwm 2.4.0 → ForbiddenItlwm (user had booted Recovery with it) (2026-12-18).
 
 ## Open
-- [ ] Disk plan: separate SSD vs shrink Windows on the Micron 2400 (decide at install).
 - [ ] Back up Windows; get an Ethernet cable.
 
 ## Log
+- 2026-12-23 — Disk plan resolved: macOS and Windows share the Micron 2400.
 - 2026-12-20 — Cross-checked EFI against OpCore Simplify source rules (see kexts/config-plist/acpi-ssdts).
 - 2026-12-20 — Restructured to token-lean layout; never-use-as-reference rule moved here from HANDOFF.md.
 - 2026-12-19 — CPUID switched to Comet Lake per user.
