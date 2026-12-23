@@ -31,6 +31,75 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 ---
 
+## Continue here (macOS)
+
+**State 2026-12-23**: T001-T004 and T007-T020 are done and committed. Nothing has run in macOS yet, and neither the USB EFI nor the internal EFI has changed. Next: T005, T006, T021, T022-T028, T029-T031, in that order.
+
+T005 and T021 were written for Windows. In macOS, use the steps below instead; the task's checks still apply. Tick the task and fill in its "Result" line here.
+
+**1. Get the repo** (needs `git` and `python3`; `xcode-select --install` provides both). Use a fresh clone, because an older one can hold a hidden `config.plist` with real SMBIOS values that blocks a pull:
+
+```sh
+git clone -b 004-intel-hybrid-cores https://github.com/baobaoit/ASUS-ExpertBook-i5-1235U-Hackintosh.git ~/oc-spec004
+cd ~/oc-spec004
+```
+
+This clone has only placeholder SMBIOS values, so the skip-worktree steps do not apply to it. Never copy the USB `config.plist` into it.
+
+**2. T005 - script to USB.** Start macOS from the **internal** disk and connect the USB disk. If it does not start, stop: there is no fallback. If `/Volumes/OPENCORE` is missing, find the partition with `diskutil list` and run `sudo diskutil mount <diskXsY>`.
+
+```sh
+cp -X tools/hybrid-cores/hctest.sh /Volumes/OPENCORE/
+shasum -a 256 tools/hybrid-cores/hctest.sh /Volumes/OPENCORE/hctest.sh   # both 29234890fb1a567cc20b3908ec4c6f92355275bb3d6f6bfe2657abafec2523a9
+```
+
+**3. T006 - comparison value.** Still on the internal disk's EFI, on the charger, other apps closed:
+
+- [ ] System Settings > General > Software Update: automatic installation of macOS updates is off
+- [ ] Note the CPU name in About This Mac
+- [ ] `cd /Volumes/OPENCORE; sh hctest.sh info` prints `feature: not loaded`
+- [ ] `sh hctest.sh speed` (about 3 minutes): note the 3 times and the median. `TOO SHORT` means: raise `LOOPS`, commit, and repeat steps 2 and 3
+
+Do not go on without this median. It cannot be measured after step 4 without a rollback.
+
+**4. T021 - USB EFI.** Run it as one block from the clone. It stops at the first error and replaces the USB config only after `ocvalidate` passes.
+
+```sh
+cd ~/oc-spec004
+curl -L --create-dirs -o /tmp/oc108/oc.zip https://github.com/acidanthera/OpenCorePkg/releases/download/1.0.8/OpenCore-1.0.8-RELEASE.zip
+unzip -q -o /tmp/oc108/oc.zip -d /tmp/oc108
+(
+set -e
+V=/Volumes/OPENCORE; C=$V/EFI/OC/config.plist
+B=~/OC-backups/EFI-usb-$(date +%F)-pre-hybridcores        # real SMBIOS, never commit
+test ! -e "$B"; mkdir -p "$B"; cp -RX $V/EFI "$B/"; diff -r $V/EFI "$B/EFI"
+python3 tools/hybrid-cores/edit_config.py $C "$B/config.new.plist"
+/tmp/oc108/Utilities/ocvalidate/ocvalidate "$B/config.new.plist"
+cp -RX EFI/OC/Kexts/IntelHybridCores.kext $V/EFI/OC/Kexts/
+diff -r EFI/OC/Kexts/IntelHybridCores.kext $V/EFI/OC/Kexts/IntelHybridCores.kext
+cp -X tools/hybrid-cores/hcoff.nsh $V/
+cmp tools/hybrid-cores/hcoff.nsh $V/hcoff.nsh; cmp tools/hybrid-cores/hctest.sh $V/hctest.sh
+cp -X "$B/config.new.plist" $C; cmp "$B/config.new.plist" $C
+rm "$B/config.new.plist"
+echo "USB ready"
+)
+```
+
+`edit_config.py` fails if anything but the two entries would change, so the SMBIOS values stay as they are. Without `USB ready`, do not start from USB: read the error first. Then eject the USB disk in Finder or with `diskutil eject`.
+
+**5. T022-T028 - tests from USB.** Start from the USB disk and follow Phase 8 below in order. The median from step 3 is the argument for `speed` in T023.
+
+**6. T029-T031 - record and commit.** Update `knowledge/cpu-cores.md`, `knowledge/kexts.md` and `knowledge/opencore-efi.md`, then run `python3 scripts/kb_lint.py`. Stage files by name, and check for secrets before each commit and push (all counts 0):
+
+```sh
+python3 tools/hybrid-cores/check_secrets.py /Volumes/OPENCORE/EFI/OC/config.plist --staged
+python3 tools/hybrid-cores/check_secrets.py /Volumes/OPENCORE/EFI/OC/config.plist origin/main..HEAD
+```
+
+If a result blocks the feature, the rollback of the committed config (T029) can also be done in this clone. The local config on the Windows side then needs the same rollback.
+
+---
+
 ## Phase 1: Setup
 
 **Purpose**: Confirm the starting point.
@@ -56,7 +125,7 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
   - Rest 60 s only between runs, not after the last one: it cannot change a result, and it makes the test a minute shorter. Correct that sentence in `specs/004-intel-hybrid-cores/contracts/test-script.md` in the same edit.
   - Choose the loop count for about 12 s per run. The contract's 10 s minimum is confirmed in T006.
 - [X] T004 Check `info` and `speed` of `tools/hybrid-cores/hctest.sh` in Windows: `sh -n`, no CR characters, then runs against fake `sysctl`, `pmset`, `taskpolicy`, `sw_vers`, `sleep`, `top` and `time` in `$TMP/mock/`, first in `PATH`. With the fake `sleep` and a short loop each case takes seconds; give each case its own folder and run them at the same time. Cases: kext not loaded (0); state 1 with correct counts (0); states 0 and 2-7 (1); selftest `FAIL` (1); wrong core counts (1); wrong command (2); on battery (3); busy laptop, from the last `top` sample only (3); no idle value (3); speed at +5 % (0) and just above it (1); no load left running after a normal end and after an interrupt. Depends on T003.
-- [ ] T005 Copy `tools/hybrid-cores/hctest.sh` to the root of the USB partition `OPENCORE` and confirm that it has no CR characters and the same SHA-256 as the repo file (`core.autocrlf=true` can change it). Do not touch `EFI/` on the USB. If the USB disk is not connected, ask the owner to connect it. Depends on T004.
+- [ ] T005 (macOS: use "Continue here", step 2) Copy `tools/hybrid-cores/hctest.sh` to the root of the USB partition `OPENCORE` and confirm that it has no CR characters and the same SHA-256 as the repo file (`core.autocrlf=true` can change it). Do not touch `EFI/` on the USB. If the USB disk is not connected, ask the owner to connect it. Depends on T004.
 - [ ] T006 OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 1, started from the **internal** disk, on the charger, other apps closed. `speed` takes about 3 minutes.
   - [ ] macOS starts from the internal disk. If not, **stop**: there is no fallback. Fix that first and record it in `knowledge/opencore-efi.md`
   - [ ] Automatic installation of macOS updates is off (FR-015)
@@ -140,7 +209,7 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
   - Stage by name: `tools/hybrid-cores/`, `EFI/OC/Kexts/IntelHybridCores.kext/`, `knowledge/cpu-cores.md`, `knowledge/kexts.md`, `knowledge/opencore-efi.md`, `knowledge/usb-mapping.md`, `knowledge/config-plist.md`, `AGENTS.md` and `specs/004-intel-hybrid-cores/`. The config is already staged from T012.
   - Before committing, search the staged content for the four real SMBIOS values and print only match counts. All must be 0.
   - Use plain `git commit` (no `-a`, no paths, because either could commit the real config). Confirm `S` again.
-- [ ] T021 Update only the **USB** disk (FR-011) with "Copy to USB from Windows" in `knowledge/opencore-efi.md`: back up its EFI to `C:\Users\ExpertBook\OC-backups\EFI-usb-<date>-pre-hybridcores\` (real SMBIOS, never commit), stage with LF line endings, and copy only what differs. Copy `hcoff.nsh` and `hctest.sh` to the partition root. Then check: neither script has CR characters (`core.autocrlf=true` can add them), all files match the staging copy by hash, `ocvalidate` exits 0 on the USB config, its SMBIOS values are unchanged (compare hashes, do not print), and the `speed` code and loop count in `hctest.sh` are the ones used in T006. Delete the config backup in `$TMP`. Depends on T006, T020.
+- [ ] T021 (macOS: use "Continue here", step 4) Update only the **USB** disk (FR-011) with "Copy to USB from Windows" in `knowledge/opencore-efi.md`: back up its EFI to `C:\Users\ExpertBook\OC-backups\EFI-usb-<date>-pre-hybridcores\` (real SMBIOS, never commit), stage with LF line endings, and copy only what differs. Copy `hcoff.nsh` and `hctest.sh` to the partition root. Then check: neither script has CR characters (`core.autocrlf=true` can add them), all files match the staging copy by hash, `ocvalidate` exits 0 on the USB config, its SMBIOS values are unchanged (compare hashes, do not print), and the `speed` code and loop count in `hctest.sh` are the ones used in T006. Depends on T006, T020.
 
 **Checkpoint**: The USB disk is ready for the first start. The internal disk is unchanged.
 

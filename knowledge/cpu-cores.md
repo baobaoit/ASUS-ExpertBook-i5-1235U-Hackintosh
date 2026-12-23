@@ -45,6 +45,7 @@ Upstream lists 26.7.2 (25G332) and 26.7.3 (25G342) [V 2026-12-23 README]. 26.7.4
 - `hcpl1`, `-hctput`, `hcpower`, `hcboost` and mode 4 stay off: not needed for correct placement.
 
 ## Open
+- Steps to continue in macOS: [tasks.md, "Continue here"](../specs/004-intel-hybrid-cores/tasks.md)
 - [ ] Comparison value with the current setup, from the internal disk (spec 004, T006).
 - [ ] First start from USB, placement, speed, off switch, rollback, 10 starts (T022-T028).
 - [ ] P-cores may stay below full turbo: macOS sends one frequency request to both core types [R issue #6]. Out of scope.
