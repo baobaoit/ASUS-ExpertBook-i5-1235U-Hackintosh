@@ -1,6 +1,6 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-22 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enabled), ocvalidate clean; BBAsusChargeLimit loads from USB boot
+Updated: 2026-12-23 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enabled), ocvalidate clean; BBAsusChargeLimit loads from USB boot
 
 ## Now
 - 25 top-level bundles in `EFI/OC/Kexts/`, 29 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-22 config.plist + ocvalidate]
@@ -13,7 +13,7 @@ Updated: 2026-12-22 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enable
 - CPU: `CpuTopologyRebuild` 2.0.2 (pairs with `ProvideCurrentCpuInfo`); `RestrictEvents` 1.1.6 + `revcpu=1` for the CPU name in About This Mac (off by default on Intel) [R README]. Also needs ProcessorType `0x0F01` (was `0x0605` → still "Unknown") [V 2026-12-20 USB boot] → [troubleshooting](troubleshooting.md)
 - Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.1 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort [R user booted Recovery with it]. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi. Joins 2.4 + 5 GHz [V 2026-12-20 user test]
 - **Before every macOS update:** boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
-- Touchpad: `VoodooI2C` + `VoodooI2CHID` from **upstream master CI `f8371ef3`** (labelled 2.9.1). Release 2.9.1 lacks the `VoodooGPIOTigerLakeLP` class → no trackpad ([troubleshooting](troubleshooting.md)). Master has it and matches `51C5` natively. Chain: `TPD0`→XOSI GpioInt→VoodooGPIO `INTC1055`→VoodooI2CHID → `VoodooInput` [V 2026-12-20 USB boot, macOS 26.7.4 ioreg + user: trackpad works]
+- Touchpad: `VoodooI2C` + `VoodooI2CHID` from **upstream master CI `f8371ef3`** (labelled 2.9.1). Don't use release 2.9.1: no trackpad ([troubleshooting](troubleshooting.md)). Master matches `51C5` natively. Chain: `TPD0`→XOSI GpioInt→VoodooGPIO `INTC1055`→VoodooI2CHID → `VoodooInput` [V 2026-12-20 USB boot, macOS 26.7.4 ioreg + user: trackpad works]
 
 ## Details
 Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EFI/OC/config.plist`):
@@ -49,7 +49,7 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 
 **ForbiddenItlwm:** fork of laobamac AirportItlwm on Apple's native WCL stack; AX201 `0x51f08086` is in its `IOPCIMatch` [V Info.plist]. Last in order per upstream `docs/INSTALL.md`. BTLEAdvFixup must be the same release's Tahoe build (patterns are per macOS build). Optional later: `-itlwmwpa3` (WPA3-only), `-btleadvlocalkeys -btleadvirklist` (Instant Hotspot). Rollback to Wi-Fi-only: disable BTLEAdvFixup, remove `-btleadv`, re-enable IntelBTPatcher. Links system `IOSkywalkFamily` — do **not** inject legacy IOSkywalk/IO80211FamilyLegacy or apply OCLP wireless patches. Never load with `itlwm` or `AirportItlwm`.
 
-**VoodooI2C source:** `gh run download 49455138626 -R VoodooI2C/VoodooI2C` → `Release/VoodooI2C-2.9.1-RELEASE.zip` (artifacts expire; else build master). Don't revert to release 2.9.1. No local patches.
+**VoodooI2C source:** `gh run download 49455138626 -R VoodooI2C/VoodooI2C` → `Release/VoodooI2C-2.9.1-RELEASE.zip` (artifacts expire; else build master). No local patches.
 
 ## Decisions
 - Excluded: WhateverGreen (conflicts), SMCSuperIO (desktop Super I/O chip; laptop fans/sensors are behind the EC, nothing to attach)/SMCDellSensors, IntelBluetoothInjector (obsolete), BrcmPatchRAM (Broadcom), HibernationFixup/FeatureUnlock/CPUFriend (not needed), UTBDefault (discovery-only; conflicts with UTBMap).
@@ -69,7 +69,4 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 
 ## Log
 - 2026-12-22 — BBAsusChargeLimit 1.0.0 added (first as ChargeLimit). 25/29, ocvalidate exit 0.
-- 2026-12-20 — Added USBToolBox 1.2.0 + UTBMap (sha256 match), SSDT-USB-Reset off. 24/28, ocvalidate exit 0.
-- 2026-12-20 — VoodooI2C + HID → master CI `f8371ef3`; trackpad verified on USB boot.
-- 2026-12-20 — RestrictEvents 1.1.6 + `revcpu=1` re-added. 22/26.
-- 2026-12-20 — Added SimpleHDA + BTLEAdvFixup, IntelBTPatcher off, BT NVRAM keys. 21/25.
+- 2026-12-20 — Added USBToolBox + UTBMap, SimpleHDA, BTLEAdvFixup, RestrictEvents; VoodooI2C + HID → master CI; IntelBTPatcher off. 24/28, ocvalidate exit 0.
