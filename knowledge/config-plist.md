@@ -10,7 +10,7 @@ Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 - SMBIOS `MacBookPro16,2`, `UpdateSMBIOSMode=Create`, `CustomSMBIOSGuid=false`, `Generic > ProcessorType=3841` (`0x0F01`; auto gave `0x0605`, RestrictEvents needs `0x0F01` for 8+ cores, see [kexts](kexts.md))
 - `SecureBootModel=Disabled`, `HaltLevel=0`, `ScanPolicy=0`, `AllowSetDefault=true`
 - `ResetNvramEntry.efi` Arguments `--preserve-boot`: Reset NVRAM keeps BIOS boot entries (e.g. one added from Windows). `LauncherOption=Disabled`
-- boot-args `-v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt -btleadv revcpu=1` (`revcpu=1` → RestrictEvents CPU name, [kexts](kexts.md)); `csr-active-config=03080000`; `prev-lang:kbd=en-US:0`; BT NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` ([kexts](kexts.md))
+- boot-args `-v keepsyms=1 -allow3d -disablegfxfirmware -igfxdvmt -btleadv revcpu=1` (`revcpu=1` → RestrictEvents CPU name, [kexts](kexts.md); on any change also update `hcoff.nsh`, [cpu-cores](cpu-cores.md)); `csr-active-config=03080000`; `prev-lang:kbd=en-US:0`; BT NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` ([kexts](kexts.md))
 - iGPU `Pci(0x2,0x0)`: `framebuffer-patch-enable=01000000`, `framebuffer-stolenmem=0000C003`; audio `Pci(0x1F,0x3)`: `layout-id=29000000` (41)
 - Booter: `ProvideCustomSlide=true`, `EnableSafeModeSlide=true`, `SetupVirtualMap=true`, `DevirtualiseMmio=false`, `FixupAppleEfiImages=true`
 

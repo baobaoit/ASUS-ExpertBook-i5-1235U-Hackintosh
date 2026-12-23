@@ -35,7 +35,7 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 **Purpose**: Confirm the starting point.
 
-- [ ] T001 Confirm the baseline and save it to `$TMP/baseline.txt`: branch is `004-intel-hybrid-cores`; `git ls-files -v EFI/OC/config.plist` shows `S`; `OpenCore-1.0.8-RELEASE/Utilities/ocvalidate/ocvalidate.exe EFI/OC/config.plist` exits 0; the counts equal the "before" numbers in contracts/efi-entries.md; `Kernel > Add` index 11 (from 0) is `CpuTopologyRebuild.kext`, enabled; note the `boot-args` text for T014. Stop and report if any differ.
+- [X] T001 Confirm the baseline and save it to `$TMP/baseline.txt`: branch is `004-intel-hybrid-cores`; `git ls-files -v EFI/OC/config.plist` shows `S`; `OpenCore-1.0.8-RELEASE/Utilities/ocvalidate/ocvalidate.exe EFI/OC/config.plist` exits 0; the counts equal the "before" numbers in contracts/efi-entries.md; `Kernel > Add` index 11 (from 0) is `CpuTopologyRebuild.kext`, enabled; note the `boot-args` text for T014. Stop and report if any differ.
 
 ---
 
@@ -43,19 +43,19 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 **Purpose**: The measuring script and the comparison value. The value must be measured with the current CPU setup, so it cannot be recovered later without a rollback.
 
-- [ ] T002 Create `tools/hybrid-cores/hctest.sh` (POSIX sh, LF line endings) with the command check, the exit codes and `info` from contracts/test-script.md.
+- [X] T002 Create `tools/hybrid-cores/hctest.sh` (POSIX sh, LF line endings) with the command check, the exit codes and `info` from contracts/test-script.md.
   - Counts: `hw.perflevel0.*` and `hw.perflevel1.*` (`physicalcpu`, `logicalcpu`), `hw.physicalcpu`, `hw.logicalcpu`. Expected values: `data-model.md` `Core map.Performance`, `data-model.md` `Core map.Efficiency`. Judge the number of bits in the masks, not their exact values.
   - Activation: `debug.hc_stat`, `debug.hc_selftest`, `debug.hc_log`. Meaning of each value: `data-model.md` `Activation state.State`. Print the action text for a state other than 1, and exit 1.
   - No `debug.hc_stat`: print `feature: not loaded` and exit 0.
   - Print no serial number, UUID or host name.
-- [ ] T003 Add `speed [seconds]` to `tools/hybrid-cores/hctest.sh` per contracts/test-script.md. Depends on T002 (same file).
+- [X] T003 Add `speed [seconds]` to `tools/hybrid-cores/hctest.sh` per contracts/test-script.md. Depends on T002 (same file).
   - Check AC power with `pmset -g batt` first. Then check for an idle laptop with `top -l 2 -s 5 -n 0`, which also works without the kext. Use only the last `CPU usage` line, because the first one is not a 5 s sample: busy CPUs = (100 - idle %) / 100 x `hw.logicalcpu`. Exit 3 above 0.5, or if there is no idle value.
   - Time the loop with `command time -p`, not `/usr/bin/time`: it finds `time` through `PATH`, so T004 can replace it.
   - Start loads with `taskpolicy -c background yes >/dev/null &`, keep their process IDs, and stop them on normal end, error, Ctrl-C and TERM with `trap`. Stop only those IDs, never by name.
   - Limit for the difference: `data-model.md` `Results.Time against current setup, SC-004`.
   - Rest 60 s only between runs, not after the last one: it cannot change a result, and it makes the test a minute shorter. Correct that sentence in `specs/004-intel-hybrid-cores/contracts/test-script.md` in the same edit.
   - Choose the loop count for about 12 s per run. The contract's 10 s minimum is confirmed in T006.
-- [ ] T004 Check `info` and `speed` of `tools/hybrid-cores/hctest.sh` in Windows: `sh -n`, no CR characters, then runs against fake `sysctl`, `pmset`, `taskpolicy`, `sw_vers`, `sleep`, `top` and `time` in `$TMP/mock/`, first in `PATH`. With the fake `sleep` and a short loop each case takes seconds; give each case its own folder and run them at the same time. Cases: kext not loaded (0); state 1 with correct counts (0); states 0 and 2-7 (1); selftest `FAIL` (1); wrong core counts (1); wrong command (2); on battery (3); busy laptop, from the last `top` sample only (3); no idle value (3); speed at +5 % (0) and just above it (1); no load left running after a normal end and after an interrupt. Depends on T003.
+- [X] T004 Check `info` and `speed` of `tools/hybrid-cores/hctest.sh` in Windows: `sh -n`, no CR characters, then runs against fake `sysctl`, `pmset`, `taskpolicy`, `sw_vers`, `sleep`, `top` and `time` in `$TMP/mock/`, first in `PATH`. With the fake `sleep` and a short loop each case takes seconds; give each case its own folder and run them at the same time. Cases: kext not loaded (0); state 1 with correct counts (0); states 0 and 2-7 (1); selftest `FAIL` (1); wrong core counts (1); wrong command (2); on battery (3); busy laptop, from the last `top` sample only (3); no idle value (3); speed at +5 % (0) and just above it (1); no load left running after a normal end and after an interrupt. Depends on T003.
 - [ ] T005 Copy `tools/hybrid-cores/hctest.sh` to the root of the USB partition `OPENCORE` and confirm that it has no CR characters and the same SHA-256 as the repo file (`core.autocrlf=true` can change it). Do not touch `EFI/` on the USB. If the USB disk is not connected, ask the owner to connect it. Depends on T004.
 - [ ] T006 OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 1, started from the **internal** disk, on the charger, other apps closed. `speed` takes about 3 minutes.
   - [ ] macOS starts from the internal disk. If not, **stop**: there is no fallback. Fix that first and record it in `knowledge/opencore-efi.md`
@@ -74,15 +74,15 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 **Independent Test**: In Windows, both configs pass `ocvalidate` and all invariants in contracts/efi-entries.md. On the laptop, T022-T024 pass.
 
-- [ ] T007 [US1] Add `place` to `tools/hybrid-cores/hctest.sh` per contracts/test-script.md, with the share formulas in research.md R7. Limits: `data-model.md` `Results.E share, SC-002`, `data-model.md` `Results.P share, SC-003`. Depends on T003 (same file). Do not touch the `speed` code or its loop count.
+- [X] T007 [US1] Add `place` to `tools/hybrid-cores/hctest.sh` per contracts/test-script.md, with the share formulas in research.md R7. Limits: `data-model.md` `Results.E share, SC-002`, `data-model.md` `Results.P share, SC-003`. Depends on T003 (same file). Do not touch the `speed` code or its loop count.
   - Start a sample with `sysctl debug.hc_stat=20`. Read it only when the text no longer contains `occ running`, and exit 3 if there is no ` | occ ` part.
   - The sample part looks like this (upstream `src/IntelHybridCores.cpp`, `statSysctl`): ` | occ 1987 smp: P 1.02/2 (HT pair 0.03) E 3.91/8, E idle while HT pair busy 2%`. Read `P`, `HT pair` and `E` only from this part: `P 0x…`, `E 0x…`, `bg E/P` and `fg P/E` appear earlier in the same line.
   - Do the arithmetic with `awk`, and treat a sum of 0 as "cannot measure" (3).
-- [ ] T008 [US1] Check `place` of `tools/hybrid-cores/hctest.sh` with the fake commands from T004, in parallel again: E share 70 %, 69 % and 50 %; P share 80 %, 79 % and 50 % (0; 0 with `BELOW TARGET`; 1); idle sample above 0.5 CPUs (3); state other than 1 (3); sample still running at the first read; missing sample part (3). Repeat the T004 cases once. Depends on T004, T007.
-- [ ] T009 [P] [US1] Download the release with the `gh` command in quickstart.md section 2 into a new empty folder in `$TMP`. Check the zip before unpacking it: `data-model.md` `Component decision.Release SHA-256`. Then check that `Info.plist` has the version in `data-model.md` `Component decision.Version` and that the program is x86_64. Copy only `IntelHybridCores.kext`, unchanged, to `EFI/OC/Kexts/IntelHybridCores.kext/`, and confirm by hash that every file matches (FR-003). Stop on any mismatch.
-- [ ] T010 [P] [US1] Write `$TMP/edit_config.py <in.plist> <out.plist>`, which makes the two changes in contracts/efi-entries.md. Edit as text and keep tabs and the input's line endings: the local config has CRLF, the one from `git show HEAD:` has LF. Do not re-serialize with plistlib. Test the script on both forms. Fail if `IntelHybridCores.kext` already exists or an anchor is not found exactly once. Then parse both files with plistlib and confirm that those two entries are the only difference.
-- [ ] T011 [US1] Back up the local `EFI/OC/config.plist` to `$TMP` without printing it, run the script on it, and replace it only if `ocvalidate` 1.0.8 exits 0 on the output (FR-013). Depends on T009, T010.
-- [ ] T012 [US1] Run the same script on `git show HEAD:EFI/OC/config.plist`, check it with `ocvalidate`, and stage it with the `--cacheinfo` procedure in `knowledge/opencore-efi.md`. Then restore skip-worktree and confirm `S`. Confirm every invariant in contracts/efi-entries.md, including that every entry exists on disk and nothing on disk is unlisted, that `boot-args` is unchanged (FR-008), and that the staged (LF) and local (CRLF) configs, compared as parsed plists, differ only in the four SMBIOS secrets. Depends on T011.
+- [X] T008 [US1] Check `place` of `tools/hybrid-cores/hctest.sh` with the fake commands from T004, in parallel again: E share 70 %, 69 % and 50 %; P share 80 %, 79 % and 50 % (0; 0 with `BELOW TARGET`; 1); idle sample above 0.5 CPUs (3); state other than 1 (3); sample still running at the first read; missing sample part (3). Repeat the T004 cases once. Depends on T004, T007.
+- [X] T009 [P] [US1] Download the release with the `gh` command in quickstart.md section 2 into a new empty folder in `$TMP`. Check the zip before unpacking it: `data-model.md` `Component decision.Release SHA-256`. Then check that `Info.plist` has the version in `data-model.md` `Component decision.Version` and that the program is x86_64. Copy only `IntelHybridCores.kext`, unchanged, to `EFI/OC/Kexts/IntelHybridCores.kext/`, and confirm by hash that every file matches (FR-003). Stop on any mismatch.
+- [X] T010 [P] [US1] Write `$TMP/edit_config.py <in.plist> <out.plist>`, which makes the two changes in contracts/efi-entries.md. Edit as text and keep tabs and the input's line endings: the local config has CRLF, the one from `git show HEAD:` has LF. Do not re-serialize with plistlib. Test the script on both forms. Fail if `IntelHybridCores.kext` already exists or an anchor is not found exactly once. Then parse both files with plistlib and confirm that those two entries are the only difference.
+- [X] T011 [US1] Back up the local `EFI/OC/config.plist` to `$TMP` without printing it, run the script on it, and replace it only if `ocvalidate` 1.0.8 exits 0 on the output (FR-013). Depends on T009, T010.
+- [X] T012 [US1] Run the same script on `git show HEAD:EFI/OC/config.plist`, check it with `ocvalidate`, and stage it with the `--cacheinfo` procedure in `knowledge/opencore-efi.md`. Then restore skip-worktree and confirm `S`. Confirm every invariant in contracts/efi-entries.md, including that every entry exists on disk and nothing on disk is unlisted, that `boot-args` is unchanged (FR-008), and that the staged (LF) and local (CRLF) configs, compared as parsed plists, differ only in the four SMBIOS secrets. Depends on T011.
 
 **Checkpoint**: The EFI change is ready but not committed. It is not active on any disk yet.
 
@@ -94,7 +94,7 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 **Independent Test**: From `knowledge/cpu-cores.md` and its link to research.md R9, a reader can name the source, version and reason, see every fork and what it adds, and tell verified facts from expectations.
 
-- [ ] T013 [US2] Create `knowledge/cpu-cores.md` from `templates/note.md` with the component decision (FR-001, FR-002, FR-009). Fields: `data-model.md` `Component decision.Source`, `data-model.md` `Component decision.Version`, `data-model.md` `Component decision.Release SHA-256`, `data-model.md` `Component decision.Unproven`.
+- [X] T013 [US2] Create `knowledge/cpu-cores.md` from `templates/note.md` with the component decision (FR-001, FR-002, FR-009). Fields: `data-model.md` `Component decision.Source`, `data-model.md` `Component decision.Version`, `data-model.md` `Component decision.Release SHA-256`, `data-model.md` `Component decision.Unproven`.
   - Decisions: why the original; one line for the forks with a link to research.md R9; why CpuTopologyRebuild is off; when a fork would make sense.
   - Tag upstream reports `[R]` and everything about this laptop `[?]`.
   - Add an empty results table with one row for each of these: `data-model.md` `Test record.macOS`, `data-model.md` `Test record.Activation`, `data-model.md` `Test record.Core counts`, `data-model.md` `Test record.Placement`, `data-model.md` `Test record.Speed`, `data-model.md` `Test record.Starts`. Enter the comparison value from T006 when it exists.
@@ -109,11 +109,11 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 **Independent Test**: The text in `hcoff.nsh` equals the config's `boot-args` plus ` -hcoff`. On the laptop, T025-T027 pass.
 
-- [ ] T014 [P] [US3] Create `tools/hybrid-cores/hcoff.nsh` per contracts/efi-entries.md. Build the text from the `boot-args` in `EFI/OC/config.plist` and compare them with a script, not by eye.
+- [X] T014 [P] [US3] Create `tools/hybrid-cores/hcoff.nsh` per contracts/efi-entries.md. Build the text from the `boot-args` in `EFI/OC/config.plist` and compare them with a script, not by eye.
   - `boot-args` is an ASCII variable without a null terminator, so use the shell's `="ascii-string"` form, not `L"..."`.
   - Pass `-bs -rt -nv` too. The shell ignores them if the variable exists and needs them if it does not.
   - Print the variable afterwards and check the shell's last error. Show a clear message and stay in the shell if the write failed; exit to the picker only on success.
-- [ ] T015 [US3] Add to `knowledge/cpu-cores.md`: how to turn the feature off for one start, the rollback steps by link to quickstart.md section 7, and the rule that `hcoff.nsh` must be updated whenever `boot-args` changes (FR-012). That topic does not own `boot-args`, so also add a short pointer to the rule at the `boot-args` line in `knowledge/config-plist.md`. Mark the switch `[?]` until T025. Depends on T013, T014.
+- [X] T015 [US3] Add to `knowledge/cpu-cores.md`: how to turn the feature off for one start, the rollback steps by link to quickstart.md section 7, and the rule that `hcoff.nsh` must be updated whenever `boot-args` changes (FR-012). That topic does not own `boot-args`, so also add a short pointer to the rule at the `boot-args` line in `knowledge/config-plist.md`. Mark the switch `[?]` until T025. Depends on T013, T014.
 
 **Checkpoint**: Both ways back exist in writing.
 
@@ -125,7 +125,7 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 **Independent Test**: Follow the recorded check on macOS 26.7.4 and compare the result with the one stated in the topic.
 
-- [ ] T016 [US4] Add the update check to `knowledge/cpu-cores.md` (FR-014, FR-015), from quickstart.md section 9: before, the version must be in the "Compatibility" section of the upstream README; after, `sh hctest.sh info` and what it must show. Link to the `-btleadv` rule in `knowledge/kexts.md` instead of copying it. State that 26.7.4 was installed before this rule, and whether upstream lists it today. Depends on T015 (same file).
+- [X] T016 [US4] Add the update check to `knowledge/cpu-cores.md` (FR-014, FR-015), from quickstart.md section 9: before, the version must be in the "Compatibility" section of the upstream README; after, `sh hctest.sh info` and what it must show. Link to the `-btleadv` rule in `knowledge/kexts.md` instead of copying it. State that 26.7.4 was installed before this rule, and whether upstream lists it today. Depends on T015 (same file).
 
 **Checkpoint**: All four stories are prepared.
 
@@ -133,10 +133,10 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 ## Phase 7: Delivery - knowledge base, commit, USB disk
 
-- [ ] T017 Update `knowledge/kexts.md` to 26 bundles / 30 entries (28 enabled): status line, `## Now`, the load order (new row 13, later rows +1, CpuTopologyRebuild **Enabled=false**), the `ctrsmt=full` remark and the log. Say that `ProvideCurrentCpuInfo` stays on without CpuTopologyRebuild (research.md R2). Link to `knowledge/cpu-cores.md` for reasons. Only 274 bytes are free, so trim in the same edit. In `knowledge/usb-mapping.md`, remove the load-order numbers "#22–23" and keep the link, because the new row makes them wrong. Depends on T012, T013.
-- [ ] T018 [P] Update `knowledge/opencore-efi.md`: bundle count, status, and a new log entry that says the EFI is not started yet. The log already has 10 entries, so delete the oldest. Depends on T012.
-- [ ] T019 Add the Index line for `cpu-cores` to `AGENTS.md`. Only 32 bytes are free, so shorten another line without losing a rule. Then `python scripts/kb_lint.py` exits 0. Depends on T016, T017, T018.
-- [ ] T020 Commit the EFI, tools, topics and `specs/004-intel-hybrid-cores/`. Depends on T008, T014, T019.
+- [X] T017 Update `knowledge/kexts.md` to 26 bundles / 30 entries (28 enabled): status line, `## Now`, the load order (new row 13, later rows +1, CpuTopologyRebuild **Enabled=false**), the `ctrsmt=full` remark and the log. Say that `ProvideCurrentCpuInfo` stays on without CpuTopologyRebuild (research.md R2). Link to `knowledge/cpu-cores.md` for reasons. Only 274 bytes are free, so trim in the same edit. In `knowledge/usb-mapping.md`, remove the load-order numbers "#22–23" and keep the link, because the new row makes them wrong. Depends on T012, T013.
+- [X] T018 [P] Update `knowledge/opencore-efi.md`: bundle count, status, and a new log entry that says the EFI is not started yet. The log already has 10 entries, so delete the oldest. Depends on T012.
+- [X] T019 Add the Index line for `cpu-cores` to `AGENTS.md`. Only 32 bytes are free, so shorten another line without losing a rule. Then `python scripts/kb_lint.py` exits 0. Depends on T016, T017, T018.
+- [X] T020 Commit the EFI, tools, topics and `specs/004-intel-hybrid-cores/`. Depends on T008, T014, T019.
   - Stage by name: `tools/hybrid-cores/`, `EFI/OC/Kexts/IntelHybridCores.kext/`, `knowledge/cpu-cores.md`, `knowledge/kexts.md`, `knowledge/opencore-efi.md`, `knowledge/usb-mapping.md`, `knowledge/config-plist.md`, `AGENTS.md` and `specs/004-intel-hybrid-cores/`. The config is already staged from T012.
   - Before committing, search the staged content for the four real SMBIOS values and print only match counts. All must be 0.
   - Use plain `git commit` (no `-a`, no paths, because either could commit the real config). Confirm `S` again.

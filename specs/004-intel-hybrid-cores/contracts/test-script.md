@@ -11,7 +11,7 @@
 ## Measurements
 
 - **place**: sample 20 s idle; 4 background loads, wait 2 s, sample 20 s; rest 30 s; 1 foreground load, wait 2 s, sample 20 s. Shares are calculated as in [research R7](../research.md).
-- **speed**: 3 runs. Each run starts 8 background loads, waits 5 s, times a fixed `awk` loop, stops the loads and rests 60 s. Prints the 3 times and the median. The loop count is a constant in the script and must give at least 10 s per run. If it is changed, all earlier results are invalid.
+- **speed**: 3 runs. Each run starts 8 background loads, waits 5 s, times a fixed `awk` loop, stops the loads and, except after the last run, rests 60 s. Prints the 3 times and the median. The loop count is a constant in the script and must give at least 10 s per run. If it is changed, all earlier results are invalid.
 
 ## Exit codes
 

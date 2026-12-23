@@ -10,7 +10,7 @@ Updated: 2026-12-21 · Status: map active in macOS from USB EFI; USB-C ports unt
 - Right USB-C ⚡ → `HS06`; right USB-C SS → `HS05` [V with iPhone, a USB 2.0 device]; USB-C SuperSpeed lanes unproven [?]
 - Internal: HS02 fingerprint (FocalTech FT9349), HS07 webcam, HS10 Bluetooth [V 2026-12-14/15]
 - USBToolBox companions (from ACPI, unproven by a SS device): HS05 ↔ **TXHC** port 2; HS06 ↔ SS02 (SS03 also claims HS06) [R USBToolBox 2026-12-20]
-- **Active:** `USBToolBox.kext` 1.2.0 + `UTBMap.kext` in `EFI/OC/Kexts/` (#22–23, [kexts](kexts.md)); `SSDT-USB-Reset` entry disabled, file kept — the driver removes RHUB itself (README "Replaces SSDT-RHUB") [V 2026-12-20 config.plist + ocvalidate]
+- **Active:** `USBToolBox.kext` 1.2.0 + `UTBMap.kext` in `EFI/OC/Kexts/` ([kexts](kexts.md)); `SSDT-USB-Reset` entry disabled, file kept — the driver removes RHUB itself (README "Replaces SSDT-RHUB") [V 2026-12-20 config.plist + ocvalidate]
 - **Verified in macOS** [V 2026-12-21 USB boot, kextstat + ioreg]: USBToolBox 1.2.0 loaded; XHCI shows only the 9 mapped ports, TXHC 1; ports carry Tahoe `usb-port-number`/`usb-port-type`. Live: left USB-A dongle on port 8, Cruzer Glide 3.0 on SS01 port 13 (SuperSpeed), webcam port 7, BT port 10, fingerprint port 2
 - **Fallback:** 1) add `-utbmapoff` (driver stays, map off ≈ old SSDT-only state); 2) full: `USBToolBox` + `UTBMap` `Enabled=false`, `SSDT-USB-Reset` `Enabled=true`. Never `-utboff` alone — with the SSDT off, nothing removes RHUB.
 
