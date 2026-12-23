@@ -33,7 +33,7 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 ## Continue here (macOS)
 
-**State 2026-12-23**: T001-T005 and T007-T020 are done. `hctest.sh` is on the USB root (copied in Windows, hash checked). Nothing has run in macOS yet, and neither the USB EFI nor the internal EFI has changed. Next: T006, T021, T022-T028, T029-T031, in that order.
+**State 2026-12-23**: T001-T005 and T007-T020 are done. `hctest.sh` is on the USB root (copied in Windows, hash checked). T021 is done too, before T006 (owner decision, 2026-12-23): the USB EFI has IntelHybridCores, the internal EFI is unchanged. T006 can still be measured from the internal EFI. T022 and T024 passed. T006 is measured; T023 failed SC-004 (+97 %), which blocks the feature. The owner chose to roll back and wait for a newer upstream release. USB, local and committed config are rolled back; next: start from USB and confirm `feature: not loaded` (T029). T025-T028 are not run.
 
 T005 and T021 were written for Windows. In macOS, use the steps below instead; the task's checks still apply. Tick the task and fill in its "Result" line here.
 
@@ -60,7 +60,7 @@ shasum -a 256 tools/hybrid-cores/hctest.sh /Volumes/OPENCORE/hctest.sh   # both 
 - [ ] `cd /Volumes/OPENCORE; sh hctest.sh info` prints `feature: not loaded`
 - [ ] `sh hctest.sh speed` (about 3 minutes): note the 3 times and the median. `TOO SHORT` means: raise `LOOPS`, commit, and repeat steps 2 and 3
 
-Do not go on without this median. It cannot be measured after step 4 without a rollback.
+T023 needs this median. After step 4 it can only be measured from the internal EFI, as long as that keeps the old setup.
 
 **4. T021 - USB EFI.** Run it as one block from the clone. It stops at the first error and replaces the USB config only after `ocvalidate` passes.
 
@@ -127,11 +127,11 @@ If a result blocks the feature, the rollback of the committed config (T029) can 
 - [X] T004 Check `info` and `speed` of `tools/hybrid-cores/hctest.sh` in Windows: `sh -n`, no CR characters, then runs against fake `sysctl`, `pmset`, `taskpolicy`, `sw_vers`, `sleep`, `top` and `time` in `$TMP/mock/`, first in `PATH`. With the fake `sleep` and a short loop each case takes seconds; give each case its own folder and run them at the same time. Cases: kext not loaded (0); state 1 with correct counts (0); states 0 and 2-7 (1); selftest `FAIL` (1); wrong core counts (1); wrong command (2); on battery (3); busy laptop, from the last `top` sample only (3); no idle value (3); speed at +5 % (0) and just above it (1); no load left running after a normal end and after an interrupt. Depends on T003.
 - [X] T005 (macOS: use "Continue here", step 2) Copy `tools/hybrid-cores/hctest.sh` to the root of the USB partition `OPENCORE` and confirm that it has no CR characters and the same SHA-256 as the repo file (`core.autocrlf=true` can change it). Do not touch `EFI/` on the USB. If the USB disk is not connected, ask the owner to connect it. Depends on T004.
 - [ ] T006 OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 1, started from the **internal** disk, on the charger, other apps closed. `speed` takes about 3 minutes.
-  - [ ] macOS starts from the internal disk. If not, **stop**: there is no fallback. Fix that first and record it in `knowledge/opencore-efi.md`
+  - [X] macOS starts from the internal disk. If not, **stop**: there is no fallback. Fix that first and record it in `knowledge/opencore-efi.md`
   - [ ] Automatic installation of macOS updates is off (FR-015)
-  - [ ] `sh hctest.sh info` prints `feature: not loaded`; note the CPU name there and the one in About This Mac
-  - [ ] `sh hctest.sh speed`: note the 3 times and the median. If a run is under 10 s, raise the loop count, repeat T004 and T005, and measure again. If T020 is already done, commit the changed script before T021
-  - Result (macOS build, CPU name, 3 times, median, SHA-256 of `hctest.sh`):
+  - [X] `sh hctest.sh info` prints `feature: not loaded`; note the CPU name there and the one in About This Mac
+  - [X] `sh hctest.sh speed`: note the 3 times and the median. If a run is under 10 s, raise the loop count, repeat T004 and T005, and measure again. If T020 is already done, commit the changed script before T021
+  - Result (macOS build, CPU name, 3 times, median, SHA-256 of `hctest.sh`): 2026-12-23, internal EFI, 26.7.4 (25G429), `12th Gen Intel(R) Core(TM) i5-1235U`; 20.78 / 20.26 / 19.92 s, **median 20.26 s**; script `29234890...2523a9`. Automatic updates off: owner to confirm.
 
 **Checkpoint**: Fallback proven and comparison value recorded. From here the loop count and the `speed` code must not change; a change makes this value invalid.
 
@@ -209,7 +209,7 @@ If a result blocks the feature, the rollback of the committed config (T029) can 
   - Stage by name: `tools/hybrid-cores/`, `EFI/OC/Kexts/IntelHybridCores.kext/`, `knowledge/cpu-cores.md`, `knowledge/kexts.md`, `knowledge/opencore-efi.md`, `knowledge/usb-mapping.md`, `knowledge/config-plist.md`, `AGENTS.md` and `specs/004-intel-hybrid-cores/`. The config is already staged from T012.
   - Before committing, search the staged content for the four real SMBIOS values and print only match counts. All must be 0.
   - Use plain `git commit` (no `-a`, no paths, because either could commit the real config). Confirm `S` again.
-- [ ] T021 (macOS: use "Continue here", step 4) Update only the **USB** disk (FR-011) with "Copy to USB from Windows" in `knowledge/opencore-efi.md`: back up its EFI to `C:\Users\ExpertBook\OC-backups\EFI-usb-<date>-pre-hybridcores\` (real SMBIOS, never commit), stage with LF line endings, and copy only what differs. Copy `hcoff.nsh` and `hctest.sh` to the partition root. Then check: neither script has CR characters (`core.autocrlf=true` can add them), all files match the staging copy by hash, `ocvalidate` exits 0 on the USB config, its SMBIOS values are unchanged (compare hashes, do not print), and the `speed` code and loop count in `hctest.sh` are the ones used in T006. Depends on T006, T020.
+- [X] T021 (macOS: use "Continue here", step 4) Update only the **USB** disk (FR-011) with "Copy to USB from Windows" in `knowledge/opencore-efi.md`: back up its EFI to `C:\Users\ExpertBook\OC-backups\EFI-usb-<date>-pre-hybridcores\` (real SMBIOS, never commit), stage with LF line endings, and copy only what differs. Copy `hcoff.nsh` and `hctest.sh` to the partition root. Then check: neither script has CR characters (`core.autocrlf=true` can add them), all files match the staging copy by hash, `ocvalidate` exits 0 on the USB config, its SMBIOS values are unchanged (compare hashes, do not print), and the `speed` code and loop count in `hctest.sh` are the ones used in T006. Depends on T006, T020.
 
 **Checkpoint**: The USB disk is ready for the first start. The internal disk is unchanged.
 
@@ -221,25 +221,25 @@ If a result blocks the feature, the rollback of the committed config (T029) can 
 
 If macOS does not start in T022-T026: try the same start once more. If it fails again, the feature is blocked: use `hcoff.nsh` (quickstart section 6) or start from the internal disk, roll back (section 7), and go to T029. T027 has its own retest rule.
 
-- [ ] T022 [US1] OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 3, first start from USB (SC-001, FR-004, FR-005, FR-007).
-  - [ ] macOS starts from the USB disk
-  - [ ] `sh hctest.sh info` exits 0: state 1, selftest `ok`, 2 / 4 performance, 8 / 8 efficiency, 10 / 12 in total
-  - [ ] CPU History shows 12 graphs: 4 Performance, 8 Efficiency
-  - [ ] About This Mac shows the same CPU name as in T006. If not, record it and go on: it does not block, but T031 needs the owner's waiver
+- [X] T022 [US1] OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 3, first start from USB (SC-001, FR-004, FR-005, FR-007).
+  - [X] macOS starts from the USB disk
+  - [X] `sh hctest.sh info` exits 0: state 1, selftest `ok`, 2 / 4 performance, 8 / 8 efficiency, 10 / 12 in total
+  - [X] CPU History shows 12 graphs: 4 Performance, 8 Efficiency
+  - [X] About This Mac shows the same CPU name as in T006. If not, record it and go on: it does not block, but T031 needs the owner's waiver
   - Wrong core counts or labels block the feature (SC-001): go to T029.
   - Exit 0 alone is not a pass: `info` also exits 0 when the kext is not loaded. The output must show state 1.
   - **Stop** if the state is not 1 or the selftest is not `ok`. Save `sysctl debug.hc_stat debug.hc_selftest debug.hc_log`, then:
     - `feature: not loaded`: check that `sysctl kern.bootargs` has no `-hcoff`, and that the USB config has the entry with `Enabled=true` and the bundle on disk. Fix and start again. If all of that is right, go to T029.
     - State 6: CpuTopologyRebuild is still on. Fix the USB config and start again.
     - Any other state, or state 1 with a selftest that is not `ok`: scheduling does not count as active (FR-007). Go to T029.
-  - Result:
+  - Result: 2026-12-23, 26.7.4 (25G429): `info` exit 0, state 1, selftest ok, 2 / 4, 8 / 8, 10 / 12; CPU name `12th Gen Intel(R) Core(TM) i5-1235U`. Owner: CPU History shows 4 Performance + 8 Efficiency graphs; About This Mac shows the same CPU name as before.
 - [ ] T023 [US1] OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 4, on the charger, other apps closed (SC-002 to SC-004, FR-006). Exit 3 is not a result: close apps or connect the charger and repeat. Exit 1 blocks the feature: go to T029.
   - [ ] `sh hctest.sh place; echo $?` (about 95 s)
   - [ ] `sh hctest.sh speed <median from T006>; echo $?` (about 3 minutes)
-  - Result (E share, P share, 3 times, median, difference):
-- [ ] T024 [US1] OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 5, devices (SC-007, FR-010).
-  - [ ] Wi-Fi, Bluetooth, trackpad, keyboard, graphics and battery status work as before. If one stopped working, start from the internal disk to confirm that it works there; if it does, the feature is blocked: go to T029
-  - Result:
+  - Result (E share, P share, 3 times, median, difference): 2026-12-23: `place` no result (exit 3, idle 0.51 busy CPUs). `speed` 46.34 / 39.97 / 30.43 s, median 39.97 s, **+97 %: SC-004 FAILED, blocks the feature** -> T029. Diagnostics: mode 0 median 32.19 s (+59 %), mode 4 median 28.21 s (+39 %).
+- [X] T024 [US1] OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 5, devices (SC-007, FR-010).
+  - [X] Wi-Fi, Bluetooth, trackpad, keyboard, graphics and battery status work as before. If one stopped working, start from the internal disk to confirm that it works there; if it does, the feature is blocked: go to T029
+  - Result: 2026-12-23, owner: all devices work as before, including battery status.
 - [ ] T025 [US3] OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 6, off for one start.
   - [ ] After `hcoff.nsh`, `sysctl debug.hc_stat` reports an unknown name and `sysctl kern.bootargs` ends with `-hcoff`
   - [ ] After a normal restart, state 1 is back and `-hcoff` is gone
@@ -266,6 +266,7 @@ If macOS does not start in T022-T026: try the same start once more. If it fails 
 - [ ] T029 [US2] Compare the results of T022-T027 with both tables under "Results and what they decide" in data-model.md, and record the outcome in `knowledge/cpu-cores.md`.
   - **Nothing blocks**: note that no fork is made (FR-002).
   - **Something blocks** (FR-007): record the diagnostics. No other setting is left to try: the only known one that turns scheduling back on is CpuTopologyRebuild off (state 6, handled in T022), and the optional ones in research.md R5 stay off (FR-008). OWNER: roll back the **USB** config too (quickstart.md section 7, without setting the values back), start from USB, and confirm that `sh hctest.sh info` prints `feature: not loaded`. Then undo the two changes in the project EFI by the rollback in contracts/efi-entries.md, on the local and the committed config with the checks from T011 and T012; correct `knowledge/kexts.md` and `knowledge/opencore-efi.md`; draft an upstream issue in `$TMP` without personal data. Ask the owner before posting it, and let the owner choose between waiting and a separate fork feature.
+  - Result: 2026-12-23: blocked by SC-004. Configs rolled back (ocvalidate exit 0, SMBIOS unchanged). Owner: wait for a better release, no fork. Open: USB start check; upstream issue not drafted.
 - [ ] T030 Record all results in `knowledge/cpu-cores.md` as `[V date how]` facts, replace the `[?]` ones they settle, and delete resolved `## Open` items. Mark a result below target as such. Replace "not started yet" in `knowledge/kexts.md` and `knowledge/opencore-efi.md`. `python scripts/kb_lint.py` exits 0. Depends on T029.
 - [ ] T031 Set the status in `specs/004-intel-hybrid-cores/spec.md` to complete only if SC-001 to SC-007, FR-001 to FR-015 and the acceptance scenarios all passed, or the owner waived the failed ones; name each waiver and its reason in the spec. List a scenario whose condition did not occur (for example an unsupported macOS version) as not tested; it does not block. Otherwise list what is missing or skipped. Commit with the T020 checks. Then ask the owner about pushing and a pull request to `main`; before a push, search every commit in `origin/main..HEAD` for the four real SMBIOS values (counts only, all 0). Depends on T030.
 

@@ -1,16 +1,16 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-23 · Status: 26 bundles / 30 `Kernel > Add` entries (28 enabled), ocvalidate clean; IntelHybridCores not started yet
+Updated: 2026-12-23 · Status: 26 bundles / 30 `Kernel > Add` entries (28 enabled), ocvalidate clean; IntelHybridCores disabled
 
 ## Now
-- 26 bundles in `EFI/OC/Kexts/`, 30 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher + CpuTopologyRebuild disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-23 config.plist + ocvalidate]
+- 26 bundles in `EFI/OC/Kexts/`, 30 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher + IntelHybridCores disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-23 config.plist + ocvalidate]
 - USB: `USBToolBox` 1.2.0 (works on 26.x [V 2026-12-21]) + codeless `UTBMap`; SSDT-USB-Reset off = fallback → [usb-mapping](usb-mapping.md)
 - All from upstream, except our own `BBAsusChargeLimit` 1.0.0 → [battery-charge-limit](battery-charge-limit.md); never load it with AsusSMC
 - Graphics: `WhateverXe` 0.9.0 — **never load WhateverGreen with it**; needs `WhateverXe-Graphics-0.4.6.pkg` installed inside macOS
 - AMFI kept on via `AMFIAnchor` 0.1.2 + codeless `AMFIAnchorInjector` — the method WhateverXe 0.9.0 / Graphics 0.4.6 READMEs require; AMFIPass 1.4.1 Mod is the old path ("remove its entry") [R READMEs 2026-12-20]
 - Audio: `AppleALC` (layout 41) + `SimpleHDA` 1.0.3 (laobamac), which restores AppleHDA removed in Tahoe; with external AppleALC it runs in cooperation mode (AppleALC patches, SimpleHDA restores the stack). Needs `DisableLinkeditJettison=true` ✓ [R README]. Optional `SimpleHDA-HAL-1.0.3.pkg` inside macOS for AppleHDA controls; fallback `-shdavd` (generic backend)
 - Bluetooth: `IntelBluetoothFirmware` 2.4.0 + `BlueToolFixup` + `BTLEAdvFixup` 0.9.14 Tahoe (ForbiddenItlwm 0.8.0-alpha.1 release) + `-btleadv`; IntelBTPatcher disabled (same hook → Lilu panic); NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` (BrcmPatchRAM README: required for Intel BT) [R upstream INSTALL.md]
-- CPU: `IntelHybridCores` 0.5.1 replaces `CpuTopologyRebuild` → [cpu-cores](cpu-cores.md); `ProvideCurrentCpuInfo` stays on, it does not depend on it. `RestrictEvents` 1.1.6 + `revcpu=1` for the CPU name in About This Mac (off by default on Intel) [R README]. Also needs ProcessorType `0x0F01` (was `0x0605` → still "Unknown") [V 2026-12-20 USB boot] → [troubleshooting](troubleshooting.md)
+- CPU: `CpuTopologyRebuild`; `IntelHybridCores` 0.5.1 off (slower) → [cpu-cores](cpu-cores.md); `ProvideCurrentCpuInfo` stays on. `RestrictEvents` 1.1.6 + `revcpu=1` for the CPU name in About This Mac (off by default on Intel) [R README]. Also needs ProcessorType `0x0F01` (was `0x0605` → still "Unknown") [V 2026-12-20 USB boot] → [troubleshooting](troubleshooting.md)
 - Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.1 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort [R user booted Recovery with it]. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi. Joins 2.4 + 5 GHz [V 2026-12-20 user test]
 - **Before every macOS update:** boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
 - Touchpad: `VoodooI2C` + `VoodooI2CHID` from **upstream master CI `f8371ef3`** (labelled 2.9.1). Don't use release 2.9.1: no trackpad ([troubleshooting](troubleshooting.md)). Master matches `51C5` natively. Chain: `TPD0`→XOSI GpioInt→VoodooGPIO `INTC1055`→VoodooI2CHID → `VoodooInput` [V 2026-12-20 USB boot, macOS 26.7.4 ioreg + user: trackpad works]
@@ -29,8 +29,8 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 | 9 | SimpleHDA | 1.0.3 | Min 25.0.0 (upstream sample) |
 | 10 | BrightnessKeys | 1.0.3 | needs SSDT-PNLF |
 | 11 | NVMeFix | 1.1.3 | Min 18.0.0 |
-| 12 | CpuTopologyRebuild | 2.0.2 | **Enabled=false** (rollback only) |
-| 13 | IntelHybridCores | 0.5.1 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99 |
+| 12 | CpuTopologyRebuild | 2.0.2 | never with IntelHybridCores |
+| 13 | IntelHybridCores | 0.5.1 | **Enabled=false**; `Arch=x86_64`; Min 25.0.0, Max 25.99.99 |
 | 14 | RestrictEvents | 1.1.6 | `revcpu=1` (CPU name only) |
 | 15 | IntelMausi | 1.0.8 | I219-V Ethernet (install fallback) |
 | 16–17 | VoodooPS2Controller + PlugIns/VoodooPS2Keyboard | 2.3.7 | keyboard only |
@@ -69,6 +69,6 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - [ ] Bluetooth on + `BTLEAdvHookRouted=1`; AirDrop on 26.7.x (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
-- 2026-12-23 — IntelHybridCores 0.5.1 added, CpuTopologyRebuild off. 26/30, ocvalidate exit 0. Not started yet.
+- 2026-12-23 — IntelHybridCores 0.5.1 added, tested, disabled again; CpuTopologyRebuild on. 26/30, ocvalidate exit 0.
 - 2026-12-22 — BBAsusChargeLimit 1.0.0 added (first as ChargeLimit). 25/29, ocvalidate exit 0.
 - 2026-12-20 — Added USBToolBox + UTBMap, SimpleHDA, BTLEAdvFixup, RestrictEvents; VoodooI2C + HID → master CI; IntelBTPatcher off. 24/28, ocvalidate exit 0.

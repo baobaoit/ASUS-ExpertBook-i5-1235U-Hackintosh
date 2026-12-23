@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Blocked by SC-004 (2026-12-23): 97 % slower with 0.5.1, rolled back. Retest with a newer upstream release
 
 **Input**: User description: "I want to install the IntelHybridCores kext for macOS can know about the Intel chip P-cores E-cores, find the fork that support my i5 1235U, or the origin kext, or investigate if I need to fork and develop for my cpu."
 

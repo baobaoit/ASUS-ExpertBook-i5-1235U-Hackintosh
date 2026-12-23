@@ -1,13 +1,14 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-23 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; config with IntelHybridCores not started yet
+Updated: 2026-12-23 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; CpuTopologyRebuild setup, not started from USB since the rollback
 
 ## Now
 - OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
 - `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-23]
-- Last boot 2026-12-22 from USB, with BBAsusChargeLimit + SSDT-CHGLIMIT: macOS up, kext loaded [V 2026-12-22 `kmutil showloaded`].
-- Internal EFI (`disk0s1`) = `main` EFI + real SMBIOS + `Target=3`; repaired from Windows: `chkdsk` clean, 88 files match by hash, ocvalidate exit 0 [V 2026-12-23]. Not boot-tested from internal yet.
-- **Never write to the internal EFI from macOS**: its FAT driver fails to flush dirty data and corrupts the partition [V 2026-12-23 user, macOS logs]. Even a normal mount writes metadata; to look: `sudo diskutil mount readOnly <id>`. Windows only → Details. Claude Code hook `.claude/hooks/efi_guard.py` blocks likely writes on macOS (simulated tests only, not run on macOS yet).
+- Last boot 2026-12-23 from USB, with IntelHybridCores: macOS up, kext active [V 2026-12-23 `hctest.sh info`].
+- USB EFI = 004 branch EFI (CpuTopologyRebuild on, IntelHybridCores off) + real SMBIOS [V 2026-12-23 `diff -r`].
+- Internal EFI (`disk0s1`) = `main` EFI + real SMBIOS + `Target=3`; repaired from Windows: `chkdsk` clean, 88 files match by hash, ocvalidate exit 0 [V 2026-12-23]. Starts macOS after the repair [V 2026-12-23 22:07, CpuTopologyRebuild loaded].
+- **Never write to the internal EFI from macOS**: its FAT driver fails to flush dirty data and corrupts the partition [V 2026-12-23 user, macOS logs]. Even a normal mount writes metadata; to look: `sudo diskutil mount readOnly <id>`. Windows only → Details. Claude Code hook `.claude/hooks/efi_guard.py` blocks likely writes on macOS (blocked a test command on macOS [V 2026-12-23]).
 - File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
 - Committed `config.plist` has placeholder SMBIOS; real values only in the local copy (skip-worktree) [V]
 - Config values and why → [config-plist](config-plist.md); kexts → [kexts](kexts.md); SSDTs → [acpi-ssdts](acpi-ssdts.md)
@@ -52,10 +53,11 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 **Copy to USB from Windows:** `core.autocrlf=true` makes working-copy plists CRLF (the USB has LF). Never copy `EFI/` straight over: stage with `git -c core.autocrlf=false archive HEAD EFI` (plain `git archive` still converts) + the local config.plist converted CRLF→LF, check by hash against the USB, copy only what differs [V 2026-12-21].
 
 ## Open
-- [ ] Boot-test macOS and Windows from the internal EFI (USB kept as fallback).
+- [ ] Boot-test Windows from the internal EFI (USB kept as fallback).
 
 ## Log
-- 2026-12-23 — Repo EFI: +IntelHybridCores.kext, CpuTopologyRebuild off ([cpu-cores](cpu-cores.md)); parity 30 Add (28 enabled) / 26 bundles / 10 ACPI (9 enabled); ocvalidate exit 0 on local + committed copy. USB and internal EFI not updated, not started yet.
+- 2026-12-23 — USB + repo EFI: IntelHybridCores tested, then rolled back to CpuTopologyRebuild ([cpu-cores](cpu-cores.md)); bundle kept, disabled; `hcoff.nsh` on the USB root. SMBIOS unchanged, ocvalidate exit 0 on USB, local, committed copy. Backups in `~/OC-backups/` (real SMBIOS, never commit): `EFI-usb-2026-12-23-pre-hybridcores/`, `config-2026-12-23-pre-ihc-rollback/`.
+- 2026-12-23 — Repo EFI: +IntelHybridCores.kext; parity 30 Add (28 enabled) / 26 bundles / 10 ACPI (9 enabled).
 - 2026-12-23 — Internal EFI damaged again after the macOS repair + sync: `USBToolBox.kext` unreadable, cross-links, 7 lost chains, duplicate 8.3 names in `Kexts/` and 2 `PlugIns/`. Bluetooth kexts were intact by hash. Fixed from Windows: `chkdsk /F` x2, 3 Voodoo folder names restored, USBToolBox.kext from git. `Boot/`, `Microsoft/` unchanged by hash (live BCD not compared). `S:\FOUND.000` = chkdsk fragments. Backup `C:\Users\ExpertBook\OC-backups\EFI-internal-2026-12-23-pre-chkdsk\` (raw image, files, BCD export; real SMBIOS, never commit).
 - 2026-12-22 — Internal EFI: first FAT damage (`USBToolBox.kext`), repaired with `diskutil` and synced from USB, both from macOS; did not hold. Backups in `~/OC-backups/`: `EFI-internal-2026-12-22-pre-chargelimit/`, `disk0s1-pre-repair.img` (real SMBIOS, never commit).
 - 2026-12-22 — ChargeLimit.kext renamed to BBAsusChargeLimit.kext in the repo and USB EFI (2 config entries; USB backup `~/OC-backups/EFI-usb-2026-12-22-pre-rename/`, real SMBIOS, never commit); parity unchanged, ocvalidate exit 0 on local + committed copy.
@@ -63,4 +65,3 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 - 2026-12-21 — Booted USB with USBToolBox + UTBMap: macOS up, map active ([usb-mapping](usb-mapping.md)). `opencore-2026-12-21-125643.txt` held only the boot.efi part (no OC lines, no errors).
 - 2026-12-21 — USB `D:\EFI` (OPENCORE, from Windows) updated: +USBToolBox.kext, +UTBMap.kext, config.plist (SSDT-USB-Reset off). All 88 files match the staging copy by hash, 24 kexts, SMBIOS hash unchanged, ocvalidate 1.0.8 exit 0 on the USB. `OC/Resources/` kept. Backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-21-pre-usbtoolbox\` (real SMBIOS, never commit). Not booted yet.
 - 2026-12-20 — USBToolBox + UTBMap added, SSDT-USB-Reset disabled; parity 28 Add (27 enabled) / 24 bundles / 9 ACPI (8 enabled); ocvalidate exit 0 on local + committed copy. Internal EFI not updated yet.
-- 2026-12-20 — USB `/Volumes/OPENCORE/EFI` got VoodooI2C + VoodooI2CHID master CI `f8371ef3` (trackpad fix, [kexts](kexts.md)); bundles identical to local, config unchanged. USB boot test passed (trackpad works).
