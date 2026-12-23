@@ -4,7 +4,6 @@ ASUS ExpertBook B1402CBA (i5-1235U Alder Lake-U). Goal: OpenCore EFI for macOS T
 
 ## Rules
 - Lookup: Index -> topic `## Now` -> `## Details` -> one reference section -> web. Don't re-research `[V]` facts.
-- Handoff: "continue from HANDOFF.md" -> read it first. "Write a handoff" -> update topics, then rewrite HANDOFF.md (<=60 lines, links not copies).
 - After any EFI/config/kext/SSDT/BIOS change or troubleshooting: update the owning topic before saying done.
 - Every edit: delete superseded facts, resolved `## Open` items, logs past 10. Git is the archive.
 - Disk wins: if a topic disagrees with `EFI/`, fix the topic.
@@ -12,6 +11,7 @@ ASUS ExpertBook B1402CBA (i5-1235U Alder Lake-U). Goal: OpenCore EFI for macOS T
 - Budgets: topic <=150 lines/8 KB, `## Now` <=25 lines; split when over. Run `python scripts/kb_lint.py`.
 - Tags: `[V date how]` verified here, `[R source]` reported, `[?]` unknown.
 - Never write secrets: SMBIOS serial/MLB/ROM/UUID, recovery keys, passwords, machine serials.
+- Never write to the internal SSD EFI from macOS (its FAT driver corrupts it); Windows only.
 - Never use as reference: `baobaoit` repo, `USB.OC.EFI-BACKUP`.
 
 ## Index
@@ -23,7 +23,7 @@ ASUS ExpertBook B1402CBA (i5-1235U Alder Lake-U). Goal: OpenCore EFI for macOS T
 - [kexts](knowledge/kexts.md) - kext set, load order, patches
 - [acpi-ssdts](knowledge/acpi-ssdts.md) - SSDTs, renames, DSDT facts
 - [usb-mapping](knowledge/usb-mapping.md) - ports, map plan
-- [sleep-s0ix](knowledge/sleep-s0ix.md) - sleep disabled, why, S0ix facts if revisited
+- [sleep-s0ix](knowledge/sleep-s0ix.md) - sleep disabled, why
 - [battery-charge-limit](knowledge/battery-charge-limit.md) - 80/100 %
 - [cpu-cores](knowledge/cpu-cores.md) - P/E cores, macOS updates
 - [troubleshooting](knowledge/troubleshooting.md) - symptom, cause, fix
