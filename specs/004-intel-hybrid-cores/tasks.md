@@ -33,7 +33,7 @@ description: "Task list for P-core and E-core awareness with IntelHybridCores"
 
 ## Continue here (macOS)
 
-**State 2026-12-23**: T001-T004 and T007-T020 are done and committed. Nothing has run in macOS yet, and neither the USB EFI nor the internal EFI has changed. Next: T005, T006, T021, T022-T028, T029-T031, in that order.
+**State 2026-12-23**: T001-T005 and T007-T020 are done. `hctest.sh` is on the USB root (copied in Windows, hash checked). Nothing has run in macOS yet, and neither the USB EFI nor the internal EFI has changed. Next: T006, T021, T022-T028, T029-T031, in that order.
 
 T005 and T021 were written for Windows. In macOS, use the steps below instead; the task's checks still apply. Tick the task and fill in its "Result" line here.
 
@@ -46,7 +46,7 @@ cd ~/oc-spec004
 
 This clone has only placeholder SMBIOS values, so the skip-worktree steps do not apply to it. Never copy the USB `config.plist` into it.
 
-**2. T005 - script to USB.** Start macOS from the **internal** disk and connect the USB disk. If it does not start, stop: there is no fallback. If `/Volumes/OPENCORE` is missing, find the partition with `diskutil list` and run `sudo diskutil mount <diskXsY>`.
+**2. T005 - script to USB (done; run the commands again only if `hctest.sh` changes).** Start macOS from the **internal** disk and connect the USB disk. If it does not start, stop: there is no fallback. If `/Volumes/OPENCORE` is missing, find the partition with `diskutil list` and run `sudo diskutil mount <diskXsY>`.
 
 ```sh
 cp -X tools/hybrid-cores/hctest.sh /Volumes/OPENCORE/
@@ -125,7 +125,7 @@ If a result blocks the feature, the rollback of the committed config (T029) can 
   - Rest 60 s only between runs, not after the last one: it cannot change a result, and it makes the test a minute shorter. Correct that sentence in `specs/004-intel-hybrid-cores/contracts/test-script.md` in the same edit.
   - Choose the loop count for about 12 s per run. The contract's 10 s minimum is confirmed in T006.
 - [X] T004 Check `info` and `speed` of `tools/hybrid-cores/hctest.sh` in Windows: `sh -n`, no CR characters, then runs against fake `sysctl`, `pmset`, `taskpolicy`, `sw_vers`, `sleep`, `top` and `time` in `$TMP/mock/`, first in `PATH`. With the fake `sleep` and a short loop each case takes seconds; give each case its own folder and run them at the same time. Cases: kext not loaded (0); state 1 with correct counts (0); states 0 and 2-7 (1); selftest `FAIL` (1); wrong core counts (1); wrong command (2); on battery (3); busy laptop, from the last `top` sample only (3); no idle value (3); speed at +5 % (0) and just above it (1); no load left running after a normal end and after an interrupt. Depends on T003.
-- [ ] T005 (macOS: use "Continue here", step 2) Copy `tools/hybrid-cores/hctest.sh` to the root of the USB partition `OPENCORE` and confirm that it has no CR characters and the same SHA-256 as the repo file (`core.autocrlf=true` can change it). Do not touch `EFI/` on the USB. If the USB disk is not connected, ask the owner to connect it. Depends on T004.
+- [X] T005 (macOS: use "Continue here", step 2) Copy `tools/hybrid-cores/hctest.sh` to the root of the USB partition `OPENCORE` and confirm that it has no CR characters and the same SHA-256 as the repo file (`core.autocrlf=true` can change it). Do not touch `EFI/` on the USB. If the USB disk is not connected, ask the owner to connect it. Depends on T004.
 - [ ] T006 OWNER: `specs/004-intel-hybrid-cores/quickstart.md` section 1, started from the **internal** disk, on the charger, other apps closed. `speed` takes about 3 minutes.
   - [ ] macOS starts from the internal disk. If not, **stop**: there is no fallback. Fix that first and record it in `knowledge/opencore-efi.md`
   - [ ] Automatic installation of macOS updates is off (FR-015)
