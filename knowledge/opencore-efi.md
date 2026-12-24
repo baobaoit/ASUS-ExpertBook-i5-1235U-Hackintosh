@@ -5,8 +5,8 @@ Updated: 2026-12-24 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current
 ## Now
 - OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
 - `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-22]
-- Last boot 2026-12-22 from USB, with BBAsusChargeLimit + SSDT-CHGLIMIT: macOS up, kext loaded [V 2026-12-22 `kmutil showloaded`].
-- Internal EFI (`disk0s1`) = `main` EFI + real SMBIOS + `Target=3`; repaired from Windows: `chkdsk` clean, 88 files match by hash, ocvalidate exit 0 [V 2026-12-23]. Not boot-tested from internal yet.
+- Last boot 2026-12-24 from USB with ForbiddenItlwm alpha.2: macOS up, Wi-Fi works [V 2026-12-24 user]. USB re-checked from Windows afterwards: `chkdsk` clean, 90 of 91 files match the repo; config.plist differs only in 2 comments [V 2026-12-24].
+- Internal EFI (`disk0s1`) `EFI/OC` = repo EFI (ForbiddenItlwm alpha.2) + real SMBIOS + `Target=3`; `chkdsk` clean, hashes match after remount, ocvalidate exit 0 [V 2026-12-24]. Not boot-tested from internal yet.
 - **Never write to the internal EFI from macOS**: its FAT driver fails to flush dirty data and corrupts the partition [V 2026-12-23 user, macOS logs]. Even a normal mount writes metadata; to look: `sudo diskutil mount readOnly <id>`. Windows only → Details. Claude Code hook `.claude/hooks/efi_guard.py` blocks likely writes on macOS (simulated tests only, not run on macOS yet).
 - File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
 - Committed `config.plist` has placeholder SMBIOS; real values only in the local copy (skip-worktree) [V]
@@ -55,6 +55,7 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 - [ ] Boot-test macOS and Windows from the internal EFI (USB kept as fallback).
 
 ## Log
+- 2026-12-24 — Internal EFI updated from Windows to ForbiddenItlwm alpha.2: 4 files (3 kext files + config.plist comments); `Boot/`, `Microsoft/` unchanged by hash (live BCD not compared). Backup `C:\Users\ExpertBook\OC-backups\EFI-internal-2026-12-24-pre-alpha2\` (raw image, files, BCD export; real SMBIOS, never commit).
 - 2026-12-24 — USB `D:\EFI` synced to `main` (LF): IntelHybridCores removed; 91 files match, ocvalidate exit 0, not booted. Duplicate 8.3 names fixed: `chkdsk /F` x2, VoodooI2CHID + VoodooI2CServices renamed back; `chkdsk` clean, hashes unchanged. Backup `OC-backups\EFI-usb-2026-12-24-pre-main-sync\` (real SMBIOS, never commit).
 - 2026-12-23 — Internal EFI damaged again after the macOS repair + sync: `USBToolBox.kext` unreadable, cross-links, 7 lost chains, duplicate 8.3 names in `Kexts/` and 2 `PlugIns/`. Bluetooth kexts were intact by hash. Fixed from Windows: `chkdsk /F` x2, 3 Voodoo folder names restored, USBToolBox.kext from git. `Boot/`, `Microsoft/` unchanged by hash (live BCD not compared). `S:\FOUND.000` = chkdsk fragments. Backup `C:\Users\ExpertBook\OC-backups\EFI-internal-2026-12-23-pre-chkdsk\` (raw image, files, BCD export; real SMBIOS, never commit).
 - 2026-12-22 — Internal EFI: first FAT damage (`USBToolBox.kext`), repaired with `diskutil` and synced from USB, both from macOS; did not hold. Backups in `~/OC-backups/`: `EFI-internal-2026-12-22-pre-chargelimit/`, `disk0s1-pre-repair.img` (real SMBIOS, never commit).
@@ -63,4 +64,3 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 - 2026-12-21 — Booted USB with USBToolBox + UTBMap: macOS up, map active ([usb-mapping](usb-mapping.md)). `opencore-2026-12-21-125643.txt` held only the boot.efi part (no OC lines, no errors).
 - 2026-12-21 — USB `D:\EFI` (OPENCORE, from Windows) updated: +USBToolBox.kext, +UTBMap.kext, config.plist (SSDT-USB-Reset off). All 88 files match the staging copy by hash, 24 kexts, SMBIOS hash unchanged, ocvalidate 1.0.8 exit 0 on the USB. `OC/Resources/` kept. Backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-21-pre-usbtoolbox\` (real SMBIOS, never commit). Not booted yet.
 - 2026-12-20 — USBToolBox + UTBMap added, SSDT-USB-Reset disabled; parity 28 Add (27 enabled) / 24 bundles / 9 ACPI (8 enabled); ocvalidate exit 0 on local + committed copy. Internal EFI not updated yet.
-- 2026-12-20 — USB `/Volumes/OPENCORE/EFI` got VoodooI2C + VoodooI2CHID master CI `f8371ef3` (trackpad fix, [kexts](kexts.md)); bundles identical to local, config unchanged. USB boot test passed (trackpad works).
