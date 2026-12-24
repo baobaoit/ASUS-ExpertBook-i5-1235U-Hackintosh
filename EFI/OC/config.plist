@@ -772,7 +772,7 @@
 				<key>BundlePath</key>
 				<string>BTLEAdvFixup.kext</string>
 				<key>Comment</key>
-				<string>BTLEAdvFixup 0.9.14 Tahoe (ForbiddenItlwm 0.8.0-alpha.1); replaces IntelBTPatcher</string>
+				<string>BTLEAdvFixup 0.9.15 Tahoe (ForbiddenItlwm 0.8.0-alpha.2); replaces IntelBTPatcher</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -790,7 +790,7 @@
 				<key>BundlePath</key>
 				<string>ForbiddenItlwm.kext</string>
 				<key>Comment</key>
-				<string>ForbiddenItlwm 0.8.0-alpha.1 Tahoe - native Apple Wi-Fi WCL for Intel AX201 (no HeliPort)</string>
+				<string>ForbiddenItlwm 0.8.0-alpha.2 Tahoe - native Apple Wi-Fi WCL for Intel AX201 (no HeliPort)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
