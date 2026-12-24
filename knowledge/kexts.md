@@ -65,7 +65,7 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - [ ] Boot test: load order, AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), WhateverXe + pkg.
 - [ ] NVMeFix with Micron 2400.
 - [ ] Audio: `ioreg` `SimpleHDAALCProvider`=AppleALC id, `SimpleHDAState`; speakers/headphones on layout 41 (SimpleHDA real-hardware playback still unverified upstream).
-- [ ] alpha.2 + BTLEAdvFixup 0.9.15: `BTLEAdvHookRouted=1` not read yet; AirDrop on 26.7.x deferred by user (`ITLAWDLCoexChannel` 149/44).
+- [ ] alpha.2 + BTLEAdvFixup 0.9.15: `BTLEAdvHookRouted=1` unread; AirDrop on 26.7.x (deferred) (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
 - 2026-12-24 — ForbiddenItlwm 0.8.0-alpha.2 + BTLEAdvFixup 0.9.15 (Tahoe, sha256 match); config: comments only. Copied to USB, hashes match; Wi-Fi OK on USB boot (user), then copied to the internal EFI ([opencore-efi](opencore-efi.md)). USB backup `OC-backups\kexts-usb-2026-12-24-pre-alpha2\`.
