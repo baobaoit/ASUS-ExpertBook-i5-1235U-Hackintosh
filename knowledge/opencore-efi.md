@@ -1,6 +1,6 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-23 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config boots from USB
+Updated: 2026-12-24 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config boots from USB
 
 ## Now
 - OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
@@ -55,6 +55,7 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 - [ ] Boot-test macOS and Windows from the internal EFI (USB kept as fallback).
 
 ## Log
+- 2026-12-24 — USB `D:\EFI` synced to `main` (LF): IntelHybridCores removed; 91 files match, ocvalidate exit 0, not booted. Duplicate 8.3 names fixed: `chkdsk /F` x2, VoodooI2CHID + VoodooI2CServices renamed back; `chkdsk` clean, hashes unchanged. Backup `OC-backups\EFI-usb-2026-12-24-pre-main-sync\` (real SMBIOS, never commit).
 - 2026-12-23 — Internal EFI damaged again after the macOS repair + sync: `USBToolBox.kext` unreadable, cross-links, 7 lost chains, duplicate 8.3 names in `Kexts/` and 2 `PlugIns/`. Bluetooth kexts were intact by hash. Fixed from Windows: `chkdsk /F` x2, 3 Voodoo folder names restored, USBToolBox.kext from git. `Boot/`, `Microsoft/` unchanged by hash (live BCD not compared). `S:\FOUND.000` = chkdsk fragments. Backup `C:\Users\ExpertBook\OC-backups\EFI-internal-2026-12-23-pre-chkdsk\` (raw image, files, BCD export; real SMBIOS, never commit).
 - 2026-12-22 — Internal EFI: first FAT damage (`USBToolBox.kext`), repaired with `diskutil` and synced from USB, both from macOS; did not hold. Backups in `~/OC-backups/`: `EFI-internal-2026-12-22-pre-chargelimit/`, `disk0s1-pre-repair.img` (real SMBIOS, never commit).
 - 2026-12-22 — ChargeLimit.kext renamed to BBAsusChargeLimit.kext in the repo and USB EFI (2 config entries; USB backup `~/OC-backups/EFI-usb-2026-12-22-pre-rename/`, real SMBIOS, never commit); parity unchanged, ocvalidate exit 0 on local + committed copy.
