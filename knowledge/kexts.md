@@ -11,7 +11,7 @@ Updated: 2026-12-24 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enable
 - Audio: `AppleALC` (layout 41) + `SimpleHDA` 1.0.3 (laobamac), which restores AppleHDA removed in Tahoe; with external AppleALC it runs in cooperation mode (AppleALC patches, SimpleHDA restores the stack). Needs `DisableLinkeditJettison=true` ✓ [R README]. Optional `SimpleHDA-HAL-1.0.3.pkg` inside macOS for AppleHDA controls; fallback `-shdavd` (generic backend)
 - Bluetooth: `IntelBluetoothFirmware` 2.4.0 + `BlueToolFixup` + `BTLEAdvFixup` 0.9.15 Tahoe + `-btleadv`; IntelBTPatcher disabled (same hook → Lilu panic); NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` (BrcmPatchRAM README: required for Intel BT) [R upstream INSTALL.md]
 - CPU: `CpuTopologyRebuild` 2.0.2 (pairs with `ProvideCurrentCpuInfo`); `RestrictEvents` 1.1.6 + `revcpu=1` for the CPU name in About This Mac (off by default on Intel) [R README]. Also needs ProcessorType `0x0F01` (was `0x0605` → still "Unknown") [V 2026-12-20 USB boot] → [troubleshooting](troubleshooting.md)
-- Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.2 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort; WPA3 on by default [R release notes]. Wi-Fi works from USB boot [V 2026-12-24 user test]; on USB and internal EFI. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi.
+- Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.2 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort; WPA3 on by default [R release notes]. Wi-Fi works from USB boot, Bluetooth OK [V 2026-12-24 user test]; on USB and internal EFI. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi.
 - **Before every macOS update:** boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
 - Touchpad: `VoodooI2C` + `VoodooI2CHID` from **upstream master CI `f8371ef3`** (labelled 2.9.1). Release 2.9.1 lacks the `VoodooGPIOTigerLakeLP` class → no trackpad ([troubleshooting](troubleshooting.md)). Master has it and matches `51C5` natively. Chain: `TPD0`→XOSI GpioInt→VoodooGPIO `INTC1055`→VoodooI2CHID → `VoodooInput` [V 2026-12-20 USB boot, macOS 26.7.4 ioreg + user: trackpad works]
 
@@ -65,7 +65,7 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - [ ] Boot test: load order, AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), WhateverXe + pkg.
 - [ ] NVMeFix with Micron 2400.
 - [ ] Audio: `ioreg` `SimpleHDAALCProvider`=AppleALC id, `SimpleHDAState`; speakers/headphones on layout 41 (SimpleHDA real-hardware playback still unverified upstream).
-- [ ] alpha.2 + BTLEAdvFixup 0.9.15: Bluetooth on + `BTLEAdvHookRouted=1`; AirDrop on 26.7.x (`ITLAWDLCoexChannel` 149/44).
+- [ ] alpha.2 + BTLEAdvFixup 0.9.15: `BTLEAdvHookRouted=1` not read yet; AirDrop on 26.7.x deferred by user (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
 - 2026-12-24 — ForbiddenItlwm 0.8.0-alpha.2 + BTLEAdvFixup 0.9.15 (Tahoe, sha256 match); config: comments only. Copied to USB, hashes match; Wi-Fi OK on USB boot (user), then copied to the internal EFI ([opencore-efi](opencore-efi.md)). USB backup `OC-backups\kexts-usb-2026-12-24-pre-alpha2\`.
