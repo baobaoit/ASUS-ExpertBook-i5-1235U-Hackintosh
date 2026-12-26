@@ -1,6 +1,6 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-26 · Status: 26 bundles / 30 `Kernel > Add` entries (29 enabled), ocvalidate clean; Skalea not booted yet
+Updated: 2026-12-26 · Status: 26 bundles / 30 `Kernel > Add` entries (29 enabled), ocvalidate clean; boots from USB
 
 ## Now
 - 26 top-level bundles in `EFI/OC/Kexts/`, 30 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-26 config.plist + ocvalidate]
