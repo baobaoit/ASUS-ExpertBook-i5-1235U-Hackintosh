@@ -23,7 +23,7 @@ Updated: 2026-12-26 · Status: works from USB boot, in daily use at 1.25×; rest
 
 ## Decisions
 - Skalea over 2× HiDPI tools (BetterDisplay): native pixels, less iGPU work (2026-12-26).
-- `Skalea.app` v1.0.43.1 is used to pick the mode, run from `~/Downloads`: the modes are only in the full CoreGraphics list, not the default one [V 2026-12-26]. Closed-source, ad-hoc signed.
+- `Skalea.app` v1.0.43.1 is used to pick the mode, in `/Applications`: the modes are only in the full CoreGraphics list, not the default one [V 2026-12-26]. Closed-source, ad-hoc signed.
 - 1.25× over 1.20× for a more Retina-like look (user, 2026-12-26).
 - Its sRGB profile button: leave off unless Chrome dark pages flicker on tab close hover; it changes colours in every app [R README].
 - v1.0.44 skipped: its only kext change is for Zen/Firefox [R source].
