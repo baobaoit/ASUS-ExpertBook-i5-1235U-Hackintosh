@@ -788,6 +788,24 @@
 				<key>Arch</key>
 				<string>Any</string>
 				<key>BundlePath</key>
+				<string>Skalea.kext</string>
+				<key>Comment</key>
+				<string>Skalea 1.0.43 (release 1.0.43.1) - native fractional scaling, Tahoe only; kill switch -skaleaoff; disable before macOS updates</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/Skalea</string>
+				<key>MaxKernel</key>
+				<string>25.99.99</string>
+				<key>MinKernel</key>
+				<string>25.0.0</string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
 				<string>ForbiddenItlwm.kext</string>
 				<key>Comment</key>
 				<string>ForbiddenItlwm 0.8.0-alpha.2 Tahoe - native Apple Wi-Fi WCL for Intel AX201 (no HeliPort)</string>

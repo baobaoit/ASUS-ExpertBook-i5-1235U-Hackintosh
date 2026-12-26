@@ -1,18 +1,19 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-24 · Status: 25 bundles / 29 `Kernel > Add` entries (28 enabled), ocvalidate clean; BBAsusChargeLimit loads from USB boot
+Updated: 2026-12-26 · Status: 26 bundles / 30 `Kernel > Add` entries (29 enabled), ocvalidate clean; boots from USB
 
 ## Now
-- 25 top-level bundles in `EFI/OC/Kexts/`, 29 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-22 config.plist + ocvalidate]
+- 26 top-level bundles in `EFI/OC/Kexts/`, 30 `Kernel > Add` entries (4 nested plugins), IntelBTPatcher disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-26 config.plist + ocvalidate]
+- Display scaling: `Skalea` 1.0.43 → [display-scaling](display-scaling.md)
 - USB: `USBToolBox` 1.2.0 (works on 26.x [V 2026-12-21]) + codeless `UTBMap`; SSDT-USB-Reset off = fallback → [usb-mapping](usb-mapping.md)
 - All from upstream, except our own `BBAsusChargeLimit` 1.0.0 → [battery-charge-limit](battery-charge-limit.md); never load it with AsusSMC
 - Graphics: `WhateverXe` 0.9.0 — **never load WhateverGreen with it**; needs `WhateverXe-Graphics-0.4.6.pkg` installed inside macOS
 - AMFI kept on via `AMFIAnchor` 0.1.2 + codeless `AMFIAnchorInjector` — the method WhateverXe 0.9.0 / Graphics 0.4.6 READMEs require; AMFIPass 1.4.1 Mod is the old path ("remove its entry") [R READMEs 2026-12-20]
 - Audio: `AppleALC` (layout 41) + `SimpleHDA` 1.0.3 (laobamac), which restores AppleHDA removed in Tahoe; with external AppleALC it runs in cooperation mode (AppleALC patches, SimpleHDA restores the stack). Needs `DisableLinkeditJettison=true` ✓ [R README]. Optional `SimpleHDA-HAL-1.0.3.pkg` inside macOS for AppleHDA controls; fallback `-shdavd` (generic backend)
-- Bluetooth: `IntelBluetoothFirmware` 2.4.0 + `BlueToolFixup` + `BTLEAdvFixup` 0.9.15 Tahoe + `-btleadv`; IntelBTPatcher disabled (same hook → Lilu panic); NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` (BrcmPatchRAM README: required for Intel BT) [R upstream INSTALL.md]
+- Bluetooth: `IntelBluetoothFirmware` 2.4.0 + `BlueToolFixup` + `BTLEAdvFixup` 0.9.15 Tahoe + `-btleadv`; IntelBTPatcher disabled (same hook → Lilu panic); NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` (BrcmPatchRAM README: required for Intel BT) [R upstream INSTALL.md]; `BTLEAdvHookRouted=1` [V 2026-12-26 ioreg]
 - CPU: `CpuTopologyRebuild` 2.0.2 (pairs with `ProvideCurrentCpuInfo`); `RestrictEvents` 1.1.6 + `revcpu=1` for the CPU name in About This Mac (off by default on Intel) [R README]. Also needs ProcessorType `0x0F01` (was `0x0605` → still "Unknown") [V 2026-12-20 USB boot] → [troubleshooting](troubleshooting.md)
 - Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.2 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort; WPA3 on by default [R release notes]. Wi-Fi works from USB boot, Bluetooth OK [V 2026-12-24 user test]; on USB and internal EFI. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi.
-- **Before every macOS update:** boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
+- **Before every macOS update:** disable Skalea; boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
 - Touchpad: `VoodooI2C` + `VoodooI2CHID` from **upstream master CI `f8371ef3`** (labelled 2.9.1). Release 2.9.1 lacks the `VoodooGPIOTigerLakeLP` class → no trackpad ([troubleshooting](troubleshooting.md)). Master has it and matches `51C5` natively. Chain: `TPD0`→XOSI GpioInt→VoodooGPIO `INTC1055`→VoodooI2CHID → `VoodooInput` [V 2026-12-20 USB boot, macOS 26.7.4 ioreg + user: trackpad works]
 
 ## Details
@@ -45,7 +46,8 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 | 26 | IntelBTPatcher | 2.4.0 | **Enabled=false** (rollback only) |
 | 27 | BlueToolFixup | 2.7.2 | Min 21.0.0 (upstream tested 2.7.3) |
 | 28 | BTLEAdvFixup | 0.9.15 Tahoe | Min 25.0.0, Max 25.99.99; after BlueToolFixup |
-| 29 | ForbiddenItlwm | 0.8.0-alpha.2 | Min 25.0.0, Max 25.99.99 |
+| 29 | Skalea | 1.0.43 | Min 25.0.0, Max 25.99.99 |
+| 30 | ForbiddenItlwm | 0.8.0-alpha.2 | Min 25.0.0, Max 25.99.99 |
 
 **ForbiddenItlwm:** fork of laobamac AirportItlwm on Apple's native WCL stack; AX201 `0x51f08086` is in its `IOPCIMatch` [V Info.plist]. Last in order per upstream `docs/INSTALL.md`. BTLEAdvFixup must be the same release's Tahoe build (patterns are per macOS build). Optional later: `-itlwmnowpa3` (WPA3 off), `-btleadvlocalkeys -btleadvirklist` (Instant Hotspot). Rollback to Wi-Fi-only: disable BTLEAdvFixup, remove `-btleadv`, re-enable IntelBTPatcher. Links system `IOSkywalkFamily` — do **not** inject legacy IOSkywalk/IO80211FamilyLegacy or apply OCLP wireless patches. Never load with `itlwm` or `AirportItlwm`.
 
@@ -65,10 +67,9 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - [ ] Boot test: load order, AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), WhateverXe + pkg.
 - [ ] NVMeFix with Micron 2400.
 - [ ] Audio: `ioreg` `SimpleHDAALCProvider`=AppleALC id, `SimpleHDAState`; speakers/headphones on layout 41 (SimpleHDA real-hardware playback still unverified upstream).
-- [ ] alpha.2 + BTLEAdvFixup 0.9.15: `BTLEAdvHookRouted=1` unread; AirDrop on 26.7.x (deferred) (`ITLAWDLCoexChannel` 149/44).
+- [ ] alpha.2 + BTLEAdvFixup 0.9.15: AirDrop on 26.7.x (deferred) (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
+- 2026-12-26 — Skalea 1.0.43 added. 26/30, ocvalidate exit 0.
 - 2026-12-24 — ForbiddenItlwm 0.8.0-alpha.2 + BTLEAdvFixup 0.9.15 (Tahoe, sha256 match); config: comments only. Copied to USB, hashes match; Wi-Fi OK on USB boot (user), then copied to the internal EFI ([opencore-efi](opencore-efi.md)). USB backup `OC-backups\kexts-usb-2026-12-24-pre-alpha2\`.
 - 2026-12-22 — BBAsusChargeLimit 1.0.0 added (first as ChargeLimit). 25/29, ocvalidate exit 0.
-- 2026-12-20 — Added USBToolBox 1.2.0 + UTBMap (sha256 match), SSDT-USB-Reset off. 24/28, ocvalidate exit 0.
-- 2026-12-20 — VoodooI2C + HID → master CI `f8371ef3`; trackpad verified on USB boot.
