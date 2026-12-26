@@ -1,12 +1,12 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-24 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config boots from USB
+Updated: 2026-12-26 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; config before Skalea boots from USB
 
 ## Now
 - OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
-- `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-22]
-- Last boot 2026-12-24 from USB with ForbiddenItlwm alpha.2: macOS up, Wi-Fi works [V 2026-12-24 user]. USB re-checked from Windows afterwards: `chkdsk` clean, 90 of 91 files match the repo; config.plist differs only in 2 comments [V 2026-12-24].
-- Internal EFI (`disk0s1`) `EFI/OC` = repo EFI (ForbiddenItlwm alpha.2) + real SMBIOS + `Target=3`; `chkdsk` clean, hashes match after remount, ocvalidate exit 0 [V 2026-12-24]. Not boot-tested from internal yet.
+- `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-26]
+- Last boot 2026-12-24 from USB with ForbiddenItlwm alpha.2: macOS up, Wi-Fi works [V 2026-12-24 user]. USB re-checked from Windows afterwards: `chkdsk` clean, 90 of 91 files match the repo before Skalea; config.plist differs only in 2 comments [V 2026-12-24].
+- Internal EFI (`disk0s1`) `EFI/OC` = repo EFI before Skalea (ForbiddenItlwm alpha.2) + real SMBIOS + `Target=3`; `chkdsk` clean, hashes match after remount, ocvalidate exit 0 [V 2026-12-24]. Not boot-tested from internal yet.
 - **Never write to the internal EFI from macOS**: its FAT driver fails to flush dirty data and corrupts the partition [V 2026-12-23 user, macOS logs]. Even a normal mount writes metadata; to look: `sudo diskutil mount readOnly <id>`. Windows only → Details. Claude Code hook `.claude/hooks/efi_guard.py` blocks likely writes on macOS (simulated tests only, not run on macOS yet).
 - File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
 - Committed `config.plist` has placeholder SMBIOS; real values only in the local copy (skip-worktree) [V]
@@ -22,7 +22,7 @@ Updated: 2026-12-24 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current
 | `EFI/OC/ACPI/` | 10 SSDTs (9 enabled; USB-Reset = fallback) |
 | `EFI/OC/Drivers/` | `OpenRuntime`, `HfsPlus` (not OpenCorePkg), `Ps2KeyboardDxe` (needed with KeySupport), `ResetNvramEntry`, `FirmwareSettingsEntry` |
 | `EFI/OC/Tools/` | `OpenShell.efi` only (auxiliary, Space in picker) |
-| `EFI/OC/Kexts/` | 25 bundles |
+| `EFI/OC/Kexts/` | 26 bundles |
 
 Never mix OpenCore versions between binaries, drivers and `ocvalidate`.
 
