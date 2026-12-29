@@ -484,7 +484,7 @@
 				<key>BundlePath</key>
 				<string>CpuTopologyRebuild.kext</string>
 				<key>Comment</key>
-				<string>Disabled: replaced by IntelHybridCores, never enable both. CpuTopologyRebuild 2.0.2 kept for rollback</string>
+				<string>CpuTopologyRebuild 2.0.2 - Alder Lake P+E core topology</string>
 				<key>Enabled</key>
 				<false/>
 				<key>ExecutablePath</key>
