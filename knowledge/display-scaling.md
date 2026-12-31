@@ -1,12 +1,13 @@
 # Display scaling (Skalea)
 
-Updated: 2026-12-26 · Status: works from USB boot, in daily use at 1.25×; restart/shutdown not tested yet
+Updated: 2026-12-31 · Status: works from USB boot, in daily use at 1.20×; restart/shutdown not tested yet
 
 ## Now
-- In use: **1.25×** = UI 1536×864 drawn at the panel's native 1920×1080, 60 Hz [V 2026-12-26 system_profiler]. User's choice, about the UI size of a 14" MacBook Pro. Before: plain 1600×900, stretched, not HiDPI [V 2026-12-26 CoreGraphics]
+- In use: **1.20×** = UI 1600×900 drawn at the panel's native 1920×1080, 60 Hz [V 2026-12-31 CoreGraphics]. User's choice since 2026-12-31; 1.25× (UI 1536×864) before
 - `Skalea.kext` 1.0.43 (release [v1.0.43.1](https://github.com/ConradZn/Skalea/releases/tag/v1.0.43.1), zip sha256 `114238f1…95b79` matches GitHub), `Kernel > Add` #30, Min 25.0.0 / Max 25.99.99 [V 2026-12-26 ocvalidate exit 0]
 - Loaded from USB boot: `Skalea_Status=active`, 31 of 31 patches on 25G429, next to WhateverXe on Alder Lake; user reports it looks good [V 2026-12-26 ioreg + user]. Not on the internal EFI.
 - Has exact patches for builds 25G429 (26.7.4) and 25G450 (26.7.5) [R source]; this machine runs 25G429 [V 2026-12-26 sw_vers]
+- **1.25× with XeGfx 0.2.1-2: vertical stripes on the Dock follow the mouse**; gone at 1.20×, back at 1.25× [user 2026-12-31]. Same panel mode in both [V 2026-12-31 CoreGraphics], so tied to drawing at that scale; the hardware cursor (XeGfx issue #50) is unlikely. Not reported on WhateverXe, not compared directly
 - Kill switch: boot-arg `-skaleaoff`. Does not run in Recovery, the installer or safe mode (`AllowNormal` only) [R source]
 - **Disable it before every macOS update:** on an unknown 26.x build it only logs a warning and still applies every patch whose bytes match [R source]
 
@@ -24,13 +25,13 @@ Updated: 2026-12-26 · Status: works from USB boot, in daily use at 1.25×; rest
 ## Decisions
 - Skalea over 2× HiDPI tools (BetterDisplay): native pixels, less iGPU work (2026-12-26).
 - `Skalea.app` v1.0.43.1 is used to pick the mode, in `/Applications`: the modes are only in the full CoreGraphics list, not the default one [V 2026-12-26]. Closed-source, ad-hoc signed.
-- 1.25× over 1.20× for a more Retina-like look (user, 2026-12-26).
+- 1.20× over 1.25× (user, 2026-12-31): no Dock stripes with XeGfx, UI about 4 % smaller. Skalea 1.0.44–1.0.49 notes name no fix for them [R].
 - Its sRGB profile button: leave off unless Chrome dark pages flicker on tab close hover; it changes colours in every app [R README].
 - v1.0.44 skipped: its only kext change is for Zen/Firefox [R source].
 
 ## Open
 - [ ] Restart and shutdown with Skalea loaded. `shutdown_stall` reports from 24-26 Dec are older than Skalea.
-- [ ] Does 1.25× survive a restart without `Skalea.app` running?
+- [ ] Does 1.20× survive a restart without `Skalea.app` running?
 
 ## Log
 - 2026-12-26 — Booted from USB with Skalea; 1.25× set with `Skalea.app`; no Skalea, Finder or WindowServer crash reports after 35 min.
