@@ -11,18 +11,19 @@ ASUS ExpertBook B1402CBA (i5-1235U Alder Lake-U). Goal: OpenCore EFI for macOS T
 - Budgets: topic <=150 lines/8 KB, `## Now` <=25 lines; split when over. Run `python scripts/kb_lint.py`.
 - Tags: `[V date how]` verified here, `[R source]` reported, `[?]` unknown.
 - Never write secrets: SMBIOS serial/MLB/ROM/UUID, recovery keys, passwords, machine serials.
-- Never write to the internal SSD EFI from macOS (its FAT driver corrupts it); Windows only.
+- On macOS never write to, or mount writable, any EFI partition (internal SSD or USB): FAT corruption. `readOnly` mount only; the user copies, or use Windows.
 - Never use as reference: `baobaoit` repo, `USB.OC.EFI-BACKUP`.
 
 ## Index
 - [hardware](knowledge/hardware.md) - components, PCI IDs, panel, ports
 - [bios](knowledge/bios.md) - BIOS settings
 - [compatibility](knowledge/compatibility.md) - path, macOS target, sources
-- [config-plist](knowledge/config-plist.md) - config.plist values and why
+- [config-plist](knowledge/config-plist.md) - values and why
 - [opencore-efi](knowledge/opencore-efi.md) - EFI layout, validate, logging, secrets
 - [kexts](knowledge/kexts.md) - kext set, load order, patches
 - [acpi-ssdts](knowledge/acpi-ssdts.md) - SSDTs, renames, DSDT facts
-- [display-scaling](knowledge/display-scaling.md) - Skalea, 1.25x scaling
+- [display-scaling](knowledge/display-scaling.md) - Skalea, 1.25x
+- [xegfx](knowledge/xegfx.md) - GPU driver, signing
 - [usb-mapping](knowledge/usb-mapping.md) - ports, map plan
 - [sleep-s0ix](knowledge/sleep-s0ix.md) - sleep disabled, why
 - [battery-charge-limit](knowledge/battery-charge-limit.md) - 80/100 %

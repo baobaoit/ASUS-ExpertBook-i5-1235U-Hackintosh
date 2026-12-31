@@ -4,7 +4,7 @@ Updated: 2026-12-26 · Status: works from USB boot, in daily use at 1.25×; rest
 
 ## Now
 - In use: **1.25×** = UI 1536×864 drawn at the panel's native 1920×1080, 60 Hz [V 2026-12-26 system_profiler]. User's choice, about the UI size of a 14" MacBook Pro. Before: plain 1600×900, stretched, not HiDPI [V 2026-12-26 CoreGraphics]
-- `Skalea.kext` 1.0.43 (release [v1.0.43.1](https://github.com/ConradZn/Skalea/releases/tag/v1.0.43.1), zip sha256 `114238f1…95b79` matches GitHub), `Kernel > Add` #29, Min 25.0.0 / Max 25.99.99 [V 2026-12-26 ocvalidate exit 0]
+- `Skalea.kext` 1.0.43 (release [v1.0.43.1](https://github.com/ConradZn/Skalea/releases/tag/v1.0.43.1), zip sha256 `114238f1…95b79` matches GitHub), `Kernel > Add` #30, Min 25.0.0 / Max 25.99.99 [V 2026-12-26 ocvalidate exit 0]
 - Loaded from USB boot: `Skalea_Status=active`, 31 of 31 patches on 25G429, next to WhateverXe on Alder Lake; user reports it looks good [V 2026-12-26 ioreg + user]. Not on the internal EFI.
 - Has exact patches for builds 25G429 (26.7.4) and 25G450 (26.7.5) [R source]; this machine runs 25G429 [V 2026-12-26 sw_vers]
 - Kill switch: boot-arg `-skaleaoff`. Does not run in Recovery, the installer or safe mode (`AllowNormal` only) [R source]

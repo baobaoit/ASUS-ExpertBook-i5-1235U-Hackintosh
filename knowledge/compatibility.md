@@ -1,11 +1,11 @@
 # Compatibility & decisions
 
-Updated: 2026-12-20 · Status: path decided (experimental Tahoe 26 + WhateverXe); disk plan open
+Updated: 2026-12-31 · Status: path decided (experimental Tahoe 26; XeGfx on USB, WhateverXe internal); disk plan open
 
 ## Now
 - Path: **experimental Alder Lake build, macOS Tahoe 26 + WhateverXe** [decided by user 2026-12-16]
 - Dortania vanilla guide does NOT cover Alder Lake laptops; UHD `4628` is unsupported in vanilla macOS (VESA only) [R Dortania, checked 2026-12-14]
-- iGPU: WhateverXe Alder Lake-U eDP backend, auto-selected by PCI ID — **no** `device-id` / `AAPL,ig-platform-id` spoof [R WhateverXe docs]
+- iGPU: XeGfx under test on USB → [xegfx](xegfx.md). WhateverXe (internal EFI): Alder Lake-U eDP backend, auto-selected by PCI ID — **no** `device-id` / `AAPL,ig-platform-id` spoof [R WhateverXe docs]
 - CPU: CPUID spoofed to Comet Lake + hybrid topology handling → [config-plist](config-plist.md)
 - Wi-Fi: ForbiddenItlwm native WCL (joins from Recovery, no HeliPort) → [kexts](kexts.md)
 - Expected unsupported: internal mic (Intel SST), fingerprint; sleep usually broken (S0ix only)
