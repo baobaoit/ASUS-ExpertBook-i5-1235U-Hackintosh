@@ -1,11 +1,11 @@
 # OpenCore EFI — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-26 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config boots from USB
+Updated: 2026-12-31 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current config boots from USB
 
 ## Now
 - OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
 - `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-26]
-- Last boot 2026-12-26 from USB with Skalea: macOS up, Wi-Fi works [V 2026-12-26 ioreg, route]. USB files not re-hashed since Skalea was added. Its `OPENCORE` partition type is now `EFI` (was Microsoft Basic Data) [V 2026-12-26 diskutil], so Windows may not give it a drive letter [?].
+- Last boot 2026-12-31 from USB with the local XeGfx config ([xegfx](xegfx.md)) [V sysctl]. USB files not re-hashed since Skalea was added. Its `OPENCORE` partition type is `EFI` [V 2026-12-26 diskutil], so Windows may not give it a drive letter [?].
 - Internal EFI (`disk0s1`) `EFI/OC` = repo EFI before Skalea (ForbiddenItlwm alpha.2) + real SMBIOS + `Target=3`; `chkdsk` clean, hashes match after remount, ocvalidate exit 0 [V 2026-12-24]. Not boot-tested from internal yet.
 - **Agents never write to an EFI partition from macOS, internal or USB** (USB: user rule 2026-12-31): the FAT driver corrupted the internal one [V 2026-12-23 user, macOS logs]. Even a normal mount writes metadata; to look: `sudo diskutil mount readOnly <id>`. Windows → Details. Hook `.claude/hooks/efi_guard.py` blocks likely writes by Claude Code [V 2026-12-31 macOS].
 - File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
@@ -22,7 +22,7 @@ Updated: 2026-12-26 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current
 | `EFI/OC/ACPI/` | 10 SSDTs (9 enabled; USB-Reset = fallback) |
 | `EFI/OC/Drivers/` | `OpenRuntime`, `HfsPlus` (not OpenCorePkg), `Ps2KeyboardDxe` (needed with KeySupport), `ResetNvramEntry`, `FirmwareSettingsEntry` |
 | `EFI/OC/Tools/` | `OpenShell.efi` only (auxiliary, Space in picker) |
-| `EFI/OC/Kexts/` | 27 bundles |
+| `EFI/OC/Kexts/` | 28 bundles |
 
 Never mix OpenCore versions between binaries, drivers and `ocvalidate`.
 

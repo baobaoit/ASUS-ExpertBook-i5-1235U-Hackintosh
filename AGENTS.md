@@ -18,11 +18,12 @@ ASUS ExpertBook B1402CBA (i5-1235U Alder Lake-U). Goal: OpenCore EFI for macOS T
 - [hardware](knowledge/hardware.md) - components, PCI IDs, panel, ports
 - [bios](knowledge/bios.md) - BIOS settings
 - [compatibility](knowledge/compatibility.md) - path, macOS target, sources
-- [config-plist](knowledge/config-plist.md) - config.plist values and why
+- [config-plist](knowledge/config-plist.md) - values and why
 - [opencore-efi](knowledge/opencore-efi.md) - EFI layout, validate, logging, secrets
 - [kexts](knowledge/kexts.md) - kext set, load order, patches
 - [acpi-ssdts](knowledge/acpi-ssdts.md) - SSDTs, renames, DSDT facts
-- [display-scaling](knowledge/display-scaling.md) - Skalea, 1.25x scaling
+- [display-scaling](knowledge/display-scaling.md) - Skalea, 1.25x
+- [xegfx](knowledge/xegfx.md) - GPU driver, signing
 - [usb-mapping](knowledge/usb-mapping.md) - ports, map plan
 - [sleep-s0ix](knowledge/sleep-s0ix.md) - sleep disabled, why
 - [battery-charge-limit](knowledge/battery-charge-limit.md) - 80/100 %

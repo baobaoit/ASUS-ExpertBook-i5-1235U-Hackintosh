@@ -1,17 +1,17 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-31 · Status: 27 bundles / 31 `Kernel > Add` entries (29 enabled), ocvalidate clean; IntelHybridCores 0.5.2 boots from USB
+Updated: 2026-12-31 · Status: 28 bundles / 32 `Kernel > Add` entries (29 enabled), ocvalidate clean; IntelHybridCores 0.5.2 boots from USB
 
 ## Now
-- 4 of the 31 entries are nested plugins; IntelBTPatcher + CpuTopologyRebuild disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-29 config.plist + ocvalidate]
+- 4 of 32 entries are nested; IntelBTPatcher, CpuTopologyRebuild, WhateverXe off; `ForbiddenItlwm.kext` is **last** [V 2026-12-31 ocvalidate]
 - Display scaling: `Skalea` 1.0.43 → [display-scaling](display-scaling.md)
 - USB: `USBToolBox` 1.2.0 (works on 26.x [V 2026-12-21]) + codeless `UTBMap`; SSDT-USB-Reset off = fallback → [usb-mapping](usb-mapping.md)
 - All from upstream, except our own `BBAsusChargeLimit` 1.0.0 → [battery-charge-limit](battery-charge-limit.md); never load it with AsusSMC
-- Graphics: `WhateverXe` 0.9.0 — **never load WhateverGreen with it**; needs `WhateverXe-Graphics-0.4.6.pkg` installed inside macOS
+- Graphics: local config = [XeGfx](xegfx.md) (in macOS, not the EFI). Rollback `WhateverXe` 0.9.0 + `WhateverXe-Graphics-0.4.6.pkg`; never two of these or WhateverGreen
 - AMFI kept on via `AMFIAnchor` 0.1.2 + codeless `AMFIAnchorInjector` — the method WhateverXe 0.9.0 / Graphics 0.4.6 READMEs require [R READMEs 2026-12-20]
 - Audio: `AppleALC` (layout 41) + `SimpleHDA` 1.0.3 (laobamac), in cooperation mode (AppleALC patches, SimpleHDA restores the AppleHDA stack removed in Tahoe). Needs `DisableLinkeditJettison=true` ✓ [R README]. Optional `SimpleHDA-HAL-1.0.3.pkg` inside macOS for AppleHDA controls; fallback `-shdavd` (generic backend)
 - Bluetooth: `IntelBluetoothFirmware` 2.4.0 + `BlueToolFixup` + `BTLEAdvFixup` 0.9.15 Tahoe + `-btleadv`; IntelBTPatcher disabled (same hook → Lilu panic); NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` (BrcmPatchRAM README: required for Intel BT) [R upstream INSTALL.md]; `BTLEAdvHookRouted=1` [V 2026-12-26 ioreg]
-- CPU: `IntelHybridCores` 0.5.2, no boot-args (off: `-hcoff`); selftest `ok`, `state 1`, 2P+8E [V 2026-12-31 USB boot, sysctl]; **never enable `CpuTopologyRebuild` with it** (`state 6`, scheduling off) [R README]. 0.5.1: +97 % time under load [V 2026-12-23, branch `004-intel-hybrid-cores`]
+- CPU: `IntelHybridCores` 0.5.2, no boot-args (off: `-hcoff`); selftest `ok`, `state 1`, 2P+8E [V 2026-12-31 USB boot, sysctl]; never with `CpuTopologyRebuild` (`state 6`) [R README]. 0.5.1: +97 % time under load [V 2026-12-23, branch `004-intel-hybrid-cores`]
 - `RestrictEvents` 1.1.6 + `revcpu=1` for the CPU name in About This Mac [R README]. Also needs ProcessorType `0x0F01` (was `0x0605` → still "Unknown") [V 2026-12-20 USB boot] → [troubleshooting](troubleshooting.md)
 - Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.2 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort; WPA3 on by default [R release notes]. Wi-Fi works from USB boot, Bluetooth OK [V 2026-12-24 user test]; on USB and internal EFI. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi.
 - **Before every macOS update:** disable Skalea; boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
@@ -24,32 +24,33 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 |---:|---|---|---|
 | 1 | Lilu | 1.7.2 | |
 | 2 | AMFIAnchor | 0.1.2 | Min 20.0.0, Max 25.99.99 |
-| 3 | AMFIAnchorInjector | 1.0.0 | codeless, `ExecutablePath=""`; Min 20 / Max 25.99.99 |
-| 4–6 | VirtualSMC, SMCBatteryManager, SMCProcessor | 1.3.8 | |
-| 7 | WhateverXe | 0.9.0 | Min 20.0.0 |
-| 8 | AppleALC | 1.9.8 | layout-id 41 in DeviceProperties |
-| 9 | SimpleHDA | 1.0.3 | Min 25.0.0 |
-| 10 | BrightnessKeys | 1.0.3 | needs SSDT-PNLF |
-| 11 | NVMeFix | 1.1.3 | Min 18.0.0 |
-| 12 | CpuTopologyRebuild | 2.0.2 | **Enabled=false** (rollback only) |
-| 13 | IntelHybridCores | 0.5.2 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99 |
-| 14 | RestrictEvents | 1.1.6 | `revcpu=1` (CPU name only) |
-| 15 | IntelMausi | 1.0.8 | I219-V Ethernet (install fallback) |
-| 16–17 | VoodooPS2Controller + PlugIns/VoodooPS2Keyboard | 2.3.7 | keyboard only |
-| 18 | VoodooI2C/PlugIns/VoodooI2CServices | 1.0 | before GPIO/I2C |
-| 19 | VoodooI2C/PlugIns/VoodooGPIO | 1.1 (master) | `TigerLakeLP` matches `INTC1055` |
-| 20 | VoodooI2C | 2.9.1 (master `f8371ef3`) | stock, matches `51C5` |
-| 21 | VoodooI2C/PlugIns/VoodooInput | 1.1.7 | only one VoodooInput enabled |
-| 22 | VoodooI2CHID | 1.0 | `ASUF1300` |
-| 23 | USBToolBox | 1.2.0 | USB map driver, "Tahoe WIP"; before UTBMap |
-| 24 | UTBMap | 1.1 | codeless, `ExecutablePath=""`; owner-built map |
-| 25 | BBAsusChargeLimit | 1.0.0 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99; needs SSDT-CHGLIMIT |
-| 26 | IntelBluetoothFirmware | 2.4.0 | |
-| 27 | IntelBTPatcher | 2.4.0 | **Enabled=false** (rollback only) |
-| 28 | BlueToolFixup | 2.7.2 | Min 21.0.0 (upstream tested 2.7.3) |
-| 29 | BTLEAdvFixup | 0.9.15 Tahoe | Min 25.0.0, Max 25.99.99; after BlueToolFixup |
-| 30 | Skalea | 1.0.43 | Min 25.0.0, Max 25.99.99 |
-| 31 | ForbiddenItlwm | 0.8.0-alpha.2 | Min 25.0.0, Max 25.99.99 |
+| 3 | AMFIAnchorInjector | 1.0.0 | codeless; Min 20, Max 25.99.99 |
+| 4 | XeGfxLocalAnchor | 1.0.0 | codeless; **local only, not in git** |
+| 5–7 | VirtualSMC, SMCBatteryManager, SMCProcessor | 1.3.8 | |
+| 8 | WhateverXe | 0.9.0 | **off locally**; Min 20.0.0 |
+| 9 | AppleALC | 1.9.8 | layout-id 41 in DeviceProperties |
+| 10 | SimpleHDA | 1.0.3 | Min 25.0.0 |
+| 11 | BrightnessKeys | 1.0.3 | needs SSDT-PNLF |
+| 12 | NVMeFix | 1.1.3 | Min 18.0.0 |
+| 13 | CpuTopologyRebuild | 2.0.2 | **Enabled=false** (rollback) |
+| 14 | IntelHybridCores | 0.5.2 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99 |
+| 15 | RestrictEvents | 1.1.6 | `revcpu=1` (CPU name only) |
+| 16 | IntelMausi | 1.0.8 | I219-V Ethernet (install fallback) |
+| 17–18 | VoodooPS2Controller + PlugIns/VoodooPS2Keyboard | 2.3.7 | keyboard only |
+| 19 | VoodooI2C/PlugIns/VoodooI2CServices | 1.0 | before GPIO/I2C |
+| 20 | VoodooI2C/PlugIns/VoodooGPIO | 1.1 (master) | `TigerLakeLP` matches `INTC1055` |
+| 21 | VoodooI2C | 2.9.1 (master `f8371ef3`) | stock, matches `51C5` |
+| 22 | VoodooI2C/PlugIns/VoodooInput | 1.1.7 | only one VoodooInput enabled |
+| 23 | VoodooI2CHID | 1.0 | `ASUF1300` |
+| 24 | USBToolBox | 1.2.0 | USB map driver; before UTBMap |
+| 25 | UTBMap | 1.1 | codeless, `ExecutablePath=""`; owner-built map |
+| 26 | BBAsusChargeLimit | 1.0.0 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99; needs SSDT-CHGLIMIT |
+| 27 | IntelBluetoothFirmware | 2.4.0 | |
+| 28 | IntelBTPatcher | 2.4.0 | **Enabled=false** (rollback only) |
+| 29 | BlueToolFixup | 2.7.2 | Min 21.0.0 (upstream tested 2.7.3) |
+| 30 | BTLEAdvFixup | 0.9.15 Tahoe | Min 25.0.0, Max 25.99.99; after BlueToolFixup |
+| 31 | Skalea | 1.0.43 | Min 25.0.0, Max 25.99.99 |
+| 32 | ForbiddenItlwm | 0.8.0-alpha.2 | Min 25.0.0, Max 25.99.99 |
 
 **ForbiddenItlwm:** fork of laobamac AirportItlwm on Apple's native WCL stack; AX201 `0x51f08086` is in its `IOPCIMatch` [V Info.plist]. Last in order per upstream `docs/INSTALL.md`. BTLEAdvFixup must be the same release's Tahoe build (patterns are per macOS build). Optional later: `-itlwmnowpa3` (WPA3 off), `-btleadvlocalkeys -btleadvirklist` (Instant Hotspot). Rollback to Wi-Fi-only: disable BTLEAdvFixup, remove `-btleadv`, re-enable IntelBTPatcher. Links system `IOSkywalkFamily` — do **not** inject legacy IOSkywalk/IO80211FamilyLegacy or apply OCLP wireless patches. Never load with `itlwm` or `AirportItlwm`.
 
@@ -66,7 +67,7 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - `-btlfxboardid` (BlueToolFixup, macOS 14+) not set; try it if Bluetooth stays off with MacBookPro16,2.
 
 ## Open
-- [ ] IntelHybridCores 0.5.2: speed under load, freezes over days. Rollback: swap `Enabled` of #12/#13.
+- [ ] IntelHybridCores 0.5.2: speed under load, freezes over days. Rollback: swap `Enabled` of #13/#14.
 - [ ] Boot test: load order, AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), WhateverXe + pkg.
 - [ ] NVMeFix with Micron 2400.
 - [ ] Audio: `ioreg` `SimpleHDAALCProvider`=AppleALC id, `SimpleHDAState`; speakers/headphones on layout 41.
