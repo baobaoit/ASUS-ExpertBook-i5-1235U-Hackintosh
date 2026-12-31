@@ -1,6 +1,6 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-29 · Status: 27 bundles / 31 `Kernel > Add` entries (29 enabled), ocvalidate clean; IntelHybridCores 0.5.2 not booted yet
+Updated: 2026-12-31 · Status: 27 bundles / 31 `Kernel > Add` entries (29 enabled), ocvalidate clean; IntelHybridCores 0.5.2 boots from USB
 
 ## Now
 - 4 of the 31 entries are nested plugins; IntelBTPatcher + CpuTopologyRebuild disabled; `ForbiddenItlwm.kext` is **last** [V 2026-12-29 config.plist + ocvalidate]
@@ -11,7 +11,7 @@ Updated: 2026-12-29 · Status: 27 bundles / 31 `Kernel > Add` entries (29 enable
 - AMFI kept on via `AMFIAnchor` 0.1.2 + codeless `AMFIAnchorInjector` — the method WhateverXe 0.9.0 / Graphics 0.4.6 READMEs require [R READMEs 2026-12-20]
 - Audio: `AppleALC` (layout 41) + `SimpleHDA` 1.0.3 (laobamac), in cooperation mode (AppleALC patches, SimpleHDA restores the AppleHDA stack removed in Tahoe). Needs `DisableLinkeditJettison=true` ✓ [R README]. Optional `SimpleHDA-HAL-1.0.3.pkg` inside macOS for AppleHDA controls; fallback `-shdavd` (generic backend)
 - Bluetooth: `IntelBluetoothFirmware` 2.4.0 + `BlueToolFixup` + `BTLEAdvFixup` 0.9.15 Tahoe + `-btleadv`; IntelBTPatcher disabled (same hook → Lilu panic); NVRAM `bluetoothExternalDongleFailed=00`, `bluetoothInternalControllerInfo=00×14` (BrcmPatchRAM README: required for Intel BT) [R upstream INSTALL.md]; `BTLEAdvHookRouted=1` [V 2026-12-26 ioreg]
-- CPU: `IntelHybridCores` 0.5.2, no boot-args (kill switch `-hcoff`); **never enable `CpuTopologyRebuild` with it** (`state 6`, scheduling off) [R README]. 0.5.1 took 97 % longer than CpuTopologyRebuild in a foreground test under load [V 2026-12-23, branch `004-intel-hybrid-cores`]
+- CPU: `IntelHybridCores` 0.5.2, no boot-args (off: `-hcoff`); selftest `ok`, `state 1`, 2P+8E [V 2026-12-31 USB boot, sysctl]; **never enable `CpuTopologyRebuild` with it** (`state 6`, scheduling off) [R README]. 0.5.1: +97 % time under load [V 2026-12-23, branch `004-intel-hybrid-cores`]
 - `RestrictEvents` 1.1.6 + `revcpu=1` for the CPU name in About This Mac [R README]. Also needs ProcessorType `0x0F01` (was `0x0605` → still "Unknown") [V 2026-12-20 USB boot] → [troubleshooting](troubleshooting.md)
 - Wi-Fi: `ForbiddenItlwm` 0.8.0-alpha.2 Tahoe (retropineaple), native Wi-Fi + AirDrop via BTLEAdvFixup, no HeliPort; WPA3 on by default [R release notes]. Wi-Fi works from USB boot, Bluetooth OK [V 2026-12-24 user test]; on USB and internal EFI. AirDrop only on listed 26.7.x builds; other Tahoe builds (26.6) run as plain Wi-Fi.
 - **Before every macOS update:** disable Skalea; boot once without `-btleadv` (and its flags), else an incremental update can fail; if it still fails, also disable BlueToolFixup + BTLEAdvFixup [R INSTALL.md]
@@ -66,12 +66,12 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - `-btlfxboardid` (BlueToolFixup, macOS 14+) not set; try it if Bluetooth stays off with MacBookPro16,2.
 
 ## Open
-- [ ] IntelHybridCores 0.5.2 USB boot: `sysctl debug.hc_selftest debug.hc_stat` → `ok`, `state 1`; speed, freezes. Rollback: swap `Enabled` of #12/#13.
+- [ ] IntelHybridCores 0.5.2: speed under load, freezes over days. Rollback: swap `Enabled` of #12/#13.
 - [ ] Boot test: load order, AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), WhateverXe + pkg.
 - [ ] NVMeFix with Micron 2400.
 - [ ] Audio: `ioreg` `SimpleHDAALCProvider`=AppleALC id, `SimpleHDAState`; speakers/headphones on layout 41.
 - [ ] alpha.2 + BTLEAdvFixup 0.9.15: AirDrop on 26.7.x (deferred) (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
-- 2026-12-29 — IntelHybridCores 0.5.2 replaces CpuTopologyRebuild (zip sha256 `16f5f58c…f05f` matches upstream). Repo only.
+- 2026-12-29 — IntelHybridCores 0.5.2 replaces CpuTopologyRebuild (zip sha256 `16f5f58c…f05f` matches upstream). USB boot OK 2026-12-31.
 - 2026-12-24 — ForbiddenItlwm 0.8.0-alpha.2 + BTLEAdvFixup 0.9.15 (Tahoe, sha256 match); config: comments only. On USB and internal EFI ([opencore-efi](opencore-efi.md)). USB backup `OC-backups\kexts-usb-2026-12-24-pre-alpha2\`.

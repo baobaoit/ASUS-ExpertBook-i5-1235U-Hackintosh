@@ -11,7 +11,7 @@ ASUS ExpertBook B1402CBA (i5-1235U Alder Lake-U). Goal: OpenCore EFI for macOS T
 - Budgets: topic <=150 lines/8 KB, `## Now` <=25 lines; split when over. Run `python scripts/kb_lint.py`.
 - Tags: `[V date how]` verified here, `[R source]` reported, `[?]` unknown.
 - Never write secrets: SMBIOS serial/MLB/ROM/UUID, recovery keys, passwords, machine serials.
-- Never write to the internal SSD EFI from macOS (its FAT driver corrupts it); Windows only.
+- On macOS never write to, or mount writable, any EFI partition (internal SSD or USB): FAT corruption. `readOnly` mount only; the user copies, or use Windows.
 - Never use as reference: `baobaoit` repo, `USB.OC.EFI-BACKUP`.
 
 ## Index

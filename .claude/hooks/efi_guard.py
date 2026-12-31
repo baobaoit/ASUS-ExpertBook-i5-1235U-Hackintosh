@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook: keep macOS from writing to the internal SSD EFI.
+"""Claude Code PreToolUse hook: keep Claude from writing to any EFI partition on macOS.
 
-The macOS FAT driver corrupts that partition (knowledge/opencore-efi.md).
+Covers the internal SSD and USB sticks. The macOS FAT driver corrupted the internal
+one (knowledge/opencore-efi.md); the USB is banned too (user, 2026-12-31).
 Exit 0 = allow, exit 2 = block (stderr goes to Claude). Does nothing off macOS.
 A guard against likely mistakes, not a sandbox.
 """
@@ -12,7 +13,8 @@ import subprocess
 import sys
 
 DEFAULT_ID = "disk0s1"
-DEFAULT_MOUNT = "/Volumes/SYSTEM"
+VOLUME_NAMES = {"system", "opencore"}  # internal, USB: guarded whatever the partition type
+DEFAULT_MOUNTS = {"/Volumes/SYSTEM", "/Volumes/OPENCORE", "/Volumes/EFI"}
 MOUNT_VERBS = {"mount", "mountdisk"}
 SAFE_VERBS = {"list", "info", "information", "unmount", "umount", "unmountdisk",
               "verifyvolume", "verifydisk", "activity", "listfilesystems", "eject"}
@@ -27,15 +29,16 @@ def _plist(*args):
     return plistlib.loads(out.stdout)
 
 
-def internal_efi():
-    """(names, mount points, whole disks) of the internal EFI partition(s)."""
-    names, mounts, disks = {DEFAULT_ID, "system"}, {DEFAULT_MOUNT}, {"disk0"}
+def efi_partitions():
+    """(names, mount points, whole disks) of every EFI partition, internal and USB."""
+    names, mounts, disks = {DEFAULT_ID} | VOLUME_NAMES, set(DEFAULT_MOUNTS), {"disk0"}
     try:
         found = [(d["DeviceIdentifier"], p["DeviceIdentifier"])
-                 for d in _plist("list", "-plist", "internal")["AllDisksAndPartitions"]
-                 for p in d.get("Partitions", []) if p.get("Content") == "EFI"]
+                 for d in _plist("list", "-plist", "physical")["AllDisksAndPartitions"]
+                 for p in d.get("Partitions", [])
+                 if p.get("Content") == "EFI" or p.get("VolumeName", "").lower() in VOLUME_NAMES]
         if found:  # disk numbers shift when booted from USB
-            names, disks = {"system"}, set()
+            names, disks = set(VOLUME_NAMES), set()
         for disk, part in found:
             info = _plist("info", "-plist", part)
             disks.add(disk.lower())
@@ -73,22 +76,22 @@ def check(command, names, mounts, disks):
             verb = args[0] if args else "list"
             if verb in MOUNT_VERBS:
                 if (hit_part or hit_disk or unknown) and "readonly" not in args:
-                    return "this mounts the internal EFI as writable (or the target is a variable)"
+                    return "this mounts an EFI partition as writable (or the target is a variable)"
             elif verb not in SAFE_VERBS and (hit_part or hit_disk or unknown):
-                return f"diskutil {verb} can change the internal EFI"
+                return f"diskutil {verb} can change an EFI partition or its disk"
             continue
         if any(re.fullmatch(r"mount(_msdos)?", b) for b in base) and hit_part:
             if not re.search(r"\s-o\s*\S*\b(rdonly|ro)\b|\s-r\b", segment):
-                return "this mounts the internal EFI as writable"
+                return "this mounts an EFI partition as writable"
             continue
         if any(b.startswith("newfs") for b in base) and (hit_part or hit_disk):
-            return "this formats the internal EFI"
+            return "this formats an EFI partition or its disk"
         if any(b.startswith("fsck") for b in base) and hit_part and "-n" not in low:
-            return "fsck without -n can change the internal EFI"
+            return "fsck without -n can change an EFI partition"
         if any(re.match(r"of=/dev/r?disk", w) for w in low):
             out = next(w for w in low if w.startswith("of="))
             if re.sub(r"^of=/dev/r?", "", out) in names | disks:
-                return "dd writes to the internal EFI"
+                return "dd writes to an EFI partition or its disk"
 
         inside = [m for m in mounts
                   if re.search(re.escape(m) + r"(?=/|\s|$)", segment, re.I)]
@@ -112,16 +115,16 @@ def main():
         return 0
     data = json.load(sys.stdin)
     tool_input = data.get("tool_input", {})
-    names, mounts, disks = internal_efi()
+    names, mounts, disks = efi_partitions()
     path = tool_input.get("file_path") or tool_input.get("notebook_path")
     if path:
         inside = any((path.lower() + "/").startswith(m.lower() + "/") for m in mounts)
-        reason = "this edits a file on the internal EFI" if inside else None
+        reason = "this edits a file on an EFI partition" if inside else None
     else:
         reason = check(tool_input.get("command", ""), names, mounts, disks)
     if reason:
-        print(f"Blocked by efi_guard: {reason}. Never write to the internal SSD EFI from "
-              "macOS; its FAT driver corrupts it. Modify it from Windows. To look inside: "
+        print(f"Blocked by efi_guard: {reason}. Never write to an EFI partition "
+              "(internal SSD or USB) from macOS: the user copies, or use Windows. To look inside: "
               "sudo diskutil mount readOnly <literal disk id>.", file=sys.stderr)
         return 2
     return 0
