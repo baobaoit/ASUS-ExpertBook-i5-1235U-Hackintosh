@@ -6,6 +6,7 @@ Updated: 2026-12-31 · Status: 0.2.1-2 runs from USB (Metal 4); long-run stabili
 - **XeGfx 0.2.1-2** replaces WhateverXe (WEX) on the USB boot; the internal EFI stays on WEX as the way back [user 2026-12-31]
 - First boot: `debug.xegfx_stage` 7, Metal 4, start confirmed by its guard, 0 failed frames, no GPU hang; key accepted (`InstallStatus` 1, `AnchorCount` 2) [V 2026-12-31 sysctl, ioreg, guard log]
 - User finds it a little slower than WEX. At 8 min up: 41 slow page pins at startup (worst reloc 330 ms), none new in 40 s; GPU at 300 of 1200 MHz on light load; `debug.xegfx_spin` max 42 ms, long 4 [V 2026-12-31 sysctl]
+- Hardware decode reported for HEVC, VP9, AV1, **not H.264** [V 2026-12-31 `VTIsHardwareDecodeSupported`; no playback test]
 - Loaded with it: IntelHybridCores 0.5.2 and Skalea (user's choice). Never with WEX or CpuTopologyRebuild (panics, XeGfx issue #7) [R]
 - Driver lives in macOS, shared by both boots: 4 kexts in `/Library/Extensions` (match only the fake ID `ffff`), Metal plugin in `/Library/GPUBundles`. Config values → [config-plist](config-plist.md)
 - Local only, never in git: `XeGfxLocalAnchor.kext` (own public key, `.git/info/exclude`) and the XeGfx `config.plist`. The committed config is still WEX.
@@ -27,6 +28,7 @@ Updated: 2026-12-31 · Status: 0.2.1-2 runs from USB (Metal 4); long-run stabili
 - Internal EFI moves to XeGfx only after days of stability, from Windows, with a tested WEX USB as the way back.
 
 ## Open
+- [ ] Play an H.264 video: CPU load? HDMI out: not working on a Vivobook with XeGfx 0.3.0 [R jigyanshu-codes README].
 - [ ] Freezes over days; does `debug.xegfx_spin` `long` rise above 4?
 - [ ] Still slow after the shader caches fill? Try a higher `debug.xegfx_freq_min` (resets on restart).
 - [ ] Issue #23: result of the 2-3 day test on 0.2.1-2.

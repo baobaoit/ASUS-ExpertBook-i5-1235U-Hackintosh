@@ -6,7 +6,7 @@ Updated: 2026-12-31 · Status: OpenCore 1.0.8 RELEASE, ocvalidate clean; current
 - OpenCore **1.0.8 RELEASE** binaries (converted from DEBUG 2026-12-19, SHA256 parity with the release package) [V]
 - `ocvalidate` 1.0.8 RELEASE → exit 0 on the local real-SMBIOS config [V 2026-12-26]
 - Last boot 2026-12-31 from USB with the local XeGfx config ([xegfx](xegfx.md)) [V sysctl]. USB files not re-hashed since Skalea was added. Its `OPENCORE` partition type is `EFI` [V 2026-12-26 diskutil], so Windows may not give it a drive letter [?].
-- Internal EFI (`disk0s1`) `EFI/OC` = repo EFI before Skalea (ForbiddenItlwm alpha.2) + real SMBIOS + `Target=3`; `chkdsk` clean, hashes match after remount, ocvalidate exit 0 [V 2026-12-24]. Not boot-tested from internal yet.
+- Internal EFI (`disk0s1`) `EFI/OC` = repo EFI before Skalea (ForbiddenItlwm alpha.2) + real SMBIOS + `Target=3`; `chkdsk` clean, hashes match after remount, ocvalidate exit 0 [V 2026-12-24]. Boots without the USB [R user 2026-12-31; whether since XeGfx was installed, and Windows: [?]]. USB boot stays in use only to test other configs.
 - **Agents never write to an EFI partition from macOS, internal or USB** (USB: user rule 2026-12-31): the FAT driver corrupted the internal one [V 2026-12-23 user, macOS logs]. Even a normal mount writes metadata; to look: `sudo diskutil mount readOnly <id>`. Windows → Details. Hook `.claude/hooks/efi_guard.py` blocks likely writes by Claude Code [V 2026-12-31 macOS].
 - File logging ON (RELEASE): `Target=65` (file only) — logs land on the booted EFI partition as `opencore-*.txt` / `panic-*.txt` [V config]
 - Committed `config.plist` has placeholder SMBIOS; real values only in the local copy (skip-worktree) [V]
@@ -47,12 +47,13 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 
 ## Decisions
 - RELEASE over DEBUG (2026-12-19): DEBUG served for the first boot logs; RELEASE + file logging is enough for now.
-- `PickerMode=Builtin`, no OpenCanopy while debugging.
+- `PickerMode=Builtin` for good, no OpenCanopy: no benefit seen (user, 2026-12-31).
+- No Time Machine, SSD space (user, 2026-12-31).
 
 **Copy to USB from Windows:** `core.autocrlf=true` makes working-copy plists CRLF (the USB has LF). Never copy `EFI/` straight over: stage with `git -c core.autocrlf=false archive HEAD EFI` (plain `git archive` still converts) + the local config.plist converted CRLF→LF, check by hash against the USB, copy only what differs [V 2026-12-21].
 
 ## Open
-- [ ] Boot-test macOS and Windows from the internal EFI (USB kept as fallback).
+- [ ] Boot the internal EFI (WhateverXe) once with XeGfx installed: it is the way back.
 
 ## Log
 - 2026-12-24 — Internal EFI updated from Windows to ForbiddenItlwm alpha.2: 4 files (3 kext files + config.plist comments); `Boot/`, `Microsoft/` unchanged by hash (live BCD not compared). Backup `C:\Users\ExpertBook\OC-backups\EFI-internal-2026-12-24-pre-alpha2\` (raw image, files, BCD export; real SMBIOS, never commit).
@@ -61,6 +62,4 @@ Alternative (used 2026-12-20): apply the same edit script to `git show HEAD:EFI/
 - 2026-12-22 — Internal EFI: first FAT damage (`USBToolBox.kext`), repaired with `diskutil` and synced from USB, both from macOS; did not hold. Backups in `~/OC-backups/`: `EFI-internal-2026-12-22-pre-chargelimit/`, `disk0s1-pre-repair.img` (real SMBIOS, never commit).
 - 2026-12-22 — ChargeLimit.kext renamed to BBAsusChargeLimit.kext in the repo and USB EFI (2 config entries; USB backup `~/OC-backups/EFI-usb-2026-12-22-pre-rename/`, real SMBIOS, never commit); parity unchanged, ocvalidate exit 0 on local + committed copy.
 - 2026-12-22 — SSDT-CHGLIMIT + ChargeLimit.kext added to the repo EFI; parity 29 Add (28 enabled) / 25 bundles / 10 ACPI (9 enabled); ocvalidate exit 0 on local + committed copy. USB `D:\EFI` updated the same day: all 91 files match staging by hash, SMBIOS unchanged, ocvalidate exit 0; macOS files in `D:\charge-limit`. USB backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-22-pre-chargelimit\` (88 files; real SMBIOS, never commit). Booted the same day.
-- 2026-12-21 — Booted USB with USBToolBox + UTBMap: macOS up, map active ([usb-mapping](usb-mapping.md)). `opencore-2026-12-21-125643.txt` held only the boot.efi part (no OC lines, no errors).
 - 2026-12-21 — USB `D:\EFI` (OPENCORE, from Windows) updated: +USBToolBox.kext, +UTBMap.kext, config.plist (SSDT-USB-Reset off). All 88 files match the staging copy by hash, 24 kexts, SMBIOS hash unchanged, ocvalidate 1.0.8 exit 0 on the USB. `OC/Resources/` kept. Backup `C:\Users\ExpertBook\OC-backups\EFI-usb-2026-12-21-pre-usbtoolbox\` (real SMBIOS, never commit). Not booted yet.
-- 2026-12-20 — USBToolBox + UTBMap added, SSDT-USB-Reset disabled; parity 28 Add (27 enabled) / 24 bundles / 9 ACPI (8 enabled); ocvalidate exit 0 on local + committed copy. Internal EFI not updated yet.

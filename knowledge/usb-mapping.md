@@ -1,6 +1,6 @@
 # USB mapping — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-21 · Status: map active in macOS from USB EFI; USB-C ports untested
+Updated: 2026-12-31 · Status: map active in macOS from USB EFI; USB-C ports untested
 
 ## Now
 - All 4 external ports are on XHCI `8086:51ED` `PCI(1400)`; TXHC `PCI(0D00)` had no external device in any test [V 2026-12-15 `Get-PnpDevice` LocationPaths]
@@ -40,7 +40,6 @@ Dropped: all unused ports. HS02 (fingerprint) stayed in the build (toggle failed
 - `XhciPortLimit=false`: stopgap on 11.3+, OpenCore docs say avoid.
 
 ## Open
-- [ ] Boot from internal EFI (map synced 2026-12-21 → [opencore-efi](opencore-efi.md)): `kextstat | grep USBToolBox`, ports work.
 - [ ] Prove USB-C SS lanes (SS02/SS03/TXHC) — USB 3 device via USB-C, both orientations, in USBToolBox Discover.
 - [ ] Finish macOS check: both USB-C ports (USB 2 + SS lanes) and HS01 with a USB 2 device. Sleep/wake fails for a firmware reason, not USB → [troubleshooting](troubleshooting.md). Rest verified 2026-12-21.
 

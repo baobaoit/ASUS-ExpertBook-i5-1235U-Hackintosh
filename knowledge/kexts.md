@@ -68,9 +68,7 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 
 ## Open
 - [ ] IntelHybridCores 0.5.2: speed under load, freezes over days. Rollback: swap `Enabled` of #13/#14.
-- [ ] Boot test: load order, AMFIAnchor (`ioreg -r -c AMFIAnchor -l` → `InstallStatus=1`), WhateverXe + pkg.
-- [ ] NVMeFix with Micron 2400.
-- [ ] Audio: `ioreg` `SimpleHDAALCProvider`=AppleALC id, `SimpleHDAState`; speakers/headphones on layout 41.
+- [ ] Audio: listen to speakers and headphones (driver up: `SimpleHDAState=audio-engine-published` [V 2026-12-31 ioreg]).
 - [ ] alpha.2 + BTLEAdvFixup 0.9.15: AirDrop on 26.7.x (deferred) (`ITLAWDLCoexChannel` 149/44).
 
 ## Log

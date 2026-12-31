@@ -1,6 +1,6 @@
 # ACPI SSDTs — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-22 · Status: 10 SSDTs (9 enabled) + 2 renames in config; SSDT-CHGLIMIT works from USB boot (`GETL` read)
+Updated: 2026-12-31 · Status: 10 SSDTs (9 enabled) + 2 renames in config; SSDT-CHGLIMIT works from USB boot (`GETL` read)
 
 ## Now
 - In `EFI/OC/ACPI/`, enabled: `SSDT-PNLF`, `SSDT-EC`, `SSDT-USBX`, `SSDT-RTCAWAC`, `SSDT-XOSI`, `SSDT-SBUS-MCHC`, `SSDT-PLUG-ALT`, `SSDT-ALS0`, `SSDT-CHGLIMIT`. `SSDT-USB-Reset` **disabled** (file kept) = fallback for USBToolBox, which removes RHUB itself [R README "Replaces SSDT-RHUB"] [V 2026-12-22 config.plist] → [usb-mapping](usb-mapping.md)
@@ -11,6 +11,7 @@ Updated: 2026-12-22 · Status: 10 SSDTs (9 enabled) + 2 renames in config; SSDT-
 - Real EC at `\_SB.PC00.LPCB.EC0`; `H_EC` disabled (`_STA`=0) [V]
 - iGPU `\_SB.PC00.GFX0` (00:02.0), children (DD1F…) in firmware SSDT4 `IgfxSsdt` [V]
 - Audio `\_SB.PC00.HDAS` (00:1F.3) [V]
+- Effects seen in macOS: `PNLF` backlight, `EC`, `USBX` 2100 mA port limits, RTC, `ALS0`, `plugin-type=1` + X86PlatformPlugin (`xcpm.mode` 1) [V 2026-12-31 ioreg, sysctl]
 
 ## Details
 How it works: `ACPI→Add` injects SSDTs (most gate on `_OSI("Darwin")`); `ACPI→Patch` renames firmware objects so an SSDT can replace them. In-memory only; each entry can be disabled for debugging. Purposes are generic OpenCore/Dortania rationale [R].
@@ -36,7 +37,6 @@ Firmware facts: DSDT 712,040 bytes, OEM `_ASUS_`/`Notebook`; 30 tables dumped. `
 - OpCore Simplify picks the same 9 SSDTTime SSDT purposes for this hardware; its BATP check needs an `EmbeddedControl` region, so it too would skip ECEnabler [R its source 2026-12-20].
 
 ## Open
-- [ ] Test each SSDT's effect in macOS (brightness, EC, USB, clock, CPU PM).
 - [ ] If symptoms: TXHC.RHUB not reset, battery SSDT-BATC fixes, S0ix sleep SSDTs.
 
 ## Log

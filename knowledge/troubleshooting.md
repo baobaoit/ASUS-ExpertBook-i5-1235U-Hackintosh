@@ -1,10 +1,9 @@
 # Troubleshooting — symptom → cause → fix
 
-Updated: 2026-12-21 · Status: 8 records (3 fixed, 1 not an EFI issue, 1 firmware limit)
+Updated: 2026-12-31 · Status: 9 records, 1 open (slow shutdown)
 
 ## Now
-- Last real boot: 2026-12-19, DEBUG build, earlier config → **macOS Base System** reached, no panic [V boot logs `092231`, `092955`]
-- Open issues: none. Sleep is disabled on purpose (no working S3) → [sleep-s0ix](sleep-s0ix.md)
+- Open issues: slow shutdown (below). Sleep is disabled on purpose (no working S3) → [sleep-s0ix](sleep-s0ix.md)
 - Format: `symptom → cause → fix · status · date`. Link from the affected topic; don't copy.
 
 ## Details
@@ -18,6 +17,8 @@ Updated: 2026-12-21 · Status: 8 records (3 fixed, 1 not an EFI issue, 1 firmwar
 - **`opencore-*.txt` has only `AAPL:` (boot.efi) lines** → RELEASE logs WARN/ERROR only; no OC lines means no OC warnings · normal · 2026-12-20
 
 - **Apple menu → Sleep, key to wake → laptop reboots** → macOS uses S3 because DSDT has an unconditional `_S3_` (SLP_TYP 5), but the firmware is Modern Standby only (FADT `LOW_POWER_S0_IDLE_CAPABLE=1`, Windows `powercfg /a` has no S3, [hardware](hardware.md)) and has no S3 resume path → cold boot on wake. Evidence [V 2026-12-21 USB boot]: `pmset -g log` `Failure during sleep: 0x1F : EFI/Bootrom Failure after last point of entry to sleep`, `Sleep Wake Failure…diag` "Sleep Wake failure in EFI"; sleep 20:07:58 → boot 20:09:00. Not USB-map related. Fix: sleep disabled with `pmset` (S0ix rejected: GPU wake risk) → [sleep-s0ix](sleep-s0ix.md) · **firmware limit; workaround**  · 2026-12-21
+
+- **Slow shutdown: `shutdown_stall_*` report in `/Library/Logs/DiagnosticReports`** → cause unknown; 8 reports 2026-12-24 to 2026-12-31, the first ones before XeGfx, no panic reports, shutdown cause 5 (normal) [V 2026-12-31 file list, `pmset -g log`]. Reports are binary; do not run `spindump` on them with XeGfx loaded ([xegfx](xegfx.md)) · **open** · 2026-12-31
 
 Benign log noise (ignore): `OCPE: PeCoff has no SecDir`, `OCVAR: Locate emulated NVRAM protocol - Not Found`, `OCBP: Blessed file/folder is missing`, `OCAK: Patching invalid size`.
 

@@ -28,6 +28,8 @@ Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 **UEFI.** `ReleaseUsbOwnership=true`, `RequestBootVarRouting=true`, `EnableVectorAcceleration=true`, `ProvideConsoleGop=true`, `TextRenderer=BuiltinGraphics`, `Resolution=Max`. APFS `MinDate=0`, `MinVersion=0`, `EnableJumpstart=true`.
 
 ## Decisions
+- Keep `-v`: shows where a boot gets stuck (user, 2026-12-31).
+- iServices (iCloud, iMessage) not used (user, 2026-12-31).
 - `DisableIoMapper`: audit proposed `false` (VT-d off); user kept `true` as a Wi-Fi safety net (2026-12-20). Try `false` once Wi-Fi works.
 - Don't retry: `laobamac thread_invoke` kernel patch — AMD TSC-desync patch (AMD_Vanilla PR #215), no Intel need; removed 2026-12-19.
 - `CpuTscSync` not added: invariant TSC, no symptom. Add only if a panic shows "Non-monotonic time" or wake panics (user, 2026-12-19).
