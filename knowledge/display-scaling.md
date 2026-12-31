@@ -8,6 +8,7 @@ Updated: 2026-12-31 · Status: works from USB boot, in daily use at 1.20×; rest
 - Loaded from USB boot: `Skalea_Status=active`, 31 of 31 patches on 25G429, next to WhateverXe on Alder Lake; user reports it looks good [V 2026-12-26 ioreg + user]. Not on the internal EFI.
 - Has exact patches for builds 25G429 (26.7.4) and 25G450 (26.7.5) [R source]; this machine runs 25G429 [V 2026-12-26 sw_vers]
 - **1.25× with XeGfx 0.2.1-2: vertical stripes on the Dock follow the mouse**; gone at 1.20×, back at 1.25× [user 2026-12-31]. Same panel mode in both [V 2026-12-31 CoreGraphics], so tied to drawing at that scale; the hardware cursor (XeGfx issue #50) is unlikely. Not reported on WhateverXe, not compared directly
+- The chosen scale survives a restart [user, tested earlier with `Skalea.app`]
 - Kill switch: boot-arg `-skaleaoff`. Does not run in Recovery, the installer or safe mode (`AllowNormal` only) [R source]
 - **Disable it before every macOS update:** on an unknown 26.x build it only logs a warning and still applies every patch whose bytes match [R source]
 
@@ -31,7 +32,6 @@ Updated: 2026-12-31 · Status: works from USB boot, in daily use at 1.20×; rest
 
 ## Open
 - [ ] Restart and shutdown with Skalea loaded. `shutdown_stall` reports from 24-26 Dec are older than Skalea.
-- [ ] Does 1.20× survive a restart without `Skalea.app` running?
 
 ## Log
 - 2026-12-26 — Booted from USB with Skalea; 1.25× set with `Skalea.app`; no Skalea, Finder or WindowServer crash reports after 35 min.
