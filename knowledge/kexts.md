@@ -67,7 +67,7 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - `-btlfxboardid` (BlueToolFixup, macOS 14+) not set; try it if Bluetooth stays off with MacBookPro16,2.
 
 ## Open
-- [ ] USB boot test of the 2027-01-01 updates: audio, Bluetooth (`BTLEAdvHookRouted=1`), battery, Skalea. Rollback: these 8 bundles from git `9adada8`.
+- [ ] 2027-01-01 updates: test audio, Bluetooth, battery. Booted from USB, `BTLEAdvHookRouted=1` [V ioreg]. Rollback: 8 bundles from git `9adada8`.
 - [ ] IntelHybridCores 0.5.2: speed under load, freezes over days. Rollback: swap `Enabled` of #13/#14.
 - [ ] Audio: listen to speakers and headphones (driver up: `SimpleHDAState=audio-engine-published` [V 2026-12-31 ioreg]).
 - [ ] alpha.2 + BTLEAdvFixup 0.9.15: AirDrop on 26.7.x (deferred) (`ITLAWDLCoexChannel` 149/44).
