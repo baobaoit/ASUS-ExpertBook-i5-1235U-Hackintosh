@@ -1,6 +1,6 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2027-01-01 · Status: 28 bundles / 32 `Kernel > Add` entries (29 enabled), ocvalidate clean; 2027-01 updates **not booted**
+Updated: 2027-01-01 · Status: 28 bundles / 32 `Kernel > Add` entries (29 enabled), ocvalidate clean; 2027-01 updates boot from USB
 
 ## Now
 - 4 of 32 entries are nested; IntelBTPatcher, CpuTopologyRebuild, WhateverXe off; `ForbiddenItlwm.kext` is **last** [V 2026-12-31 ocvalidate]
