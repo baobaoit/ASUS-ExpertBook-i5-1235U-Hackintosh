@@ -1,10 +1,10 @@
 # Kexts — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-31 · Status: 28 bundles / 32 `Kernel > Add` entries (29 enabled), ocvalidate clean; IntelHybridCores 0.5.2 boots from USB
+Updated: 2027-01-01 · Status: 28 bundles / 32 `Kernel > Add` entries (29 enabled), ocvalidate clean; 2027-01 updates boot from USB
 
 ## Now
 - 4 of 32 entries are nested; IntelBTPatcher, CpuTopologyRebuild, WhateverXe off; `ForbiddenItlwm.kext` is **last** [V 2026-12-31 ocvalidate]
-- Display scaling: `Skalea` 1.0.43 → [display-scaling](display-scaling.md)
+- Display scaling: `Skalea` 1.0.50 → [display-scaling](display-scaling.md)
 - USB: `USBToolBox` 1.2.0 (works on 26.x [V 2026-12-21]) + codeless `UTBMap`; SSDT-USB-Reset off = fallback → [usb-mapping](usb-mapping.md)
 - All from upstream, except our own `BBAsusChargeLimit` 1.0.0 → [battery-charge-limit](battery-charge-limit.md); never load it with AsusSMC
 - Graphics: local config = [XeGfx](xegfx.md) (in macOS, not the EFI). Rollback `WhateverXe` 0.9.0 + `WhateverXe-Graphics-0.4.6.pkg`; never two of these or WhateverGreen
@@ -22,16 +22,16 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 
 | # | Bundle | Ver | Note |
 |---:|---|---|---|
-| 1 | Lilu | 1.7.2 | |
+| 1 | Lilu | 1.7.3 | |
 | 2 | AMFIAnchor | 0.1.2 | Min 20.0.0, Max 25.99.99 |
 | 3 | AMFIAnchorInjector | 1.0.0 | codeless; Min 20, Max 25.99.99 |
 | 4 | XeGfxLocalAnchor | 1.0.0 | codeless; **local only, not in git** |
-| 5–7 | VirtualSMC, SMCBatteryManager, SMCProcessor | 1.3.8 | |
+| 5–7 | VirtualSMC, SMCBatteryManager, SMCProcessor | 1.3.9 | |
 | 8 | WhateverXe | 0.9.0 | **off locally**; Min 20.0.0 |
-| 9 | AppleALC | 1.9.8 | layout-id 41 in DeviceProperties |
+| 9 | AppleALC | 1.9.9 | layout-id 41 in DeviceProperties |
 | 10 | SimpleHDA | 1.0.3 | Min 25.0.0 |
 | 11 | BrightnessKeys | 1.0.3 | needs SSDT-PNLF |
-| 12 | NVMeFix | 1.1.3 | Min 18.0.0 |
+| 12 | NVMeFix | 1.1.4 | Min 18.0.0 |
 | 13 | CpuTopologyRebuild | 2.0.2 | **Enabled=false** (rollback) |
 | 14 | IntelHybridCores | 0.5.2 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99 |
 | 15 | RestrictEvents | 1.1.6 | `revcpu=1` (CPU name only) |
@@ -47,9 +47,9 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 | 26 | BBAsusChargeLimit | 1.0.0 | `Arch=x86_64`; Min 25.0.0, Max 25.99.99; needs SSDT-CHGLIMIT |
 | 27 | IntelBluetoothFirmware | 2.4.0 | |
 | 28 | IntelBTPatcher | 2.4.0 | **Enabled=false** (rollback only) |
-| 29 | BlueToolFixup | 2.7.2 | Min 21.0.0 (upstream tested 2.7.3) |
+| 29 | BlueToolFixup | 2.7.3 | Min 21.0.0 |
 | 30 | BTLEAdvFixup | 0.9.15 Tahoe | Min 25.0.0, Max 25.99.99; after BlueToolFixup |
-| 31 | Skalea | 1.0.43 | Min 25.0.0, Max 25.99.99 |
+| 31 | Skalea | 1.0.50 | Min 25.0.0, Max 25.99.99 |
 | 32 | ForbiddenItlwm | 0.8.0-alpha.2 | Min 25.0.0, Max 25.99.99 |
 
 **ForbiddenItlwm:** fork of laobamac AirportItlwm on Apple's native WCL stack; AX201 `0x51f08086` is in its `IOPCIMatch` [V Info.plist]. Last in order per upstream `docs/INSTALL.md`. BTLEAdvFixup must be the same release's Tahoe build (patterns are per macOS build). Optional later: `-itlwmnowpa3` (WPA3 off), `-btleadvlocalkeys -btleadvirklist` (Instant Hotspot). Rollback to Wi-Fi-only: disable BTLEAdvFixup, remove `-btleadv`, re-enable IntelBTPatcher. Links system `IOSkywalkFamily` — do **not** inject legacy IOSkywalk/IO80211FamilyLegacy or apply OCLP wireless patches. Never load with `itlwm` or `AirportItlwm`.
@@ -67,10 +67,12 @@ Load order (`Arch=Any` and Min/MaxKernel empty unless shown; exact values in `EF
 - `-btlfxboardid` (BlueToolFixup, macOS 14+) not set; try it if Bluetooth stays off with MacBookPro16,2.
 
 ## Open
+- [ ] 2027-01-01 updates: test audio, Bluetooth, battery. Booted from USB, `BTLEAdvHookRouted=1` [V ioreg]. Rollback: 8 bundles from git `9adada8`.
 - [ ] IntelHybridCores 0.5.2: speed under load, freezes over days. Rollback: swap `Enabled` of #13/#14.
 - [ ] Audio: listen to speakers and headphones (driver up: `SimpleHDAState=audio-engine-published` [V 2026-12-31 ioreg]).
 - [ ] alpha.2 + BTLEAdvFixup 0.9.15: AirDrop on 26.7.x (deferred) (`ITLAWDLCoexChannel` 149/44).
 
 ## Log
-- 2026-12-29 — IntelHybridCores 0.5.2 replaces CpuTopologyRebuild (zip sha256 `16f5f58c…f05f` matches upstream). USB boot OK 2026-12-31.
-- 2026-12-24 — ForbiddenItlwm 0.8.0-alpha.2 + BTLEAdvFixup 0.9.15 (Tahoe, sha256 match); config: comments only. On USB and internal EFI ([opencore-efi](opencore-efi.md)). USB backup `OC-backups\kexts-usb-2026-12-24-pre-alpha2\`.
+- 2027-01-01 — Lilu, VirtualSMC + 2 plugins, AppleALC, NVMeFix (memory corruption fix), BlueToolFixup, Skalea updated (sha256 match); config: comments only.
+- 2026-12-29 — IntelHybridCores 0.5.2 replaces CpuTopologyRebuild (sha256 match).
+- 2026-12-24 — ForbiddenItlwm 0.8.0-alpha.2 + BTLEAdvFixup 0.9.15 (Tahoe, sha256 match). USB backup `OC-backups\kexts-usb-2026-12-24-pre-alpha2\`.

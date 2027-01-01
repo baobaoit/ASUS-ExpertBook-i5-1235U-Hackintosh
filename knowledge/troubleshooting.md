@@ -1,9 +1,9 @@
 # Troubleshooting — symptom → cause → fix
 
-Updated: 2026-12-31 · Status: 8 records, none open
+Updated: 2027-01-01 · Status: 9 records, 1 being watched
 
 ## Now
-- Open issues: none. Sleep is disabled on purpose (no working S3) → [sleep-s0ix](sleep-s0ix.md)
+- Watching: Safari grid lines (workaround in use). Sleep is disabled on purpose (no working S3) → [sleep-s0ix](sleep-s0ix.md)
 - Format: `symptom → cause → fix · status · date`. Link from the affected topic; don't copy.
 
 ## Details
@@ -17,6 +17,7 @@ Updated: 2026-12-31 · Status: 8 records, none open
 - **`opencore-*.txt` has only `AAPL:` (boot.efi) lines** → RELEASE logs WARN/ERROR only; no OC lines means no OC warnings · normal · 2026-12-20
 
 - **Apple menu → Sleep, key to wake → laptop reboots** → macOS uses S3 because DSDT has an unconditional `_S3_` (SLP_TYP 5), but the firmware is Modern Standby only (FADT `LOW_POWER_S0_IDLE_CAPABLE=1`, Windows `powercfg /a` has no S3, [hardware](hardware.md)) and has no S3 resume path → cold boot on wake. Evidence [V 2026-12-21 USB boot]: `pmset -g log` `Failure during sleep: 0x1F : EFI/Bootrom Failure after last point of entry to sleep`, `Sleep Wake Failure…diag` "Sleep Wake failure in EFI"; sleep 20:07:58 → boot 20:09:00. Not USB-map related. Fix: sleep disabled with `pmset` (S0ix rejected: GPU wake risk) → [sleep-s0ix](sleep-s0ix.md) · **firmware limit; workaround**  · 2026-12-21
+- **Black grid lines in Safari, sometimes** → likely WebKit tile seams at Skalea 1.20× → use 1.125× ([display-scaling](display-scaling.md)) · **workaround, watching** · 2027-01-01
 
 Benign log noise (ignore): `OCPE: PeCoff has no SecDir`, `OCVAR: Locate emulated NVRAM protocol - Not Found`, `OCBP: Blessed file/folder is missing`, `OCAK: Patching invalid size`.
 

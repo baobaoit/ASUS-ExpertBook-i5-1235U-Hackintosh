@@ -10,7 +10,7 @@ Updated: 2026-12-31 · Status: 0.2.1-2 runs from USB (Metal 4); long-run stabili
 - Loaded with it: IntelHybridCores 0.5.2 and Skalea (user's choice). Never with WEX or CpuTopologyRebuild (panics, XeGfx issue #7) [R]
 - Driver lives in macOS, shared by both boots: 4 kexts in `/Library/Extensions` (match only the fake ID `ffff`), Metal plugin in `/Library/GPUBundles`. Config values → [config-plist](config-plist.md)
 - Local only, never in git: `XeGfxLocalAnchor.kext` (own public key, `.git/info/exclude`) and the XeGfx `config.plist`. The committed config is still WEX.
-- Skalea 1.25x draws stripes on the Dock with XeGfx; 1.20x is clean → [display-scaling](display-scaling.md)
+- Skalea 1.25x draws stripes on the Dock with XeGfx; now on 1.125x → [display-scaling](display-scaling.md)
 - **No `spindump`/`stackshot` with XeGfx loaded** (panics) [R INSTALL.md]
 
 ## Details

@@ -286,7 +286,7 @@
 				<key>BundlePath</key>
 				<string>Lilu.kext</string>
 				<key>Comment</key>
-				<string>Lilu 1.7.2 - kernel extension patcher (required by AppleALC/WhateverXe/AMFIAnchor/VirtualSMC)</string>
+				<string>Lilu 1.7.3 - kernel extension patcher (required by AppleALC/WhateverXe/AMFIAnchor/VirtualSMC)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -340,7 +340,7 @@
 				<key>BundlePath</key>
 				<string>VirtualSMC.kext</string>
 				<key>Comment</key>
-				<string>VirtualSMC 1.3.8 - SMC emulator</string>
+				<string>VirtualSMC 1.3.9 - SMC emulator</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -358,7 +358,7 @@
 				<key>BundlePath</key>
 				<string>SMCBatteryManager.kext</string>
 				<key>Comment</key>
-				<string>SMCBatteryManager 1.3.8 - battery status</string>
+				<string>SMCBatteryManager 1.3.9 - battery status</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -376,7 +376,7 @@
 				<key>BundlePath</key>
 				<string>SMCProcessor.kext</string>
 				<key>Comment</key>
-				<string>SMCProcessor 1.3.8 - CPU temperature sensors</string>
+				<string>SMCProcessor 1.3.9 - CPU temperature sensors</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -412,7 +412,7 @@
 				<key>BundlePath</key>
 				<string>AppleALC.kext</string>
 				<key>Comment</key>
-				<string>AppleALC 1.9.8 - ALC256 audio (layout-id 41 via DeviceProperties)</string>
+				<string>AppleALC 1.9.9 - ALC256 audio (layout-id 41 via DeviceProperties)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -466,7 +466,7 @@
 				<key>BundlePath</key>
 				<string>NVMeFix.kext</string>
 				<key>Comment</key>
-				<string>NVMeFix 1.1.3 - NVMe power management</string>
+				<string>NVMeFix 1.1.4 - NVMe power management</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -772,7 +772,7 @@
 				<key>BundlePath</key>
 				<string>BlueToolFixup.kext</string>
 				<key>Comment</key>
-				<string>BlueToolFixup 2.7.2 - Bluetooth stack fixes (Monterey+)</string>
+				<string>BlueToolFixup 2.7.3 - Bluetooth stack fixes (Monterey+)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -808,7 +808,7 @@
 				<key>BundlePath</key>
 				<string>Skalea.kext</string>
 				<key>Comment</key>
-				<string>Skalea 1.0.43 (release 1.0.43.1) - native fractional scaling, Tahoe only; kill switch -skaleaoff; disable before macOS updates</string>
+				<string>Skalea 1.0.50 - native fractional scaling, Tahoe only; kill switch -skaleaoff; disable before macOS updates</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
