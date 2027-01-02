@@ -1,9 +1,9 @@
 # Troubleshooting — symptom → cause → fix
 
-Updated: 2027-01-01 · Status: 9 records, 1 being watched
+Updated: 2027-01-02 · Status: 10 records, 2 being watched
 
 ## Now
-- Watching: Safari grid lines (workaround in use). Sleep is disabled on purpose (no working S3) → [sleep-s0ix](sleep-s0ix.md)
+- Watching: Safari grid lines (workaround in use); login wallpaper ACL after a wallpaper change. Sleep is disabled on purpose (no working S3) → [sleep-s0ix](sleep-s0ix.md)
 - Format: `symptom → cause → fix · status · date`. Link from the affected topic; don't copy.
 
 ## Details
@@ -18,6 +18,7 @@ Updated: 2027-01-01 · Status: 9 records, 1 being watched
 
 - **Apple menu → Sleep, key to wake → laptop reboots** → macOS uses S3 because DSDT has an unconditional `_S3_` (SLP_TYP 5), but the firmware is Modern Standby only (FADT `LOW_POWER_S0_IDLE_CAPABLE=1`, Windows `powercfg /a` has no S3, [hardware](hardware.md)) and has no S3 resume path → cold boot on wake. Evidence [V 2026-12-21 USB boot]: `pmset -g log` `Failure during sleep: 0x1F : EFI/Bootrom Failure after last point of entry to sleep`, `Sleep Wake Failure…diag` "Sleep Wake failure in EFI"; sleep 20:07:58 → boot 20:09:00. Not USB-map related. Fix: sleep disabled with `pmset` (S0ix rejected: GPU wake risk) → [sleep-s0ix](sleep-s0ix.md) · **firmware limit; workaround**  · 2026-12-21
 - **Black grid lines in Safari, sometimes** → likely WebKit tile seams at Skalea 1.20× → use 1.125× ([display-scaling](display-scaling.md)) · **workaround, watching** · 2027-01-01
+- **Login screen after boot shows Tahoe Day, later locks show the chosen wallpaper** → `SecurityAgent` (uid 92) can't open the exported `/var/db/Wallpapers/<user UUID>/Wallpaper.png`; PNG exists, but folder, user folder (`0700`) and PNG (`0600`) are all `root:wheel`, no ACL → falls back to the default [V 2027-01-02 unified log: same failure on every logged boot 2026-12-26 to the fix; FileVault off]. Not an EFI fault. Fix: `sudo chmod -R +a "user:_securityagent allow read,execute,readattr,readextattr,readsecurity,file_inherit,directory_inherit" /var/db/Wallpapers`; undo `sudo chmod -R -N /var/db/Wallpapers` · **fixed** [V 2027-01-02 reboot: user saw Pro Black, no load error in log] · 2027-01-02
 
 Benign log noise (ignore): `OCPE: PeCoff has no SecDir`, `OCVAR: Locate emulated NVRAM protocol - Not Found`, `OCBP: Blessed file/folder is missing`, `OCAK: Patching invalid size`.
 
@@ -27,8 +28,10 @@ Boot log `092955` (VT-d off) also showed `AppleIoMapper` patch `replace count - 
 - None yet.
 
 ## Open
+- Login wallpaper: does the ACL survive a new export (wallpaper change, then reboot)? If not, rerun the fix. [?]
 
 ## Log
+- 2027-01-02 — Login wallpaper root-caused from the unified log; ACL fix verified on reboot.
 - 2026-12-21 — Sleep→reboot root-caused: S3 advertised in DSDT, not implemented (S0ix-only firmware).
 - 2026-12-20 — Trackpad fix verified on USB boot.
 - 2026-12-20 — Trackpad record added from live macOS 26.7.4 kernel log + ioreg.
