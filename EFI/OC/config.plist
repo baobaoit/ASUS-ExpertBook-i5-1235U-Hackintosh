@@ -845,11 +845,11 @@
 		<dict>
 			<key>Cpuid1Data</key>
 			<data>
-			VQYKAAAAgAAAAAAAAAAAAA==
+			VQYKAAAAAAAAAAAAAAAAAA==
 			</data>
 			<key>Cpuid1Mask</key>
 			<data>
-			/////wAA/wAAAAAAAAAAAA==
+			/////wAAAAAAAAAAAAAAAA==
 			</data>
 			<key>DummyPowerManagement</key>
 			<false/>
@@ -1194,6 +1194,8 @@
 		<dict>
 			<key>AdviseFeatures</key>
 			<false/>
+			<key>DeviceColors</key>
+			<data></data>
 			<key>MLB</key>
 			<string>M0000000000000001</string>
 			<key>MaxBIOSVersion</key>
@@ -1271,6 +1273,8 @@
 			<integer>1</integer>
 			<key>PointerSpeedMul</key>
 			<integer>1</integer>
+			<key>SimpleTextInputEx</key>
+			<string>Disabled</string>
 		</dict>
 		<key>Audio</key>
 		<dict>

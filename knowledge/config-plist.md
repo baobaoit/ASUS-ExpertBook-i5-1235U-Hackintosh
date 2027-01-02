@@ -1,10 +1,10 @@
 # config.plist values — ASUS ExpertBook B1402CBA
 
-Updated: 2026-12-31 · Status: local config = [XeGfx](xegfx.md), boots from USB; committed config still WhateverXe
+Updated: 2027-01-02 · Status: committed config (WhateverXe) is for OpenCore 1.0.9, not booted yet; local config ([XeGfx](xegfx.md)) still has the 1.0.8 values and boots from USB
 
 ## Now
 Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
-- CPUID: `Cpuid1Data=55060a00000080000000000000000000`, `Cpuid1Mask=ffffffff0000ff000000000000000000` → EAX Comet Lake `0x000A0655` + EBX[23:16]=0x80 (HT-on fix, see Details)
+- CPUID (OpenCore 1.0.9): `Cpuid1Data=55060a00000000000000000000000000`, `Cpuid1Mask=ffffffff000000000000000000000000` → EAX Comet Lake `0x000A0655` only. **OpenCore 1.0.8 needs** `55060a00000080000000000000000000` / `ffffffff0000ff000000000000000000` (EBX[23:16]=0x80, see Details)
 - `ProvideCurrentCpuInfo=true`, `AppleXcpmCfgLock=true`, `DisableIoMapper=true`
 - Kernel > Patch: only `force HT enabled for Sequoia or later`
 - SMBIOS `MacBookPro16,2`, `UpdateSMBIOSMode=Create`, `CustomSMBIOSGuid=false`, `Generic > ProcessorType=3841` (`0x0F01`; auto gave `0x0605`, RestrictEvents needs `0x0F01` for 8+ cores, see [kexts](kexts.md))
@@ -15,7 +15,7 @@ Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 - Booter: `ProvideCustomSlide=true`, `EnableSafeModeSlide=true`, `SetupVirtualMap=true`, `DevirtualiseMmio=false`, `FixupAppleEfiImages=true`
 
 ## Details
-**Kernel / CPU.** EBX fix: CPUID.1 EBX[23:16] reads `0x40` with HT on; OpenCore 1.0.8 `ProvideCurrentCpuInfo` hard-codes cores_per_package=128 → threads/core = 64/128 = 0 → divide-by-zero in `cpu_thread_alloc` (hang after `EXITBS:START`). Fixed upstream in OpenCorePkg PR #661 (merged after 1.0.8). Workaround Reported in OpCore-Simplify #754 / dortania bugtracker #336. Force-HT patch is byte-identical to b00t0x `CpuTopologyRebuild/patches_ht.plist` (`_cpu_thread_alloc`, `MinKernel=24.0.0`, `Skip=1`) [V 2026-12-19]. Other Kernel quirks: `DisableLinkeditJettison=true`, `PanicNoKextDump=true`, `PowerTimeoutKernelPanic=true`, `DisableRtcChecksum=false`, `XhciPortLimit=false`, `SetApfsTrimTimeout=-1`, `DummyPowerManagement=false`.
+**Kernel / CPU.** CPUID.1 EBX[23:16] is `0x40` with HT on [V 2027-01-02 native CPUID from macOS]. 1.0.8 `ProvideCurrentCpuInfo` hard-codes cores_per_package=128 → threads/core = 64/128 = 0 → divide-by-zero (hang after `EXITBS:START`), so 1.0.8 needs the EBX mask. 1.0.9 uses the real value (OpenCorePkg #661): 64/64 = 1, L3 sharing 64 → 1 die; its `V1_5` pattern matches the 26.7.4 kernel once [V 2027-01-02]. Keeping the mask on 1.0.9 would give 128/64 = 2 threads/core [R source]. Check after boot: `sysctl machdep.cpu.cores_per_package machdep.cpu.logical_per_package` → both 64 on 1.0.9 (both 128 on 1.0.8 + mask [V 2027-01-02]). Force-HT patch (still needed, not replaced by 1.0.9) is byte-identical to b00t0x `CpuTopologyRebuild/patches_ht.plist` (`_cpu_thread_alloc`, `MinKernel=24.0.0`, `Skip=1`) [V 2026-12-19]. Other Kernel quirks: `DisableLinkeditJettison=true`, `PanicNoKextDump=true`, `PowerTimeoutKernelPanic=true`, `DisableRtcChecksum=false`, `XhciPortLimit=false`, `SetApfsTrimTimeout=-1`, `DummyPowerManagement=false`.
 
 **Booter.** Also `AvoidRuntimeDefrag`, `ProtectUefiServices`, `RebuildAppleMemoryMap`, `SyncRuntimePermissions` = true; `EnableWriteUnprotector=false`, `ResizeAppleGpuBars=-1`. `FixupAppleEfiImages` is required with `SecureBootModel=Disabled`.
 
@@ -23,9 +23,9 @@ Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 
 **NVRAM.** No `debug=0x100` (keeps panic auto-restart). `csr-active-config=03080000` is required by WhateverXe. NVRAM Delete covers `boot-args`, `csr-active-config`, `prev-lang:kbd` and both BT keys so new values replace old ones. `-btleadv` must be removed for macOS updates ([kexts](kexts.md)). `WriteFlash=true`.
 
-**PlatformInfo.** `Automatic=true`, `UpdateDataHub/NVRAM/SMBIOS=true`, `SpoofVendor=true`. Create mode because Windows is booted from the BIOS menu, not via OpenCore.
+**PlatformInfo.** `DeviceColors` empty = automatic (silver icon in About This Mac). `Automatic=true`, `UpdateDataHub/NVRAM/SMBIOS=true`, `SpoofVendor=true`. Create mode because Windows is booted from the BIOS menu, not via OpenCore.
 
-**UEFI.** `ReleaseUsbOwnership=true`, `RequestBootVarRouting=true`, `EnableVectorAcceleration=true`, `ProvideConsoleGop=true`, `TextRenderer=BuiltinGraphics`, `Resolution=Max`. APFS `MinDate=0`, `MinVersion=0`, `EnableJumpstart=true`.
+**UEFI.** `SimpleTextInputEx=Disabled` (default). `ReleaseUsbOwnership=true`, `RequestBootVarRouting=true`, `EnableVectorAcceleration=true`, `ProvideConsoleGop=true`, `TextRenderer=BuiltinGraphics`, `Resolution=Max`. APFS `MinDate=0`, `MinVersion=0`, `EnableJumpstart=true`.
 
 ## Decisions
 - Keep `-v`: shows where a boot gets stuck (user, 2026-12-31).
@@ -38,13 +38,14 @@ Key non-default values [V 2026-12-20, read from `EFI/OC/config.plist`]:
 - `UpdateSMBIOSMode` Custom → Create, `CustomSMBIOSGuid` → false (2026-12-20).
 - All disabled Sample.plist leftovers deleted (2026-12-20).
 - Not tested yet, so unchanged: `SetupVirtualMap=true`, `DevirtualiseMmio=false` (Ice Lake Dortania page uses `true`).
-- OpCore Simplify differences [R its source 2026-12-20]: masks EAX only because it ships its own OpenCorePkg fork 1.0.9 with "Match AMP package count to CPUID capacity" (the #661 fix) — on 1.0.8 keep our EBX mask. It also uses `apfs_aligned.efi` + `EnableJumpstart=false` on Tahoe, APFS `MinDate/MinVersion=-1`, `DisableRtcChecksum=true` for ASUS, `debug=0x100`, `csr=030A0000`, OpenCanopy. Our values are recorded decisions; revisit apfs only if APFS isn't found (last boot reached Base System with Jumpstart).
+- OpCore Simplify differences [R its source 2026-12-20]: masks EAX only, as we do since 1.0.9. It also uses `apfs_aligned.efi` + `EnableJumpstart=false` on Tahoe, APFS `MinDate/MinVersion=-1`, `DisableRtcChecksum=true` for ASUS, `debug=0x100`, `csr=030A0000`, OpenCanopy. Our values are recorded decisions; revisit apfs only if APFS isn't found (last boot reached Base System with Jumpstart).
 
 ## Open
-- [ ] CPUID EBX `0x40` and TSC_ADJUST=0 were read under Hyper-V in Windows (hypervisor bit set); confirm natively (macOS `sysctl machdep.cpu`).
+- [ ] TSC_ADJUST=0 was read under Hyper-V in Windows; not confirmed natively.
 - [ ] Whether the 60 MB DVMT stolenmem fallback is needed on this unit.
 
 ## Log
+- 2027-01-02 — OpenCore 1.0.9: EBX mask removed, `DeviceColors` and `SimpleTextInputEx` added at defaults; ocvalidate 1.0.9 exit 0. Other values unchanged.
 - 2026-12-20 — `ProvideCustomSlide` + `EnableSafeModeSlide` → true, adopted from USB; local config now byte-identical to USB. ocvalidate 1.0.8 exit 0.
 - 2026-12-20 — `ProcessorType=0x0F01` + ResetNvramEntry `--preserve-boot`; ocvalidate exit 0. CPU name shown after USB boot (user verified).
 - 2026-12-20 — `revcpu=1` added (RestrictEvents CPU name); ocvalidate exit 0.

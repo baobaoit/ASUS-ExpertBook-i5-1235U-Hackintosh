@@ -1,4 +1,4 @@
-<!-- Source: OpenCorePkg 1.0.8 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
+<!-- Source: OpenCorePkg 1.0.9 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
 
 # Misc
 
@@ -683,7 +683,7 @@ The boot process is as follows:
 
     - `OCAU` — OcAudioLib
 
-    - `OCA` —- OcAcpiLib
+    - `OCA` — OcAcpiLib
 
     - `OCBP` — OcAppleBootPolicyLib
 
@@ -710,6 +710,8 @@ The boot process is as follows:
     - `OCFV` — OcFirmwareVolumeLib
 
     - `OCHS` — OcHashServicesLib
+
+    - `OCHII` — OcHiiDatabaseLib, OcHiiServicesLib
 
     - `OCI4` — OcAppleImg4Lib
 
@@ -750,6 +752,8 @@ The boot process is as follows:
     - `OCST` — OcStorageLib
 
     - `OCS` — OcSerializedLib
+
+    - `OCSTI` — OcSimpleTextInputLib
 
     - `OCTPL` — OcTemplateLib
 
