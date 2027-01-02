@@ -1,4 +1,4 @@
-<!-- Source: OpenCorePkg 1.0.8 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
+<!-- Source: OpenCorePkg 1.0.9 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
 
 # PlatformInfo
 
@@ -144,12 +144,19 @@ The [dmidecode](http://www.nongnu.org/dmidecode) utility can be used to inspect 
     **Failsafe**: `0`\
     **Description**: Sets `board-rev` in `gEfiMiscSubClassGuid`. The value found on Macs seems to correspond to internal board revision (e.g. `01`).
 
-4.  `DevicePathsSupported`\
+4.  `ChassisType`\
+    **Type**: `plist string`\
+    **Failsafe**: Empty (Not installed)\
+    **Description**: Sets `chassis-type` in `gEfiMiscSubClassGuid`. Required for enclosure type identification in macOS 11+. Set to `Tower` and enclosure will be identified as a Tower, or to `Rack Mount` and enclosure will be identified as a Rack.
+
+    *Note*: Should be used only with `MacPro7,1` SMBIOS.
+
+5.  `DevicePathsSupported`\
     **Type**: `plist integer`, 32-bit\
     **Failsafe**: `0` (Not installed)\
     **Description**: Sets `DevicePathsSupported` in `gEfiMiscSubClassGuid`. Must be set to `1` for AppleACPIPlatform.kext to append SATA device paths to `Boot####` and `efi-boot-device-data` variables. Set to `1` on all modern Macs.
 
-5.  `FSBFrequency`\
+6.  `FSBFrequency`\
     **Type**: `plist integer`, 64-bit\
     **Failsafe**: `0` (Automatic)\
     **Description**: Sets `FSBFrequency` in `gEfiProcessorSubClassGuid`.
@@ -158,32 +165,32 @@ The [dmidecode](http://www.nongnu.org/dmidecode) utility can be used to inspect 
 
     *Note*: This value is not used on Skylake and newer but is still provided to follow suit.
 
-6.  `InitialTSC`\
+7.  `InitialTSC`\
     **Type**: `plist integer`, 64-bit\
     **Failsafe**: `0`\
     **Description**: Sets `InitialTSC` in `gEfiProcessorSubClassGuid`. Sets initial TSC value, normally 0.
 
-7.  `PlatformName`\
+8.  `PlatformName`\
     **Type**: `plist string`\
     **Failsafe**: Empty (Not installed)\
     **Description**: Sets `name` in `gEfiMiscSubClassGuid`. The value found on Macs is `platform` in ASCII.
 
-8.  `SmcBranch`\
+9.  `SmcBranch`\
     **Type**: `plist data`, 8 bytes\
     **Failsafe**: Empty (Not installed)\
     **Description**: Sets `RBr` in `gEfiMiscSubClassGuid`. Custom property read by `VirtualSMC` or `FakeSMC` to generate SMC `RBr` key.
 
-9.  `SmcPlatform`\
+10. `SmcPlatform`\
     **Type**: `plist data`, 8 bytes\
     **Failsafe**: Empty (Not installed)\
     **Description**: Sets `RPlt` in `gEfiMiscSubClassGuid`. Custom property read by `VirtualSMC` or `FakeSMC` to generate SMC `RPlt` key.
 
-10. `SmcRevision`\
+11. `SmcRevision`\
     **Type**: `plist data`, 6 bytes\
     **Failsafe**: Empty (Not installed)\
     **Description**: Sets `REV` in `gEfiMiscSubClassGuid`. Custom property read by `VirtualSMC` or `FakeSMC` to generate SMC `REV` key.
 
-11. `StartupPowerEvents`\
+12. `StartupPowerEvents`\
     **Type**: `plist integer`, 64-bit\
     **Failsafe**: `0`\
     **Description**: Sets `StartupPowerEvents` in `gEfiMiscSubClassGuid`. The value found on Macs is power management state bitmask, normally 0. Known bits read by `X86PlatformPlugin.kext`:
@@ -216,17 +223,17 @@ The [dmidecode](http://www.nongnu.org/dmidecode) utility can be used to inspect 
 
     - `0x00200000` — Global reset PowerManagement Watchdog Timer event (Same as `PRSTS` bit 15)
 
-12. `SystemProductName`\
+13. `SystemProductName`\
     **Type**: `plist string`\
     **Failsafe**: Empty (Not installed)\
     **Description**: Sets `Model` in `gEfiMiscSubClassGuid`. The value found on Macs is equal to SMBIOS `SystemProductName` in Unicode.
 
-13. `SystemSerialNumber`\
+14. `SystemSerialNumber`\
     **Type**: `plist string`\
     **Failsafe**: Empty (Not installed)\
     **Description**: Sets `SystemSerialNumber` in `gEfiMiscSubClassGuid`. The value found on Macs is equal to SMBIOS `SystemSerialNumber` in Unicode.
 
-14. `SystemUUID`\
+15. `SystemUUID`\
     **Type**: `plist string`, GUID\
     **Failsafe**: Empty (Not installed)\
     **Description**: Sets `system-id` in `gEfiMiscSubClassGuid`. The value found on Macs is equal to SMBIOS `SystemUUID` (with swapped byte order).
@@ -250,38 +257,75 @@ The [dmidecode](http://www.nongnu.org/dmidecode) utility can be used to inspect 
 
     *Note*: On most newer firmwares these bits are already set, the option may be necessary when "upgrading" the firmware with new features.
 
-2.  `MLB`\
+2.  `DeviceColors`\
+    **Type**: `plist multidata`, 3 bytes\
+    **Failsafe**: Empty\
+    **Description**: Specifies icon in “About This Mac” in macOS 13+.
+
+    *Note 1*: Values are in BGR format.
+
+    *Note 2*: This will only work with:
+
+    - MacBook models from 2015+
+
+    - MacBook Pro models from 2016+
+
+    - MacBook Air models from 2018+
+
+    - Mac Pro 2019
+
+    Possible values:
+
+    - `DF E1 E1` — Silver or Tower for `MacPro7,1`
+
+    - `A0 9D 9D` — Space Gray
+
+    - `9F 9E 9B` — Space Gray v2 (probably used in some MacBook 12" models)
+
+    - `BF D7 EB` — Gold
+
+    - `9A B4 D9` — Gold v2 (used in MacBook 12" and MacBook Air manufactured in 2018+)
+
+    - `C3 C9 E8` — Rose Gold
+
+    - `E0 E2 E2` — Rack for `MacPro7,1`
+
+    If empty, the value is chosen automatically: Silver for `MacBook8,1+, MacBookAir8,1+, MacBookPro13,1+, MacPro7,1` and Rack for `MacPro7,1` if `ChassisType` is Rack, for other models nothing is set.
+
+    *Note 3*: Values were extracted from `/System/Library/Displays/Contents/Resources/Overrides/Icons.plist`
+
+3.  `MLB`\
     **Type**: `plist string`\
     **Failsafe**: Empty (OEM specified or not installed)\
     **Description**: Refer to SMBIOS `BoardSerialNumber`.
 
     Specify special string value `OEM` to extract current value from NVRAM (`MLB` variable) or SMBIOS and use it throughout the sections. This feature can only be used on Mac-compatible firmware.
 
-3.  `MaxBIOSVersion`\
+4.  `MaxBIOSVersion`\
     **Type**: `plist boolean`\
     **Failsafe**: `false`\
     **Description**: Sets `BIOSVersion` to `9999.999.999.999.999`, recommended for legacy Macs when using `Automatic` PlatformInfo, to avoid BIOS updates in unofficially supported macOS versions.
 
-4.  `ProcessorType`\
+5.  `ProcessorType`\
     **Type**: `plist integer`\
     **Failsafe**: `0` (Automatic)\
     **Description**: Refer to SMBIOS `ProcessorType`.
 
-5.  `ROM`\
+6.  `ROM`\
     **Type**: `plist multidata`, 6 bytes\
     **Failsafe**: Empty (OEM specified or not installed)\
     **Description**: Refer to `4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14:ROM`.
 
     Specify special string value `OEM` to extract current value from NVRAM (`ROM` variable) and use it throughout the sections. This feature can only be used on Mac-compatible firmware.
 
-6.  `SpoofVendor`\
+7.  `SpoofVendor`\
     **Type**: `plist boolean`\
     **Failsafe**: `false`\
     **Description**: Sets SMBIOS vendor fields to `Acidanthera`.
 
     It can be dangerous to use “Apple” in SMBIOS vendor fields for reasons outlined in the `SystemManufacturer` description. However, certain firmware may not provide valid values otherwise, which could obstruct the operation of some software.
 
-7.  `SystemMemoryStatus`\
+8.  `SystemMemoryStatus`\
     **Type**: `plist string`\
     **Failsafe**: `Auto`\
     **Description**: Indicates whether system memory is upgradable in `PlatformFeature`. This controls the visibility of the Memory tab in “About This Mac”.
@@ -296,19 +340,23 @@ The [dmidecode](http://www.nongnu.org/dmidecode) utility can be used to inspect 
 
     *Note*: On certain Mac models, such as the `MacBookPro10,x` and any `MacBookAir`, SPMemoryReporter.spreporter will ignore `PT_FEATURE_HAS_SOLDERED_SYSTEM_MEMORY` and assume that system memory is non-upgradable.
 
-8.  `SystemProductName`\
+9.  `SystemProductName`\
     **Type**: `plist string`\
     **Failsafe**: Empty (OEM specified or not installed)\
     **Description**: Refer to SMBIOS `SystemProductName`.
 
-9.  `SystemSerialNumber`\
+    This value may also contain the value of the DataHub `chassis-type` property in short form, for example: `MacPro7,1@tower` — equivalent to `Tower` or `MacPro7,1@rack` — equivalent to `Rack Mount`
+
+    *Note 1*: If used with `MacPro7,1` without `@` in automatic mode, it will be interpreted as a tower. *Note 2*: Value after `@` will be ignored in Custom mode.
+
+10. `SystemSerialNumber`\
     **Type**: `plist string`\
     **Failsafe**: Empty (OEM specified or not installed)\
     **Description**: Refer to SMBIOS `SystemSerialNumber`.
 
     Specify special string value `OEM` to extract current value from NVRAM (`SSN` variable) or SMBIOS and use it throughout the sections. This feature can only be used on Mac-compatible firmware.
 
-10. `SystemUUID`\
+11. `SystemUUID`\
     **Type**: `plist string`, GUID\
     **Failsafe**: Empty (OEM specified or not installed)\
     **Description**: Refer to SMBIOS `SystemUUID`.

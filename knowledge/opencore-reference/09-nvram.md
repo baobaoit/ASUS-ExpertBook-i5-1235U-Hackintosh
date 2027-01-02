@@ -1,4 +1,4 @@
-<!-- Source: OpenCorePkg 1.0.8 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
+<!-- Source: OpenCorePkg 1.0.9 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
 
 # NVRAM
 
@@ -114,6 +114,8 @@ The following variables are recommended for faster startup or other improvements
 ## Other Variables
 
 The following variables may be useful for certain configurations or troubleshooting:
+
+- `7C436110-AB2A-4BBB-A880-FE41995C9F82:AppleOTARecoveryServerAddress` Specifies which server SlingShot will use to download macOS. If it is missing, SlingShot will automatically set it to `osrecovery.apple.com`
 
 - `7C436110-AB2A-4BBB-A880-FE41995C9F82:boot-args` Kernel arguments, used to pass configuration to Apple kernel and drivers. There are many arguments, which may be found by looking for the use of `PE_parse_boot_argn` function in the kernel or driver code. Some of the known boot arguments include:
 

@@ -1,4 +1,4 @@
-<!-- Source: OpenCorePkg 1.0.8 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
+<!-- Source: OpenCorePkg 1.0.9 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
 
 # UEFI
 
@@ -126,6 +126,8 @@ Predefined icons are saved in the `PickerVariant`-derived subdirectory of the `\
 - `Windows` — Windows (128x128).
 
 - `OpticalDrive` — Optical disc drive (128x128).
+
+- `SdCard` — SD card (128x128).
 
 - `Other` — Custom entry (see `Entries`, 128x128).
 
@@ -904,6 +906,21 @@ The first reboot should correctly select `macOS Installer`. For second and subse
     Configures the multiplier for pointer movements. The Apple OEM default value is `1`.
 
     *Note*: The recommended value for this option is `1`. This value may optionally be modified in combination with `PointerSpeedDiv`, according to user preference, to achieve customised mouse movement scaling.
+
+14. `SimpleTextInputEx`\
+    **Type**: `plist string`\
+    **Failsafe**: `Disabled`\
+    **Description**: Determine whether the OpenCore builtin or the OEM SimpleTextInputEx protocol is used.
+
+    Useful on Macs for making related features work, such as the `edit` command in the Shell.
+
+    *Note*: Some Macs may experience input delay if `DirectGopRendering` is disabled.
+
+    - `Disabled` — Do nothing.
+
+    - `Install` — Try to install OpenCore’s builtin implementation, if no vendor one.
+
+    - `Override` — Uninstall all `SimpleTextInputEx` instances and try to install OpenCore’s builtin implementation.
 
 ## Audio Properties
 

@@ -1,4 +1,4 @@
-<!-- Source: OpenCorePkg 1.0.8 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
+<!-- Source: OpenCorePkg 1.0.9 Docs/Configuration.tex (same source as Configuration.pdf), converted with pandoc 3.9 -f latex -t gfm. Do not edit by hand; regenerate instead. -->
 
 # Troubleshooting
 
@@ -115,7 +115,9 @@ OpenCore is designed to provide a secure boot chain between firmware and operati
 
 9.  Sign all third-party operating system (not made by Microsoft or Apple) bootloaders if needed. For Linux there is an option to install a user built, user signed Shim bootloader giving SBAT and MOK integration, as explained in the `/Utilities/ShimUtils` directory of OpenCore source or releases.
 
-10. Enable UEFI Secure Boot in firmware preferences and install the certificate with a private key. Details on how to generate a certificate can be found in various articles, such as [this one](https://habr.com/en/post/273497), and are out of the scope of this document. If Windows is needed one will also need to add the [Microsoft Windows Production CA 2011](http://go.microsoft.com/fwlink/?LinkID=321192). To launch option ROMs or to use signed Linux drivers if not using a user build of Shim, [Microsoft UEFI Driver Signing CA](http://go.microsoft.com/fwlink/?LinkId=321194) will also be needed.
+10. Enable UEFI Secure Boot in firmware preferences and install the certificate with a private key. Details on how to generate a certificate can be found in various articles, such as [this one](https://habr.com/en/post/273497), and are out of the scope of this document. If Windows is needed one will also need to add the [Windows UEFI CA 2023](https://go.microsoft.com/fwlink/?linkid=2239776). To launch option ROMs, the [Microsoft Option ROM UEFI CA 2023](https://go.microsoft.com/fwlink/?linkid=2284009) will also be needed. To use signed Linux drivers if not using a user build of Shim, [Microsoft UEFI CA 2023](https://go.microsoft.com/fwlink/?linkid=2239872) will be needed as well.
+
+    *Note*: The `Microsoft CA 2011` certificates expired in 2026 and **SHOULD NOT** be used anymore.
 
 11. Password-protect changing firmware settings to ensure that UEFI Secure Boot cannot be disabled without the user’s knowledge.
 

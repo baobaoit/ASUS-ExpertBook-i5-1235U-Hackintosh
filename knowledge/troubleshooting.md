@@ -7,7 +7,7 @@ Updated: 2027-01-02 · Status: 10 records, 2 being watched
 - Format: `symptom → cause → fix · status · date`. Link from the affected topic; don't copy.
 
 ## Details
-- **Hang right after `EXITBS:START` with HT on** → OpenCore 1.0.8 `ProvideCurrentCpuInfo` divide-by-zero (CPUID.1 EBX[23:16]=0x40 vs cores_per_package=128) → CPUID EBX[23:16]=0x80 in `Cpuid1Data/Mask` ([config-plist](config-plist.md)) · **fixed in config, not boot-tested** · 2026-12-19
+- **Hang right after `EXITBS:START` with HT on** → OpenCore 1.0.8 `ProvideCurrentCpuInfo` divide-by-zero (CPUID.1 EBX[23:16]=0x40 vs cores_per_package=128) → 1.0.8: CPUID EBX[23:16]=0x80 in `Cpuid1Data/Mask`; 1.0.9 fixes it without the mask. Also seen if 1.0.8 binaries get the 1.0.9 config ([config-plist](config-plist.md)) · **fixed on 1.0.8** [V 2027-01-02 running with HT on, sysctl 128/128]; 1.0.9 not booted yet · 2026-12-19
 - **Auxiliary `OPENCORE` recovery entry fails** (`OCB: Unable to find any DMG`, `LoadImage failed - Unsupported`) → `com.apple.recovery.boot` on the USB lacks `BaseSystem.dmg` → USB content issue, not EFI; boot the macOS Base System entry · **not an EFI fault** · 2026-12-19
 - **Picker/keyboard language Russian** → Sample leftover `prev-lang:kbd=ru-RU:252` stored in NVRAM → set `en-US:0` and add the key to NVRAM Delete · **fixed in config, not boot-tested** · 2026-12-20
 

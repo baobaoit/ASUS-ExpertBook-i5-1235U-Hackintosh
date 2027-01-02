@@ -1,11 +1,11 @@
-# OpenCore 1.0.8 Reference Manual (Configuration.pdf) — markdown copy
+# OpenCore 1.0.9 Reference Manual (Configuration.pdf) — markdown copy
 
-- Last updated: 2026-12-19
+- Last updated: 2027-01-02
 - Status: **Reported** (upstream documentation, verbatim conversion)
-- Source: `acidanthera/OpenCorePkg` tag `1.0.8`, `Docs/Configuration.tex` —
-  the LaTeX source the bundled `OpenCore-1.0.8-RELEASE/Docs/Configuration.pdf`
+- Source: `acidanthera/OpenCorePkg` tag `1.0.9`, `Docs/Configuration.tex` —
+  the LaTeX source the bundled `OpenCore-1.0.9-RELEASE/Docs/Configuration.pdf`
   is built from. SHA256 of the `.tex` used:
-  `734ae4d73123cadc9be650e0bb661c6e5c8bc90b58f7c8c807837ce259b6949e`
+  `68642a0dfd6c512e42e4f74c442a3ec78dcd6256219e8628910d061b22d3e320`
 - Conversion: pandoc 3.9, `-f latex -t gfm --wrap=none`, then split by
   top-level section (title page dropped). Content is unedited.
 
@@ -48,5 +48,7 @@ upgraded, and record machine-specific decisions in the topic notes
 
 ## log
 
+- 2027-01-02 — Regenerated from 1.0.9 with pandoc 3.9; the same steps on the
+  1.0.8 source reproduce the old copy byte for byte.
 - 2026-12-19 — Created from OpenCorePkg 1.0.8 `Configuration.tex`
   (SHA256 above) via pandoc 3.9; 12 section files, content unedited.
